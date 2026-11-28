@@ -50,3 +50,6 @@ app.*.map.json
 
 # Database schema dumps (the supabase_setup_*.sql files are the shared ones)
 Multimodal_Emotional_Detection_System*.sql
+
+# ESP32 firmware secrets (Wi-Fi passwords)
+firmware/**/secrets.h
