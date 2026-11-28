@@ -2,19 +2,23 @@
 
 The optional finger sensor that gives MEDS heart rate and SpO2. The app works
 without it (camera-only mode). Protocol between firmware and app:
-[PROTOCOL.md](PROTOCOL.md).
+[PROTOCOL.md](PROTOCOL.md). Device-agnostic docs:
+[../SENSOR_CONTRACT.md](../SENSOR_CONTRACT.md), [../DEVICES.md](../DEVICES.md),
+[../ROADMAP.md](../ROADMAP.md).
 
-> **Status:** the firmware source (`emotion_detection_system_ble.ino`, NimBLE)
-> is not in the repo yet. Parts, wiring and libraries below are the standard
-> setup for this sensor and match the field names the app expects; confirm them
-> against the real sketch once it is added under `hardware/esp32/`.
+Two sketches, same sensor logic and JSON:
+
+| Sketch | Transport | Use when |
+|---|---|---|
+| [emotion_detection_system_ble/](emotion_detection_system_ble/) | Bluetooth LE (NimBLE), name `MEDS_ESP32` | **Recommended.** Phone keeps its normal internet. |
+| [emotion_detection_system/](emotion_detection_system/) | Open Wi-Fi hotspot `MEDS_ESP32`, `http://192.168.4.1/data` | Phone without BLE, or debugging in a browser. |
 
 ## Parts (BOM)
 
 | Qty | Part | Notes |
 |---|---|---|
 | 1 | ESP32 dev board (ESP32-WROOM-32 / DevKit V1) | Needs Bluetooth LE + Wi-Fi |
-| 1 | MAX30102 pulse-oximeter module | 3.3 V version (most purple/black breakout boards) |
+| 1 | MAX30102 (or MAX30105) pulse-oximeter module | 3.3 V version (most purple/black breakout boards) |
 | 4 | Female-female jumper wires | |
 | 1 | Micro-USB / USB-C cable (data, not charge-only) | For power + flashing |
 | opt. | Velcro finger strap or 3D-printed clip | Steady pressure = steadier readings |
@@ -27,9 +31,10 @@ without it (camera-only mode). Protocol between firmware and app:
 | GND | GND |
 | SDA | GPIO 21 |
 | SCL | GPIO 22 |
-| INT | not connected (optional) |
+| INT | not connected (unused by the sketches) |
 
-Do not power the MAX30102 from 5 V unless your module has its own regulator.
+Pins come from `Wire.begin(21, 22)` in the sketches. Do not power the MAX30102
+from 5 V unless your module has its own regulator.
 
 ## Flashing (Arduino IDE)
 
@@ -38,36 +43,39 @@ Do not power the MAX30102 from 5 V unless your module has its own regulator.
    `https://espressif.github.io/arduino-esp32/package_esp32_index.json`, then
    **Boards Manager → esp32 by Espressif** → Install.
 3. **Library Manager:** install
-   - *SparkFun MAX3010x Pulse and Proximity Sensor Library* (gives `spo2_algorithm.h`
-     → `hr`/`spo2` and `heartRate.h` → beat-to-beat `instant_hr`)
-   - *NimBLE-Arduino* (BLE)
-4. Copy `hardware/esp32/secrets.example.h` to `secrets.h` next to the sketch and
-   fill in Wi-Fi details if you use station mode. `secrets.h` is gitignored —
-   never commit it.
-5. Open the sketch, choose **Tools → Board → ESP32 Dev Module** and the right
-   **Port**, then **Upload**. If it hangs at "Connecting…", hold the board's
-   **BOOT** button until uploading starts.
-6. Open **Serial Monitor** (115200 baud) to see readings and, in station mode,
-   the IP address to type into the app.
+   - *SparkFun MAX3010x Pulse and Proximity Sensor Library* (`MAX30105.h`,
+     `heartRate.h`, `spo2_algorithm.h`)
+   - *NimBLE-Arduino* **2.x** by h2zero (BLE sketch only; 1.x has a different
+     callback API and won't compile)
+4. Open the sketch folder, choose **Tools → Board → ESP32 Dev Module** and the
+   right **Port**, then **Upload**. If it hangs at "Connecting…", hold the
+   board's **BOOT** button until uploading starts.
+5. Open **Serial Monitor** (115200 baud): it prints `BLE advertising as
+   MEDS_ESP32` (or the hotspot IP) and each status change.
+
+No passwords or keys are needed. If you add any (e.g. a hotspot password), put
+them in a `secrets.h` next to the sketch — `hardware/**/secrets.h` is gitignored.
 
 ## Connecting the app
 
-- **Bluetooth (recommended):** app **Settings → Sensor → Bluetooth**. The board
-  advertises as `MEDS_ESP32`. Physical phone only (no emulator). The phone keeps
-  its internet.
-- **Wi-Fi hotspot:** join the ESP32's Wi-Fi, keep mobile data on, address
-  `192.168.4.1`.
-- **Wi-Fi router:** enter the IP from the Serial Monitor in Settings.
+- **Bluetooth (recommended):** app **Settings → Sensor → Bluetooth → Scan &
+  connect**. Physical phone only (no emulator). The phone keeps its internet.
+- **Wi-Fi hotspot:** keep mobile data on, join the open `MEDS_ESP32` Wi-Fi,
+  address `192.168.4.1` (tap "Stay connected" if the phone warns of no
+  internet). The hotspot has no password: anyone nearby could read the readings.
+- Router (station) mode is not supported by the current sketches.
 
 ## Troubleshooting
 
 | Symptom | Fix |
 |---|---|
-| App shows **NO FINGER** | Cover the sensor fully with the fingertip pad; don't press hard. |
-| HR/SpO2 stuck at **0** | Wait 5–10 s: the algorithm needs a full buffer (~100 samples) before its first value. Keep still. |
-| Readings jump around / **BAD SIGNAL** | Hand movement or room light. Rest the hand, use a strap, shade the sensor. |
-| **SpO2 never shows** | Valid range in the app is 85–100 %; poor contact produces invalid values that are hidden. |
-| Serial says sensor not found | Check SDA/SCL on GPIO 21/22 and 3V3/GND; try another jumper. |
-| App can't find `MEDS_ESP32` | Turn on phone Bluetooth and allow the Nearby devices permission; power-cycle the ESP32; close other apps connected to it. |
-| BLE connects but no data | Open the BLE debug panel in Settings. Cut-off JSON = MTU problem (see PROTOCOL.md §5). |
-| Wi-Fi mode times out | Phone must be on the ESP32 hotspot (or the same router); check the IP in Settings. |
+| App shows **NO FINGER** or **BAD SIGNAL** | Cover the sensor fully with the fingertip pad; don't press hard. (With no finger the app often shows BAD SIGNAL instead of NO FINGER — known app issue, PROTOCOL.md §5.) |
+| HR/SpO2 stuck at **0** | Hold still ~5–10 s: the finger must be steady for 25 samples, calibration fills 100 samples (~4 s), and HR needs 3 good beats. |
+| Serial shows `saturated` | Pressing too hard; lighten the pressure. |
+| Serial shows `sensor_error` | MAX3010x not found on I²C: check SDA/SCL on GPIO 21/22 and 3V3/GND; try another jumper. BLE/Wi-Fi keeps running. |
+| Readings jump around | Hand movement or room light. Rest the hand, use a strap, shade the sensor. |
+| **SpO2 never shows** | Valid range is 85–100 %; poor contact produces invalid values that are hidden. |
+| App can't find `MEDS_ESP32` | Turn on phone Bluetooth and allow Nearby devices; power-cycle the ESP32; close other apps connected to it. |
+| BLE connects but no data | Open the BLE debug panel in Settings. Cut-off JSON = MTU problem (PROTOCOL.md §5). |
+| Wi-Fi mode times out | Phone must be joined to the `MEDS_ESP32` hotspot; address `192.168.4.1` in Settings. |
+| Upload: compile errors in BLE callbacks | Install NimBLE-Arduino 2.x, not 1.x. |
