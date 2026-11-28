@@ -7,7 +7,7 @@ without it (camera-only mode). Protocol between firmware and app:
 > **Status:** the firmware source (`emotion_detection_system_ble.ino`, NimBLE)
 > is not in the repo yet. Parts, wiring and libraries below are the standard
 > setup for this sensor and match the field names the app expects; confirm them
-> against the real sketch once it is added under `firmware/esp32/`.
+> against the real sketch once it is added under `hardware/esp32/`.
 
 ## Parts (BOM)
 
@@ -41,7 +41,7 @@ Do not power the MAX30102 from 5 V unless your module has its own regulator.
    - *SparkFun MAX3010x Pulse and Proximity Sensor Library* (gives `spo2_algorithm.h`
      → `hr`/`spo2` and `heartRate.h` → beat-to-beat `instant_hr`)
    - *NimBLE-Arduino* (BLE)
-4. Copy `firmware/esp32/secrets.example.h` to `secrets.h` next to the sketch and
+4. Copy `hardware/esp32/secrets.example.h` to `secrets.h` next to the sketch and
    fill in Wi-Fi details if you use station mode. `secrets.h` is gitignored —
    never commit it.
 5. Open the sketch, choose **Tools → Board → ESP32 Dev Module** and the right

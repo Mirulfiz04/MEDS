@@ -52,4 +52,4 @@ app.*.map.json
 Multimodal_Emotional_Detection_System*.sql
 
 # ESP32 firmware secrets (Wi-Fi passwords)
-firmware/**/secrets.h
+hardware/**/secrets.h

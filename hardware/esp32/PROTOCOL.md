@@ -4,6 +4,8 @@ The contract between the ESP32 + MAX30102 firmware and the Flutter app.
 If you change the firmware, keep it matching this file. If you change the app's
 parsing, update this file.
 
+Device-agnostic contract: [../SENSOR_CONTRACT.md](../SENSOR_CONTRACT.md). Other devices: [../DEVICES.md](../DEVICES.md).
+
 Source of truth in the app:
 `lib/models/sensor_reading.dart` (parsing), `lib/services/sensor_filter.dart`
 (how values are used), `lib/services/esp32_sensor_service.dart` (Wi-Fi),
@@ -82,7 +84,7 @@ cache, and then uses the newest notification.
    "initialising") look like "measuring" to the app.
 4. Not verified yet: the firmware source is not in the repo, so this file is
    written from the app's side only. Check it against the `.ino` once it is
-   added under `firmware/esp32/`.
+   added under `hardware/esp32/`.
 
 ## 6. Proposed (not implemented): standard BLE Heart Rate service
 
