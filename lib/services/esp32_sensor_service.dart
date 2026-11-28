@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show Platform;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:http/http.dart' as http;
 import '../models/sensor_reading.dart';
 import 'sensor_config.dart';
@@ -31,7 +32,7 @@ class Esp32SensorService implements SensorService {
   /// phone isn't on Wi-Fi) we fall back to a normal HTTP GET on the default
   /// route — so behaviour is never worse than before.
   Future<String> _fetchBody(String url) async {
-    if (Platform.isAndroid) {
+    if (!kIsWeb && Platform.isAndroid) {
       try {
         return await WifiSensorChannel.fetchOverWifi(url, timeout: timeout);
       } catch (_) {

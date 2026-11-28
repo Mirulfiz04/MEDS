@@ -1,4 +1,5 @@
 import 'package:camera/camera.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../models/session_readiness.dart';
@@ -10,6 +11,7 @@ import '../services/supabase_service.dart';
 import '../theme/app_theme.dart';
 import '../viewmodels/session_readiness_controller.dart';
 import '../widgets/meds_bottom_bar.dart';
+import '../widgets/mobile_only_screen.dart';
 import '../widgets/readiness_check_card.dart';
 import '../widgets/readiness_status_row.dart';
 import '../widgets/ui_kit.dart';
@@ -47,6 +49,7 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
   @override
   void initState() {
     super.initState();
+    if (kIsWeb) return; // live detection is app-only; build() shows why
     _c.runChecks();
     // Learn the user's personal resting rate so the elevated-baseline check
     // adapts to them instead of a fixed number.
@@ -58,7 +61,7 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
 
   @override
   void dispose() {
-    _c.dispose();
+    if (!kIsWeb) _c.dispose(); // on web the controller was never created
     super.dispose();
   }
 
@@ -201,6 +204,7 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (kIsWeb) return const MobileOnlyScreen();
     return Scaffold(
       body: SafeArea(
         child: ListenableBuilder(

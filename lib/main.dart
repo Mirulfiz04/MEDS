@@ -1,4 +1,5 @@
 import 'package:camera/camera.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'screens/auth_gate.dart';
@@ -55,7 +56,8 @@ Future<void> main() async {
     }
   });
 
-  final cameras = await availableCameras();
+  // On web this would ask for webcam access at startup; live sessions are app-only there.
+  final cameras = kIsWeb ? <CameraDescription>[] : await availableCameras();
 
   // If the app was launched by tapping a notification (terminated state),
   // capture its deep link so we can route once the first frame is up.

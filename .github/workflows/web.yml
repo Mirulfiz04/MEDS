@@ -1,0 +1,48 @@
+# Builds the Flutter web version and publishes it to GitHub Pages:
+#   https://mirulfiz04.github.io/MEDS/
+# One-time setup: repo Settings -> Pages -> Source: "GitHub Actions". See docs/WEB.md.
+# Separate from ci.yml on purpose: the Android/CI pipeline lives there.
+
+name: Web (GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Only one deploy at a time; a newer push replaces a queued one.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.38.3' # same pin as ci.yml
+          cache: true
+      - run: flutter pub get
+      # The site is served from /MEDS/, so asset and script paths need that prefix.
+      - run: flutter build web --release --base-href /MEDS/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

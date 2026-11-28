@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -66,7 +64,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           source: source, maxWidth: 800, maxHeight: 800, imageQuality: 85);
       if (picked == null) return;
       setState(() => _avatarBusy = true);
-      final ok = await widget.vm.uploadAvatar(File(picked.path));
+      final ok = await widget.vm.uploadAvatar(picked);
       if (!mounted) return;
       _snack(ok ? 'Profile picture updated' : 'Upload failed', error: !ok);
     } finally {
