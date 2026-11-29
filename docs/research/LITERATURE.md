@@ -1,7 +1,7 @@
 # Emotion detection: what the literature says
 
 **Summary**
-1. MEDS's face model (59.1% on cleaned FER2013) is below the best published FER2013 results (~73% for one network, ~76–77% for ensembles). But FER2013's own labels are only about 65% correct, so beyond about 70% you are mostly fitting label noise.
+1. MEDS's face model (59.1% on cleaned FER2013) is below the best published FER2013 results (~73% for one network, ~76–77% for ensembles). But human annotators agree with FER2013's labels only about 65 ± 5% of the time (the label noise reported by Barsoum et al.), so the labels are noisy and scores much above ~70% are partly fitting that noise.
 2. Relabelled datasets (FER+, RAF-DB) give much higher numbers: about 92% on RAF-DB and FER+ for large transformers, and 82–88% for phone-sized models. AffectNet tops out at about 67% (7 classes), even for the best models.
 3. Accuracy measured on the same dataset as training falls sharply on new data (different cameras, lighting, ethnicity). Expect lower accuracy on real MEDS users than on the test set.
 4. Speech emotion results (~80–93%) come from acted datasets such as RAVDESS and CREMA-D, which MEDS also uses. They are known to overstate real-life accuracy.
@@ -18,7 +18,7 @@
 
 | Dataset | What it is | Best reported | Phone-sized models | Notes |
 |---|---|---|---|---|
-| FER2013 | 35k 48×48 greyscale web images, 7 classes | 73.28% single network ([Khaireddin & Chen 2021](https://arxiv.org/abs/2105.03588v1)); 77.35% ensemble ([survey listing, PMC11620061](https://pmc.ncbi.nlm.nih.gov/articles/PMC11620061)); 76.4% AutoML ([Springer 2025](https://link.springer.com/doi/10.1007/s42452-025-07728-1)) | — | Original labels ~65 ± 5% correct ([Barsoum et al. 2016](https://www.arxiv.org/pdf/1608.01041)) |
+| FER2013 | 35k 48×48 greyscale web images, 7 classes | 73.28% single network ([Khaireddin & Chen 2021](https://arxiv.org/abs/2105.03588v1)); 77.35% ensemble ([survey listing, PMC11620061](https://pmc.ncbi.nlm.nih.gov/articles/PMC11620061)); 76.4% AutoML ([Springer 2025](https://link.springer.com/doi/10.1007/s42452-025-07728-1)) | — | Human agreement with the original labels ~65 ± 5%, i.e. noisy labels ([Barsoum et al. 2016](https://www.arxiv.org/pdf/1608.01041)) |
 | FER+ | FER2013 relabelled by 10 annotators each | 91.62% ([POSTER](https://www.arxiv.org/pdf/2204.04083)) | — | Data: [microsoft/FERPlus](https://github.com/Microsoft/FERPlus) (archived; labels only, images from Kaggle FER2013) |
 | RAF-DB | ~30k real-world images, 7 basic classes | 92.2% [POSTER++](https://arxiv.org/pdf/2301.12149); 92.57% S2D (via [2026 review](https://arxiv.org/pdf/2606.08612), not checked in the original) | 88.36% EfficientFace (ShuffleNetV2); 82.4% Dense-MobileNet ([lightweight FER refs](https://mdpi.com/2076-3417/13/11/6409)) | Research-only licence, request access |
 | AffectNet | ~450k web images, manually labelled | 67.5–67.6% (7 classes), ~63–64% (8 classes) ([POSTER++](https://arxiv.org/pdf/2301.12149)) | 63.7% EfficientFace | Results are on the validation set; 7 vs 8 classes are different protocols |
