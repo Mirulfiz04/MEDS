@@ -108,6 +108,51 @@ Rules:
 - On iPhone Safari, change the button to "Android only for now", because the
   APK can't be installed there.
 
+### 4.1 Final spec for `lib/widgets/mobile_only_screen.dart` (decided)
+Keep its `AppBar` + `EmptyState` structure and change the content:
+- **Icon:** `Icons.phone_android`, 64 px, in the accent colour on a circle
+  tinted with the accent at 12% (whatever `EmptyState` already does).
+- **Title:** "Live detection works in the Android app"
+- **Body:** "Emotion detection, the voice check-in and the heart-rate sensor
+  run on your phone. Sessions you record there show up here, so you can
+  review them on this screen."
+- **Primary:** `FilledButton.icon(Icons.download)` **"Get the Android app"**
+  → `https://github.com/Mirulfiz04/MEDS/releases/latest` (opened in a new
+  tab). Show the same URL under the buttons as **selectable text**, so people
+  on a laptop can type it into their phone.
+- **Secondary:** `OutlinedButton` **"View my sessions"** → History tab
+  (replaces "Back" as the main way out; the AppBar back arrow stays).
+- **No QR code for now.** It would need a new package (`qr_flutter`). Add one
+  later if testers ask.
+- **iPhone/iPad browsers** (`defaultTargetPlatform == TargetPlatform.iOS`):
+  hide the primary button and change the body's last sentence to "The app is
+  Android-only for now."
+
+Settings → Sensor device on web: instead of the plain card, use the same text
+in a small form: `ListTile` with `Icons.phone_android`, title "Sensor setup is
+in the Android app", subtitle "Pair the MEDS sensor or a smartwatch from your
+phone." No button.
+
+### 4.2 Where "Start session" goes on desktop
+In the `NavigationRail`'s `leading:` slot:
+- 600–1199 px: `FloatingActionButton` (icon `center_focus_strong`, same
+  tooltip as the phone button).
+- ≥ 1200 px (rail extended): `FloatingActionButton.extended` with the label
+  "Start session".
+On web it opens `MobileOnlyScreen` exactly as it does now. Keep the purple
+`medsNavAccent` for this branch. The move to one theme colour (UI_REVIEW 1.1)
+comes later in its own PR, to avoid conflicts.
+
+### 4.3 Web polish (web branch owns these files)
+| Item | Value |
+|---|---|
+| `web/index.html` `<title>` | `MEDS` |
+| `web/index.html` description meta | `MEDS: track your emotions with your camera, voice and heart rate, with AI insights.` |
+| `web/manifest.json` `name` / `short_name` | `MEDS` / `MEDS` |
+| `web/manifest.json` `theme_color` / `background_color` | `#6A5AE0` / `#F4F6FB` |
+| Favicon / icons | Leave the Flutter ones for now. They get replaced from the icon master once the user approves the concept (`STORE_ASSETS.md`) |
+| Login hero (`assets/images/login_hero.png` missing) | Don't ship a placeholder. Draw the hero in code instead: a 120 px rounded square with the `MedsColors.heroGradient`-style purple gradient `#6A5AE0 → #8B5CF6` and a white `Icons.monitor_heart` (64 px), above the "MEDS" title. No asset needed, and it works on mobile too |
+
 ## 5. Other web details
 - **Pointer:** cards with `onTap` should show a hover colour. `InkWell` already
   does this, so just make sure custom `GestureDetector`s
