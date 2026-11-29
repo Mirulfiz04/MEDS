@@ -124,32 +124,98 @@ class _MainShellState extends State<MainShell> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _railLayout(Widget pages, double width) {
+    final extended = width >= 1200;
     return Scaffold(
-      body: IndexedStack(
-        index: _index,
+      body: Row(
         children: [
-          HomeScreen(
-            cameras: widget.cameras,
-            onOpenTab: (i) => setState(() => _index = i),
-            onSessionEnded: () => setState(() {
-              _sessionsReloadToken++;
-              _index = 1;
-            }),
+          NavigationRail(
+            extended: extended,
+            selectedIndex: _index,
+            onDestinationSelected: (i) => setState(() => _index = i),
+            leading: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: extended
+                  ? FloatingActionButton.extended(
+                      onPressed: _startLive,
+                      backgroundColor: medsNavAccent,
+                      foregroundColor: Colors.white,
+                      icon: const Icon(Icons.center_focus_strong),
+                      label: const Text('Start session'),
+                    )
+                  : FloatingActionButton(
+                      onPressed: _startLive,
+                      backgroundColor: medsNavAccent,
+                      foregroundColor: Colors.white,
+                      tooltip: 'Start a live session',
+                      child: const Icon(Icons.center_focus_strong),
+                    ),
+            ),
+            destinations: const [
+              NavigationRailDestination(
+                  icon: Icon(Icons.home_outlined),
+                  selectedIcon: Icon(Icons.home),
+                  label: Text('Home')),
+              NavigationRailDestination(
+                  icon: Icon(Icons.history_outlined),
+                  selectedIcon: Icon(Icons.history),
+                  label: Text('History')),
+              NavigationRailDestination(
+                  icon: Icon(Icons.insights_outlined),
+                  selectedIcon: Icon(Icons.insights),
+                  label: Text('Insights')),
+              NavigationRailDestination(
+                  icon: Icon(Icons.person_outline),
+                  selectedIcon: Icon(Icons.person),
+                  label: Text('Profile')),
+            ],
           ),
-          HistoryScreen(
-            key: ValueKey(_sessionsReloadToken),
-            cameras: widget.cameras,
-            onOpenTab: (i) => setState(() => _index = i),
+          const VerticalDivider(width: 1),
+          Expanded(
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints:
+                    BoxConstraints(maxWidth: width >= 840 ? 1120 : 720),
+                child: pages,
+              ),
+            ),
           ),
-          InsightsScreen(
-            cameras: widget.cameras,
-            onOpenTab: (i) => setState(() => _index = i),
-          ),
-          const ProfileScreen(),
         ],
       ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pages = IndexedStack(
+      index: _index,
+      children: [
+        HomeScreen(
+          cameras: widget.cameras,
+          onOpenTab: (i) => setState(() => _index = i),
+          onSessionEnded: () => setState(() {
+            _sessionsReloadToken++;
+            _index = 1;
+          }),
+        ),
+        HistoryScreen(
+          key: ValueKey(_sessionsReloadToken),
+          cameras: widget.cameras,
+          onOpenTab: (i) => setState(() => _index = i),
+        ),
+        InsightsScreen(
+          cameras: widget.cameras,
+          onOpenTab: (i) => setState(() => _index = i),
+        ),
+        const ProfileScreen(),
+      ],
+    );
+    final width = MediaQuery.sizeOf(context).width;
+    // Wide browser window: side rail + centred, width-limited content.
+    if (kIsWeb && width >= 600) return _railLayout(pages, width);
+    return Scaffold(
+      body: pages,
       floatingActionButton: SizedBox(
         width: 58,
         height: 58,

@@ -204,7 +204,7 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (kIsWeb) return const MobileOnlyScreen();
+    if (kIsWeb) return MobileOnlyScreen(onOpenTab: widget.onOpenTab);
     return Scaffold(
       body: SafeArea(
         child: ListenableBuilder(

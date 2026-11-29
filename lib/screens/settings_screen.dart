@@ -495,8 +495,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     // The ESP32 (Wi-Fi hotspot / Bluetooth) is only reachable from the phone app.
     if (kIsWeb) {
       return const _Card(
-        child: Text('Sensor setup is available in the Android app.',
-            style: TextStyle(color: MedsColors.muted)),
+        child: ListTile(
+          leading: Icon(Icons.phone_android),
+          title: Text('Sensor setup is in the Android app'),
+          subtitle: Text('Pair the MEDS sensor or a smartwatch from your phone.'),
+        ),
       );
     }
     return _Card(
