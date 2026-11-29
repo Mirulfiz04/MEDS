@@ -2,8 +2,8 @@
 
 Thanks for testing MEDS. It takes about 15 minutes.
 
-- **Android app download:** `<RELEASE_LINK>` <!-- TODO: GitHub Release link -->
-- **Web version (no camera detection):** `<WEB_URL>` <!-- TODO: GitHub Pages URL -->
+- **Android app download:** <https://github.com/Mirulfiz04/MEDS/releases/latest> (ask the team if the page is empty)
+- **Web version (no camera detection):** <https://mirulfiz04.github.io/MEDS/>
 
 MEDS is a student wellness project, not a medical device.
 

@@ -9,6 +9,32 @@ turns the results into history, charts and AI-written insights.
 > emotional awareness and research only. It is **not** a medical device and
 > does not diagnose anything.
 
+## Start here: which doc is for you?
+
+| I want to... | Read |
+|---|---|
+| **Try the app** (tester) | [docs/TESTER_GUIDE.md](docs/TESTER_GUIDE.md): install the APK or open the website, then what to test and how to report bugs |
+| **Learn how to use MEDS** | [docs/USER_GUIDE.md](docs/USER_GUIDE.md): every screen and the session flow |
+| **Know what happens to my data** | [docs/PRIVACY_POLICY.md](docs/PRIVACY_POLICY.md) (draft, not yet final) |
+| **Run or change the code** | [Developer setup](#developer-setup) below |
+| **Understand the backend** (database, security rules, admin) | [BACKEND.md](BACKEND.md) |
+| **Set up AI summaries** (Claude key, `ai-proxy`) | [AI_SETUP.md](AI_SETUP.md) |
+| **Set up email export** (Resend or SendGrid) | [EMAIL_EXPORT_SETUP.md](EMAIL_EXPORT_SETUP.md) |
+| **Use or deploy the web version** | [docs/WEB.md](docs/WEB.md) |
+| **Retrain the emotion models** | [training/README_TRAINING.md](training/README_TRAINING.md) |
+
+## Try it
+
+- **Android app:** download the latest APK from the
+  [Releases page](https://github.com/Mirulfiz04/MEDS/releases/latest)
+  (see the tester guide for install steps). If there is no release yet, the
+  APK from the latest successful run in the
+  [Actions tab](https://github.com/Mirulfiz04/MEDS/actions) works too.
+- **Web:** <https://mirulfiz04.github.io/MEDS/>. Everything works except live
+  camera detection, voice check-in and the ESP32 sensor, which need the Android
+  app. See [docs/WEB.md](docs/WEB.md).
+- **iPhone:** no app yet. Use the web version.
+
 ## Features
 
 | Feature | How it works |
@@ -40,12 +66,15 @@ flowchart LR
 ```
 
 - **Flutter app** (`lib/`): `screens/` (UI), `viewmodels/` (state),
-  `services/` (Supabase, sensors, ML, AI, export), `models/`, `widgets/`.
+  `services/` (Supabase, sensors, ML, AI, export), `models/`, `widgets/`. One
+  codebase builds both the Android app and the website; phone-only code
+  (camera ML, Bluetooth, notifications) is swapped for stubs in the web build.
 - **Backend**: Supabase. Tables, RLS policies and functions live in the
   `supabase_setup*.sql` files, and Edge Functions in `supabase/functions/`.
   See **[BACKEND.md](BACKEND.md)** for the full picture.
 - **AI**: **[AI_SETUP.md](AI_SETUP.md)**. The app holds no API key.
 - **Email export**: **[EMAIL_EXPORT_SETUP.md](EMAIL_EXPORT_SETUP.md)**.
+- **Web**: **[docs/WEB.md](docs/WEB.md)**.
 - **Model training**: `training/` (Python). See
   [training/README_TRAINING.md](training/README_TRAINING.md).
 
@@ -85,10 +114,25 @@ Backend security tests: `cd supabase/tests && npm install && npm test`.
 | `android-apk` | On push to `main`: builds the release APK, downloadable from the run page |
 | `deploy-functions` | On push to `main`: deploys `supabase/functions/*` (needs the `SUPABASE_ACCESS_TOKEN` secret) |
 
-## More docs
+A separate workflow, `.github/workflows/web.yml`, builds the website and
+publishes it to GitHub Pages on every push to `main`.
 
-- [docs/TESTER_GUIDE.md](docs/TESTER_GUIDE.md): installing and testing the app
-- [docs/USER_GUIDE.md](docs/USER_GUIDE.md): every screen, for end users
-- [docs/PRIVACY_POLICY.md](docs/PRIVACY_POLICY.md): privacy policy (draft)
-- [docs/RELEASE.md](docs/RELEASE.md): signing and publishing a release
-- [docs/WEB.md](docs/WEB.md): the web version
+The APK is currently signed with the debug key, which is fine for testers but
+not for the Play Store.
+
+## Known limitations
+
+- Live emotion detection, voice check-in and the ESP32 sensor work only in the
+  Android app, not in the browser.
+- The Wi-Fi / Bluetooth / Simulated sensor picker (`settings_screen.dart`) isn't
+  reachable from any menu yet, so the app uses Wi-Fi to talk to the sensor.
+- The "Store session data" and "Biometric login" switches in Privacy & Security
+  don't change behaviour yet.
+- "Delete account" removes your data but not your sign-in record.
+
+## Contributing
+
+1. Branch from `main`, make your change and run `flutter analyze` and
+   `flutter test`.
+2. Open a pull request. CI must be green before merging.
+3. Pushes to `main` redeploy the Edge Functions and the website.

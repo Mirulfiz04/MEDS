@@ -108,3 +108,11 @@ Accounts with the admin role open a separate panel with five tabs:
 ## Need help?
 
 See **Profile → Help & Support**, or report a problem to the MEDS team.
+
+## Using MEDS in a web browser
+
+The website (<https://mirulfiz04.github.io/MEDS/>) has the same Home, History,
+Insights and Profile screens, and the same account. The **Start session**
+button only explains that live detection needs the Android app. Voice
+check-in, the ESP32 sensor and phone notifications are also Android-only. See
+[WEB.md](WEB.md) for details.
