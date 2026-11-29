@@ -35,6 +35,27 @@ Needs Node, FFmpeg, headless Chrome. The composition loads GSAP 3.14.2 from jsDe
 ## Git policy
 Source (`promo/`, this file) is committed. Rendered MP4/WebM/PNG sequences are **local only** (gitignored); share via Releases/Drive or Git LFS if the team wants them in the repo.
 
+## Agreed visual direction (with meds-design, branch design/ui-review 9348cc0)
+Designer owns screens/tokens (`lib/theme`, Figma RO3FfIbZ1rD79TvoB15vEL); motion owns `media/`. Tokens are copied here, never edited.
+- **Look:** calm clinical, flat (no gradient, no glow, no stock emoji), lots of white space, ONE purple accent.
+- **Colour (light / dark):** bg #F5F7FA / #0F1220; surface #FFFFFF / #181B2E; ink #1B2333 / #F2F4FA; muted #5B6779 / #A5AFC4; accent #6A5AE0 / #A99FF7; accent tint #ECE9FC / #25244A. Status: good #0E7490, warn #92400E, risk #B42318 (always a word + shape).
+- **Emotion colours** (only when labelled, never as text colour): happy #009E73, sad #0072B2, angry #D55E00, fear #CC79A7, surprise #56B4E9, disgust #E69F00, neutral #8A94A6.
+- **Type:** IBM Plex Sans (OFL), sizes from designer scale; nothing under 12 px at app scale (scale up proportionally for 1080p video).
+- **Logo / loader:** white pulse line in a rounded purple square (`design/mockups/icon_concept.svg`). Loader = the pulse line draws left to right, loop ~1.2 s, static fallback for reduced motion. Built as inline SVG, no raster.
+- **Story:** the 6-step loop (Set up, Record, Analyse, Summarise, Trends, Next session) is the explainer backbone, shown as six segments filling in order.
+- **Motion:** 200-300 ms ease-out for UI pieces, 600-1200 ms for video moments; one thing moves at a time; no bounce/overshoot (promo draft 1 uses back.out and must lose it).
+- **Video palette:** explainers on light bg with #6A5AE0; promo/dark variant #0F1220 with #A99FF7.
+- **Copy:** plain words, compare to the person's own usual, say how sure, "AI summary, not a diagnosis". Every sample number on screen is labelled "Example".
+
+### Consequences for promo draft 1
+Draft 1 is a placeholder look (green gradient, bounce, Inter, placeholder logo dot, unlabelled numbers). Restyle to the above = v2 (not yet done).
+
+### Open decisions for the user
+1. Brand colour: app today is green #00DC64 (lib/theme); designer proposes purple #6A5AE0. Videos follow whichever wins.
+2. OK to fetch IBM Plex Sans (OFL, Google Fonts or npm @fontsource, ~few hundred KB) for rendering? Not downloaded yet.
+3. Promo background: dark (default proposal) or light.
+4. Figma Starter limit blocks new designer work; upgrade or wait for reset.
+
 ## Open items
 - Real logo + font from designer (Inter assumed; falls back to Segoe UI).
 - Palette in video is dark-mode only; app default is light.
