@@ -7,14 +7,19 @@ they start after those merge (see §8). The release mechanics that already exist
 
 Sized for a student/FYP team with a free budget. Each item is marked:
 
-- **[E] Essential:** do it; it prevents real problems (lost data, a broken app for testers, leaked keys).
+- **[E] Essential now:** cheap, and protects what already exists today.
+- **[L] Before real users / public launch:** needed once people outside the team depend on the app. Safe to wait until then.
 - **[N] Nice-to-have:** what a big company does; add it if time allows.
 
-Facts this design relies on (checked 2026-11-29): the repo is **public** (so
+Facts this design relies on (checked 2026-11-30): the repo is **public** (so
 GitHub Environments with required reviewers and branch protection are free);
 `main` has **no branch protection** yet; there is **one** Supabase project
 (`vcgbfnuopsiraxhgwtgb`), and its URL and publishable key are hard-coded in
-`lib/services/supabase_service.dart`.
+`lib/services/supabase_service.dart`; and `web.yml` **publishes the website to
+the public GitHub Pages site on every push to `main`**, with no staging step or
+approval, and does not run on pull requests. Until the pipeline in §5 exists, a
+bad merge to `main` goes straight to the live site, which is why branch
+protection is the first step.
 
 ---
 
@@ -43,22 +48,25 @@ projects **pause after ~1 week with no activity**. Options:
 
 | Option | Cost | Pros | Cons |
 |---|---|---|---|
-| **A. Two free projects: `meds-staging` (dev+test+staging) and `meds-prod`** + local `supabase start` for dev **[E, recommended]** | Free | Real isolation of prod; staging matches prod config | Staging pauses if idle (unpause in the dashboard); uses both free slots |
+| **A. Two free projects: `meds-staging` (dev+test+staging) and `meds-prod`** + local `supabase start` for dev **[L, recommended; becomes [E] the day real users sign up]** | Free | Real isolation of prod; staging matches prod config | Staging pauses if idle (unpause in the dashboard); uses both free slots |
 | B. One free project for everything (today) | Free | Nothing to set up | A bug in testing can break or leak real user data. Not acceptable once there are real users |
 | C. Supabase Pro + Branching (a preview DB per PR) **[N]** | ~US$25/mo plus per-branch compute | Each PR gets its own DB; closest to big-company practice | Costs money; overkill for an FYP |
 
-Local dev (`supabase start`) needs Docker Desktop. It runs Postgres, Auth and
-functions locally from `supabase/migrations`, so developers never touch the
-shared project. **[N]** if Docker is a problem; developers then use `meds-staging`.
+Local dev (`supabase start`) needs Docker Desktop and a `supabase init`
+(`config.toml`); neither the `supabase/` folder on `main` nor the `meds-backend`
+branch has `config.toml` or `migrations/` yet, so this depends on the schema
+conversion below. It runs Postgres, Auth and functions locally, so developers
+never touch the shared project. **[N]** if Docker is a problem; developers then
+use `meds-staging`.
 
-Schema as code **[E]**: today the schema lives in the `supabase_setup_*.sql`
+Schema as code **[L]**: today the schema lives in the `supabase_setup_*.sql`
 files, run by hand. Convert them into ordered files under `supabase/migrations/`
 (owned by `meds-backend`) so each environment gets the same schema with
 `supabase db push`, and there is a record of what ran where.
 
 ## 3. App configuration per environment
 
-**[E] Config via `--dart-define-from-file`** (simpler than full flavors, one code path):
+**[L] Config via `--dart-define-from-file`** (simpler than full flavors, one code path; needed as soon as a second Supabase project exists):
 
 ```
 config/dev.json      config/staging.json      config/prod.json
@@ -72,7 +80,8 @@ in Edge Function secrets.
 
 Build: `flutter build apk --release --dart-define-from-file=config/staging.json`.
 
-**[E] Android installs side by side:** a Gradle property picks the suffix and label.
+**[L] Android installs side by side:** Gradle `productFlavors` (`dev`, `staging`, `prod`),
+built with Flutter's documented `--flavor staging` flag, which combines with `--dart-define-from-file`.
 
 | Env | applicationId | Launcher label |
 |---|---|---|
@@ -80,8 +89,9 @@ Build: `flutter build apk --release --dart-define-from-file=config/staging.json`
 | staging | `com.mirulfiz.meds.staging` | MEDS Staging |
 | prod | `com.mirulfiz.meds` | MEDS |
 
-Done with `applicationIdSuffix` and `resValue("string", "app_name", ...)`, selected
-by `-Penv=staging` (or proper `productFlavors` if more per-env differences appear).
+Each flavor sets `applicationIdSuffix` and `resValue("string", "app_name", ...)`.
+Flavors change the build commands and CI (`flutter build apk --flavor staging ...`,
+and the output folder changes), so do this together with step 8, not on its own.
 
 - **[N]** A different launcher icon per env (an orange "S" badge for staging) so nobody tests on prod by accident.
 - **[E]** A small "STAGING" banner in the app when `ENV != prod` (a one-line `Banner` widget).
@@ -132,7 +142,7 @@ reviewer = the lead/owner, deploys only from `v*` tags). Prod secrets
 
 **Branch protection on `main` [E]:**
 - No direct pushes or force-pushes; changes go through PRs.
-- Required checks: `Flutter app (analyze + tests)`, `Training scripts`, `Edge Functions (type check)` (plus the web build once it exists).
+- Required checks, matched by **exact job name** (a misspelled name makes PRs wait forever): `Flutter app (analyze + tests)`, `Training scripts (self-checks)`, `Supabase Edge Functions (type check)`. The web build isn't a PR check yet (`web.yml` runs only on pushes to `main`); step 8 adds a PR-time build, and then it joins this list.
 - Branch must be up to date before merging.
 - Required review: **1 approval if the team has 2+ people.** With a single owner,
   GitHub doesn't let you approve your own PR, so either skip required review or
@@ -177,7 +187,7 @@ start a camera-only session → AI summary returns → sign out. Check the Supab
 
 | What | Option | Cost | Notes |
 |---|---|---|---|
-| **Crash reporting [E]** | **Sentry** (`sentry_flutter`; Android + web from one SDK) | Free tier (~5k errors/month) | Data goes to Sentry (US/EU region; pick EU or US and list it in the privacy policy as a cross-border transfer). Turn off default PII, and never attach images or audio |
+| **Crash reporting [L]** | **Sentry** (`sentry_flutter`; Android + web from one SDK) | Free tier (check current pricing and quota) | Data goes to Sentry (US/EU region; pick EU or US and list it in the privacy policy as a cross-border transfer). Turn off default PII, and never attach images or audio |
 | | Firebase Crashlytics | Free | Android/iOS only (no web); adds the Firebase setup and `google-services.json` |
 | Backend logs **[E]** | Supabase dashboard: API, Auth, Postgres and Edge Function logs | Included | Free plan keeps logs only ~1 day, so check them right after each deploy |
 | Uptime **[N]** | UptimeRobot / Better Stack free monitor on the web URL and an Edge Function health endpoint | Free | Emails you when prod is down |
@@ -189,18 +199,17 @@ Recommendation: Sentry, one project per env (or one project with an `environment
 
 | # | Step | When | Effort | Level |
 |---|---|---|---|---|
-| 1 | Branch protection on `main` + turn on Dependabot | **Now** (GitHub settings only; just make sure the required check names match after the web workflow lands) | 15 min | E |
-| 2 | Create the `meds-prod` Supabase project; make the current project `meds-staging` (or the reverse, if real user data already exists in the current one, which stays prod) | Now, with `meds-backend` | 1–2 h | E |
-| 3 | Spend-limited Claude key per environment | Now | 15 min | E |
-| 4 | GitHub Environments `staging` / `production` with secrets; move the keystore and prod Supabase token into `production` | After `release/signing` merges | 30 min | E |
-| 5 | `config/*.json` + `String.fromEnvironment` in `supabase_service.dart`; staging banner | After the web, app and backend branches merge (they touch `supabase_service.dart`) | 2–3 h | E |
-| 6 | Android `.dev`/`.staging` suffix + label | After `release/signing` merges | 1 h | E |
-| 7 | Schema → `supabase/migrations/`; CI applies them staging → prod | With `meds-backend` | 3–5 h | E |
-| 8 | Web hosting per env (Cloudflare Pages) + PR previews | After `web/flutter-web` merges | 2 h | E |
-| 9 | Pipeline: `main` → staging, tag → approve → prod (edits `ci.yml`, `web.yml`) | After 4–8 | 3–4 h | E |
-| 10 | Sentry | After 5 | 1–2 h | E |
-| 11 | Smoke-test checklist; then automated Playwright web smoke test | After 9 | 30 min / 3 h | E / N |
-| 12 | Per-env icons, uptime monitors, coverage gate, Supabase Branching | Any time | varies | N |
+| 1 | Branch protection on `main` + turn on Dependabot (GitHub settings only; use the exact check names from §5) | **Now** | 15 min | E |
+| 2 | Spend limit on the Claude key in use, and a separate low-limit key for non-prod as soon as one exists | **Now** | 15 min | E |
+| 3 | Habit + checklist: `supabase db dump` before any risky migration (kept privately), and the manual smoke test from §5 in `docs/RELEASE.md` | **Now** | 30 min | E |
+| 4 | GitHub Environments `staging` / `production`; move the keystore and prod Supabase token from repo secrets into `production` | After `release/signing` merges | 30 min | E |
+| 5 | Create the second Supabase project (the current one stays **prod** if it already holds real user data) | With `meds-backend`, before real users sign up | 1–2 h | L |
+| 6 | `config/*.json` + `String.fromEnvironment` in `supabase_service.dart`; staging banner | After the app and backend branches merge (they touch `supabase_service.dart`) | 2–3 h | L |
+| 7 | Schema → `supabase/migrations/` (+ `supabase init`); CI applies them staging → prod | With `meds-backend` | 3–5 h | L |
+| 8 | Pipeline: `main` → staging, tag → approve → prod; make `web.yml` build on PRs and deploy only through the `production` environment; Android flavors (§3) | After 4–7 (edits `ci.yml` and `web.yml`) | 4–6 h | L |
+| 9 | Web hosting per env (Cloudflare Pages) + PR previews | After 8 | 2 h | L (N if prod-only Pages is enough) |
+| 10 | Sentry | After 6 | 1–2 h | L |
+| 11 | Automated Playwright smoke test, per-env icons, uptime monitors, coverage gate, Supabase Branching | Any time | varies | N |
 
 Decisions needed from the user:
 1. Option A for Supabase (2 free projects + local dev)? And does the **current**

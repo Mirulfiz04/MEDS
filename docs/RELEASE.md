@@ -51,6 +51,9 @@ Base64 for the first secret (PowerShell; copies it to the clipboard):
 
 Without these secrets, CI still builds, but signs with the debug key and shows a warning.
 
+These are repo-level secrets for now. The proposed setup moves them into a
+`production` GitHub Environment (see [ENVIRONMENTS.md](ENVIRONMENTS.md), §5 and §8 step 4).
+
 ## 4. Cut a release
 
 1. Bump `version:` in `pubspec.yaml` (e.g. `1.0.1+2`). The number after `+`
