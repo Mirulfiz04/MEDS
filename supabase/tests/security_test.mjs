@@ -19,7 +19,8 @@ await db.exec(`
   create function auth.uid() returns uuid language sql stable as
     $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
   create schema storage;
-  create table storage.buckets (id text primary key, name text, public boolean);
+  create table storage.buckets (id text primary key, name text, public boolean,
+    file_size_limit bigint, allowed_mime_types text[]);
   create table storage.objects (id uuid primary key default gen_random_uuid(),
     bucket_id text, name text);
   alter table storage.objects enable row level security;
@@ -48,6 +49,20 @@ for (const f of files) {
   catch (e) { console.error(`FAILED in ${f}:`, e.message); process.exit(1); }
 }
 console.log("ok  all setup files + hardening (twice) ran");
+
+// supabase/migrations/ must be the same SQL, in the same order, as the files above.
+import { readdirSync } from "node:fs";
+{
+  const norm = (t) => t.replace(/\r\n/g, "\n");
+  const unique = [...new Set(files)];
+  const mig = readdirSync(`${APP}/supabase/migrations`).sort();
+  assert.equal(mig.length, unique.length, "migrations count matches setup files");
+  unique.forEach((f, i) => assert.equal(
+    norm(readFileSync(`${APP}/supabase/migrations/${mig[i]}`, "utf8")),
+    norm(readFileSync(`${APP}/${f}`, "utf8")),
+    `migration ${mig[i]} differs from ${f}`));
+  console.log("ok  supabase/migrations matches the setup files, in order");
+}
 
 const A = "00000000-0000-0000-0000-00000000000a"; // normal user
 const B = "00000000-0000-0000-0000-00000000000b"; // admin
@@ -166,6 +181,10 @@ await db.exec(`set role anon`);
 n = (await db.query(`select count(*)::int c from storage.objects`)).rows[0].c;
 await db.exec(`reset role`);
 check(n === 0, "signed-out callers cannot list the avatars bucket");
+
+const bkt = await one(`select file_size_limit, allowed_mime_types from storage.buckets where id = 'avatars'`);
+check(Number(bkt.file_size_limit) === 2097152 && bkt.allowed_mime_types.includes("image/jpeg") && !bkt.allowed_mime_types.includes("text/html"),
+  "avatars bucket has a size limit and only allows images");
 
 await rejects(A, `insert into public.emotion_readings (emotion, confidence, user_id) values ('x', 150, '${A}')`,
   "confidence above 100 is rejected");

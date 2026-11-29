@@ -1,0 +1,10 @@
+# Minimal Supabase CLI config. `supabase init` fills in every other default.
+# Explicit so a CLI/default change can never silently open the functions:
+# both functions need a signed-in user's JWT (they also re-check it in code).
+project_id = "meds"
+
+[functions.ai-proxy]
+verify_jwt = true
+
+[functions.send-data-email]
+verify_jwt = true

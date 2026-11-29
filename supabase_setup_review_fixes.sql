@@ -105,6 +105,15 @@ alter table public.emotion_readings add constraint emotion_readings_source_check
   sensor_source in ('esp32', 'ble_hr', 'health_store', 'simulated')
 ) not valid;
 
+-- 7. AVATAR UPLOAD LIMITS (review B7) -----------------------------------
+-- The bucket is public and had no limits, so any account could host large or
+-- arbitrary files on MEDS's storage quota. The app already shrinks avatars to
+-- 800x800 JPEG (edit_profile_screen.dart:66), so 2 MB and image types are safe.
+update storage.buckets
+set file_size_limit = 2097152,
+    allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp']
+where id = 'avatars';
+
 -- ============================================================
 --  DONE. Then: supabase/tests -> npm test  (runs every file + checks).
 -- ============================================================

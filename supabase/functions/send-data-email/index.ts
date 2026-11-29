@@ -13,6 +13,13 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const MAX_EMAILS_PER_HOUR = 10;
+// The app only ever sends its own meds_*.pdf / meds_*.csv exports, so anything
+// else is refused: otherwise any account could mail arbitrary files (phishing,
+// malware) from MEDS's verified sender address.
+const MAX_ATTACHMENTS = 5;
+const MAX_SUBJECT_CHARS = 150;
+const MAX_MESSAGE_CHARS = 1_000;
+const SAFE_FILENAME = /^[\w.-]{1,80}\.(pdf|csv)$/i;
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -62,6 +69,18 @@ Deno.serve(async (req: Request) => {
     if (!isEmail(to)) return json({ error: "Invalid recipient email." }, 400);
     if (attachments.length === 0) {
       return json({ error: "No attachments to send." }, 400);
+    }
+    if (subject.length > MAX_SUBJECT_CHARS || message.length > MAX_MESSAGE_CHARS) {
+      return json({ error: "Subject or message too long." }, 413);
+    }
+    if (
+      attachments.length > MAX_ATTACHMENTS ||
+      attachments.some((a) =>
+        typeof a?.filename !== "string" || !SAFE_FILENAME.test(a.filename) ||
+        typeof a.contentBase64 !== "string"
+      )
+    ) {
+      return json({ error: "Only PDF and CSV exports can be sent." }, 400);
     }
 
     // Guard against oversized payloads (~15 MB of raw attachment bytes).
@@ -171,7 +190,7 @@ async function sendWithSendgrid(
       content: [{ type: "text/html", value: html }],
       attachments: attachments.map((a) => ({
         filename: a.filename,
-        type: a.mimeType ?? "application/octet-stream",
+        type: a.filename.toLowerCase().endsWith(".pdf") ? "application/pdf" : "text/csv",
         content: a.contentBase64,
         disposition: "attachment",
       })),
