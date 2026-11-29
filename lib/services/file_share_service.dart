@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -15,6 +16,13 @@ class FileShareService {
     String? subject,
     String? text,
   }) async {
+    // Browsers have no temp directory or dart:io files: share in-memory copies.
+    if (kIsWeb) {
+      return Share.shareXFiles([
+        for (final f in files)
+          XFile.fromData(f.bytes, mimeType: f.mimeType, name: f.filename),
+      ], subject: subject, text: text);
+    }
     final dir = await getTemporaryDirectory();
     final xfiles = <XFile>[];
     for (final f in files) {

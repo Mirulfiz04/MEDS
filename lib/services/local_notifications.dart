@@ -30,7 +30,8 @@ class LocalNotifications {
   static Future<void> init({
     void Function(String? deepLink)? onSelect,
   }) async {
-    if (_initialized) return;
+    // No web implementation in this plugin; in-app notifications still work.
+    if (_initialized || kIsWeb) return;
     const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
     const iosInit = DarwinInitializationSettings(
       requestAlertPermission: false,
