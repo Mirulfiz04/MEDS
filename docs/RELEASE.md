@@ -86,3 +86,5 @@ Every push to `main` also builds both files as a run artifact, with no Release.
       testing or set up custom SMTP (Authentication → SMTP Settings).
 - [ ] **Auth URL configuration:** add any web or redirect URLs you use
       (Authentication → URL Configuration).
+
+For the proposed dev/test/staging/production setup (separate backends, flavors, pipeline), see [ENVIRONMENTS.md](ENVIRONMENTS.md).
