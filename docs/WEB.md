@@ -17,8 +17,24 @@ people can try MEDS from a link on a laptop or iPhone.
 | Email export, and "share as file" (browser share/download) | |
 | Admin screens | |
 
-On the web, the **Start a live session** button opens a page that says
-*"Live detection is available in the Android app"* instead of the camera checks.
+On the web, the **Start session** button opens a page that says
+*"Live detection works in the Android app"* instead of the camera checks. It has
+a **Get the Android app** button (the latest GitHub Release, link also shown as
+text to copy to a phone) and a **View my sessions** button that goes to History.
+On iPhone/iPad browsers the download button is hidden ("Android-only for now").
+
+## Layout
+
+- Browser window **under 600 px wide**: the same bottom bar as the phone app.
+- **600 px and wider**: a side navigation rail (Home, History, Insights,
+  Profile) with the **Start session** button at the top, and content centred
+  with a maximum width of 720 px (up to 839 px) or 1120 px (840 px and wider).
+  The rail shows labels from 1200 px.
+- Only the web build gets the rail; the Android app is unchanged, including on
+  tablets. Admin screens still use the bottom bar on web.
+- Layout rules come from `docs/design/WEB_LAYOUT.md` (design branch). Not done
+  yet from that spec: two-column Home, History list + details side by side,
+  640 px width cap on forms, and the admin rail.
 
 ## One-time setup (repo owner)
 
@@ -51,7 +67,11 @@ On the web, the **Start a live session** button opens a page that says
     instead of `tflite_flutter` in the browser.
 - Runtime guards (`kIsWeb`): no camera list at startup (it would ask for webcam
   access), no local-notification plugin, sensor setup hidden in Settings, and
-  the live-session screen shows `lib/widgets/mobile_only_screen.dart`.
+  the live-session screen shows `lib/widgets/mobile_only_screen.dart`. The rail
+  is `MainShell._railLayout` in `lib/main.dart`.
+- The "Get the Android app" button opens
+  `https://github.com/Mirulfiz04/MEDS/releases/latest`, which is empty until a
+  release is published (see `docs/RELEASE.md` on the release branch).
 - Avatar upload takes the picker's `XFile` and uploads bytes, so it works with
   browser files too.
 

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show Platform;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:permission_handler/permission_handler.dart';
 
@@ -118,6 +119,7 @@ class BleSensorService implements SensorService {
 
     // Best-effort: turn the adapter on (Android only).
     if (FlutterBluePlus.adapterStateNow != BluetoothAdapterState.on &&
+        !kIsWeb &&
         Platform.isAndroid) {
       try {
         await FlutterBluePlus.turnOn();
@@ -143,7 +145,7 @@ class BleSensorService implements SensorService {
     _device = device;
 
     // Bigger MTU so the ~160-byte JSON frame fits in a single notification.
-    if (Platform.isAndroid) {
+    if (!kIsWeb && Platform.isAndroid) {
       try {
         await device.requestMtu(247);
       } catch (_) {/* non-fatal; firmware also keeps the payload small */}
@@ -222,7 +224,7 @@ class BleSensorService implements SensorService {
   }
 
   Future<void> _ensurePermissions() async {
-    if (!Platform.isAndroid) return;
+    if (kIsWeb || !Platform.isAndroid) return; // dart:io Platform throws on web
     final scan = await Permission.bluetoothScan.request();
     await Permission.bluetoothConnect.request();
     // bluetoothScan is only meaningful on Android 12+. If it isn't granted here
