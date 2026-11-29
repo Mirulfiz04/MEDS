@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="512" height="512">
+  <!-- MEDS icon concept: heart outline, pulse trace ending in a smile. Mark stays inside the 66% adaptive safe zone. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6A5AE0"/>
+      <stop offset="1" stop-color="#8B5CF6"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="224" fill="url(#bg)"/>
+  <path d="M512 780 C 330 650 230 560 230 430 C 230 340 300 270 390 270 C 445 270 490 300 512 345 C 534 300 579 270 634 270 C 724 270 794 340 794 430 C 794 560 694 650 512 780 Z"
+        fill="none" stroke="#FFFFFF" stroke-width="44" stroke-linejoin="round"/>
+  <path d="M300 470 H 410 L 450 400 L 500 540 L 540 450 H 580 Q 640 520 700 450"
+        fill="none" stroke="#FFFFFF" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
