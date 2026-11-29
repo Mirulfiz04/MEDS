@@ -17,9 +17,10 @@ GitHub Environments with required reviewers and branch protection are free);
 (`vcgbfnuopsiraxhgwtgb`), and its URL and publishable key are hard-coded in
 `lib/services/supabase_service.dart`; and `web.yml` **publishes the website to
 the public GitHub Pages site on every push to `main`**, with no staging step or
-approval, and does not run on pull requests. Until the pipeline in §5 exists, a
-bad merge to `main` goes straight to the live site, which is why branch
-protection is the first step.
+approval, and does not run on pull requests. Likewise `deploy-functions` in
+`ci.yml` deploys **all** Edge Functions to the live project on every push to
+`main`. Until the pipeline in §5 exists, a bad merge to `main` goes straight to
+the live site and backend, which is why branch protection is the first step.
 
 ---
 
@@ -52,12 +53,21 @@ projects **pause after ~1 week with no activity**. Options:
 | B. One free project for everything (today) | Free | Nothing to set up | A bug in testing can break or leak real user data. Not acceptable once there are real users |
 | C. Supabase Pro + Branching (a preview DB per PR) **[N]** | ~US$25/mo plus per-branch compute | Each PR gets its own DB; closest to big-company practice | Costs money; overkill for an FYP |
 
-Local dev (`supabase start`) needs Docker Desktop and a `supabase init`
-(`config.toml`); neither the `supabase/` folder on `main` nor the `meds-backend`
-branch has `config.toml` or `migrations/` yet, so this depends on the schema
-conversion below. It runs Postgres, Auth and functions locally, so developers
-never touch the shared project. **[N]** if Docker is a problem; developers then
-use `meds-staging`.
+**Which project is which:** treat the existing project (`vcgbfnuopsiraxhgwtgb`)
+as **production**. Sign-up already stores consent, age group and category, and
+the AI and email functions are deployed there, so it likely holds real tester
+data (the backend session can't see the live project; the user can confirm in
+30 seconds under Authentication → Users and Table Editor row counts). **Don't wipe
+or recreate it.** Create `meds-staging` as the new project.
+
+Local dev (`supabase start`) needs Docker Desktop, and **this PC has neither
+Docker nor the Supabase CLI**, so it's not possible until Docker is installed
+(a user decision). Until then developers use `meds-staging`. A third project for
+dev isn't allowed on the free plan. The backend session (branch `backend/review`)
+has proposed `supabase/migrations/` (13 ordered files) and a minimal
+`supabase/config.toml`; nothing has been applied anywhere yet. Free plan
+facts (backend session, Nov 2026): 2 active projects, 500 MB DB each, projects
+pause after 1 week idle, **no automatic backups**.
 
 Schema as code **[L]**: today the schema lives in the `supabase_setup_*.sql`
 files, run by hand. Convert them into ordered files under `supabase/migrations/`
@@ -149,7 +159,15 @@ reviewer = the lead/owner, deploys only from `v*` tags). Prod secrets
   allow admin bypass. Otherwise you lock yourself out.
 
 **Database migrations [E]:**
-1. Migration file in a PR, run locally or on staging first.
+0. **One-time baseline for prod:** the live DB already ran migration files 1–12 by
+   hand (the user must confirm, e.g. that the function `take_rate_limit` exists).
+   Mark them applied without running any SQL: `supabase migration repair --status applied <version>`
+   for each. After that, `supabase db push` applies only new files. Run the CLI
+   as `npx supabase@3.1.0 ...` (the version `ci.yml` already pins).
+1. Migration file in a PR. **CI check that needs no Docker:** the backend's
+   `cd supabase/tests && npm ci && npm test` (PGlite) builds a fresh DB from all
+   migrations twice, runs ~40 security checks, and fails if the migrations drift
+   from the `supabase_setup_*.sql` files. Add it as a CI job and a required check.
 2. Merge → applied to staging automatically (`supabase db push` against staging).
 3. Tag → applied to prod after approval, **before** the new app or web goes live.
 4. Write migrations backwards-compatible (add columns/tables; don't rename or
@@ -203,7 +221,7 @@ Recommendation: Sentry, one project per env (or one project with an `environment
 | 2 | Spend limit on the Claude key in use, and a separate low-limit key for non-prod as soon as one exists | **Now** | 15 min | E |
 | 3 | Habit + checklist: `supabase db dump` before any risky migration (kept privately), and the manual smoke test from §5 in `docs/RELEASE.md` | **Now** | 30 min | E |
 | 4 | GitHub Environments `staging` / `production`; move the keystore and prod Supabase token from repo secrets into `production` | After `release/signing` merges | 30 min | E |
-| 5 | Create the second Supabase project (the current one stays **prod** if it already holds real user data) | With `meds-backend`, before real users sign up | 1–2 h | L |
+| 5 | Create the new `meds-staging` Supabase project; the current project stays **prod** (don't recreate it); baseline prod's migrations with `migration repair` (§5) | With `meds-backend`; **[E] as soon as testers hold real data, which is likely already true** | 1–2 h | L → E |
 | 6 | `config/*.json` + `String.fromEnvironment` in `supabase_service.dart`; staging banner | After the app and backend branches merge (they touch `supabase_service.dart`) | 2–3 h | L |
 | 7 | Schema → `supabase/migrations/` (+ `supabase init`); CI applies them staging → prod | With `meds-backend` | 3–5 h | L |
 | 8 | Pipeline: `main` → staging, tag → approve → prod; make `web.yml` build on PRs and deploy only through the `production` environment; Android flavors (§3) | After 4–7 (edits `ci.yml` and `web.yml`) | 4–6 h | L |
@@ -212,9 +230,9 @@ Recommendation: Sentry, one project per env (or one project with an `environment
 | 11 | Automated Playwright smoke test, per-env icons, uptime monitors, coverage gate, Supabase Branching | Any time | varies | N |
 
 Decisions needed from the user:
-1. Option A for Supabase (2 free projects + local dev)? And does the **current**
-   project already hold real user data? If yes, it stays **prod** and a new
-   staging project is created instead.
+1. Option A for Supabase (current project = prod, a new free staging project; dev
+   on staging until Docker is installed)? Please also check the current project's
+   Authentication → Users count: if it has real testers, step 5 is essential now.
 2. Web hosting: Cloudflare Pages (recommended), or GitHub Pages for prod plus previews elsewhere?
 3. Team size: is required PR review on (2+ people) or off (solo)?
 4. Sentry (web + Android) or Crashlytics (Android only)?
