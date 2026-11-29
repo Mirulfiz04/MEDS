@@ -4,17 +4,22 @@ This feature lets a user **send their MEDS data to any email address** as a
 **PDF report** and/or a **CSV spreadsheet**. The email is sent from the MEDS
 server (a Supabase Edge Function), so no email password ever lives in the app.
 
-There are two places in the app:
+There are three places in the app:
 
 - **Session Details → email icon** (top-right) → emails that one session.
-- **Settings → Privacy & Security → Export data → "Export & email my data"**
+- **History → long-press to select sessions → export** → emails the selected
+  sessions.
+- **Profile → Privacy & Security → Export data → "Export & email my data"**
   → emails the user's full history.
+
+The same sheet also offers **"Share as file (works offline)"**, which opens the
+phone's share sheet instead of emailing. That option needs no server setup.
 
 ---
 
 ## 1. Update the Flutter app
 
-A new dependency (`pdf`) was added. From the `meds_app` folder:
+The export uses the `pdf` and `share_plus` packages. From the repo root:
 
 ```bash
 flutter pub get
@@ -122,8 +127,8 @@ is installed, sending answers "rate limit is not set up". See BACKEND.md.
 ## Troubleshooting
 
 - **"Server email is not configured"** → a secret (`RESEND_API_KEY` /
-  `SENDGRID_API_KEY`) is missing. Re-check step 4, then redeploy is not needed —
-  secrets apply immediately.
+  `SENDGRID_API_KEY`) is missing. Set it as in step 4. You don't need to
+  redeploy, because secrets apply immediately.
 - **"…the 'from' address is not verified"** → the `EMAIL_FROM` value isn't
   verified with the provider. Verify the sender (SendGrid) or domain (Resend).
 - **Resend: email to others silently only reaches you** → you're still in test
