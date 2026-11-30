@@ -61,3 +61,12 @@ Draft 1 is a placeholder look (green gradient, bounce, Inter, placeholder logo d
 - Palette in video is dark-mode only; app default is light.
 - Voiceover/music: not generated (paid; needs approval). Draft is silent.
 - Numbers on screen (71%, 64%, 72 bpm, "calm") are illustrative, not real model output.
+
+## App-open animation + loader (spec from designer, 2.3 s)
+Source: `app-open/build.mjs` (generator; `node media/app-open/build.mjs`), outputs next to it:
+- `meds-app-open-{light,dark}.json` Lottie 5.7, 240x480, 60 fps, 138 frames, transparent bg. Shapes only (square, pulse trim-path, 6 segments). The "MEDS" wordmark and tagline are NOT in the Lottie: draw them as native Flutter Text fading in at 1.0 s / 1.3 s.
+- `meds-loader-{light,dark}.json` 96x64, 1.2 s seamless loop (pulse draws in, then wipes out).
+- `app-open/index.html` (light) and `dark.html`: HyperFrames previews with text; rendered to `meds-app-open-{light,dark}.mp4` (720x1440, 60 fps, local only).
+Deviation from spec: pulse path shifted -10 px in x so it is centred in the 88 px square (spec x 96..164 is off-centre for a square at x 120).
+Unverified: Lottie JSON not yet played in a real Lottie player (lottie_flutter / LottieFiles preview). Font: composition asks for IBM Plex Sans, falls back to Segoe UI if not installed.
+Wrong-format risk: Flutter `lottie` package is a new dependency for app-dev to approve; alternative is a CustomPainter with the same path.
