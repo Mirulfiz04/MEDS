@@ -1,6 +1,8 @@
-# Device flows: builds a debug APK, boots an Android emulator and runs e2e/maestro.
-# Without secrets only the signed-out flows run. To add the signed-in ones:
+# Device flows: builds a debug APK, boots an Android emulator and runs the Maestro flows.
+# The flows live in the PRIVATE repo Mirulfiz04/FYP-automation, checked out into e2e/maestro.
 #   Settings -> Secrets and variables -> Actions
+#     secret:   FYP_AUTOMATION_TOKEN  (required: fine-grained token, only that repo, Contents: read)
+# Without the next ones only the signed-out flows run. To add the signed-in ones:
 #     secrets:  MAESTRO_TEST_EMAIL, MAESTRO_TEST_PASSWORD   (a DEDICATED test account)
 #     variable: MAESTRO_DEDICATED_ACCOUNT = yes             (also runs the session flow, which CLEARS that account's history)
 # The flows talk to the real Supabase project.
@@ -9,7 +11,7 @@ name: Maestro (device flows)
 on:
   push:
     branches: ['**'] # every new branch and every commit, so branch PRs are covered too
-  pull_request: # only forks need this, see the job's `if`
+  # No pull_request trigger: fork PRs get no secrets, so they could not fetch the flows.
   workflow_dispatch:
 
 permissions:
@@ -22,8 +24,6 @@ concurrency:
 jobs:
   maestro:
     name: Device flows (Android emulator)
-    # A same-repo PR already ran on push; don't run twice.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     env:
       MAESTRO_CLI_NO_ANALYTICS: '1'
@@ -32,6 +32,13 @@ jobs:
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Mirulfiz04/FYP-automation
+          ref: main
+          path: e2e/maestro
+          token: ${{ secrets.FYP_AUTOMATION_TOKEN }}
+          persist-credentials: false # later steps run branch code
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

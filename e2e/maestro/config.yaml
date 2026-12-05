@@ -1,4 +1,0 @@
-# Maestro workspace: `maestro test e2e/maestro --include-tags=smoke` (or =auth) from the repo root.
-# smoke = no account needed; auth = needs a test account; destructive = clears that account's history.
-flows:
-  - "flows/*"
