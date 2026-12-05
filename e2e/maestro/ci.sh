@@ -7,6 +7,9 @@ OUT="${OUT:-$PWD/screenshots}"
 APP_ID=$(grep -oP 'applicationId\s*=\s*"\K[^"]+' ../../android/app/build.gradle.kts)
 [ -n "$APP_ID" ] || { echo "applicationId not found"; exit 1; }
 adb install -r ../../build/app/outputs/flutter-apk/app-debug.apk || exit 1
+# A slow CI emulator raises "Pixel Launcher isn't responding", which covers the app.
+adb shell settings put global hide_error_dialogs 1
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
 
 flows=(login_negative register_validation)
 if [ -n "${TEST_USER_EMAIL:-}" ] && [ -n "${TEST_USER_PASSWORD:-}" ]; then
