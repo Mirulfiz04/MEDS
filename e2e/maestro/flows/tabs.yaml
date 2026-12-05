@@ -1,0 +1,17 @@
+# H-01: bottom-bar navigation.
+appId: ${APP_ID}
+tags:
+  - auth
+---
+- runScript: ../elements/pages.js
+- runFlow: ../common/login.yaml
+- tapOn: ${output.page.nav.history}
+- assertVisible: ${output.page.history.content}
+- tapOn: ${output.page.nav.insights}
+- assertVisible: ${output.page.insights.subtitle}
+- tapOn: ${output.page.nav.profile}
+- scrollUntilVisible:
+    element: ${output.page.profile.privacy}
+    direction: DOWN
+- tapOn: ${output.page.nav.home}
+- assertVisible: ${output.page.home.status}

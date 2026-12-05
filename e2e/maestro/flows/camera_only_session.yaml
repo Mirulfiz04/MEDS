@@ -1,0 +1,57 @@
+# L-01, L-03, L-04: camera-only session, start to stop, then check History.
+#
+# Pass -e CONFIRM_DEDICATED_ACCOUNT=yes ONLY for a dedicated test account. It then clears the
+# account's session history before and after, which also makes the final History check meaningful.
+# Without it, the last assertion passes whenever ANY old session exists.
+#
+# Emulator note: it has no real face, so "Face visibility" warns and the app asks
+# "Start with warnings?"; the optional tap below handles it.
+appId: ${APP_ID}
+tags:
+  - auth
+  - destructive
+---
+- runScript: ../elements/pages.js
+- runFlow: ../common/login.yaml
+- runFlow:
+    when:
+      true: ${CONFIRM_DEDICATED_ACCOUNT == 'yes'}
+    file: ../common/delete_history.yaml
+- tapOn: ${output.page.home.startSession}
+- extendedWaitUntil:
+    visible: ${output.page.readiness.title}
+    timeout: 20000
+# Turn the heart-rate sensor off => camera-only mode.
+- tapOn: ${output.page.readiness.heartRateSwitch}
+- extendedWaitUntil:
+    visible: ${output.page.readiness.start}
+    timeout: 60000
+- tapOn: ${output.page.readiness.start}
+- tapOn:
+    text: ${output.page.readiness.startAnyway}
+    optional: true
+- extendedWaitUntil:
+    visible: ${output.page.live.cameraOnly}
+    timeout: 30000
+# shortcut: fixed 8 s wait so at least one reading is saved (every 5 s); no "readings saved" text to wait on.
+- extendedWaitUntil:
+    notVisible: "qa-wait-text-that-never-appears"
+    timeout: 8000
+- tapOn: ${output.page.live.stop}
+- assertVisible: ${output.page.live.endTitle}
+- tapOn: ${output.page.live.endConfirm}
+- extendedWaitUntil:
+    notVisible: ${output.page.live.endTitle}
+    timeout: 20000
+# shortcut: fixed 5 s wait for the summary save; the results page text isn't verified yet.
+- extendedWaitUntil:
+    notVisible: "qa-wait-text-that-never-appears"
+    timeout: 5000
+# Relaunch WITHOUT clearing state: the sign-in persists and the app opens on Home.
+- launchApp
+- tapOn: ${output.page.nav.history}
+- assertNotVisible: ${output.page.history.empty}
+- runFlow:
+    when:
+      true: ${CONFIRM_DEDICATED_ACCOUNT == 'yes'}
+    file: ../common/delete_history.yaml

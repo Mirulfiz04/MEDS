@@ -1,0 +1,22 @@
+# Shared sign-in step. The calling flow loads elements/pages.js first.
+# Credentials are never stored in files: pass them with
+#   -e TEST_USER_EMAIL=... -e TEST_USER_PASSWORD=...
+appId: ${APP_ID}
+---
+- runScript: ../elements/pages.js
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- extendedWaitUntil:
+    visible: ${output.page.login.submit}
+    timeout: 30000
+- tapOn: ${output.page.login.email}
+- inputText: ${TEST_USER_EMAIL}
+- tapOn: ${output.page.login.password}
+- inputText: ${TEST_USER_PASSWORD}
+- hideKeyboard
+- tapOn: ${output.page.login.submit}
+- extendedWaitUntil:
+    visible: ${output.page.nav.home}
+    timeout: 30000

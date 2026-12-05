@@ -1,0 +1,8 @@
+# A-02: sign in with a valid account.
+appId: ${APP_ID}
+tags:
+  - auth
+---
+- runScript: ../elements/pages.js
+- runFlow: ../common/login.yaml
+- assertVisible: ${output.page.nav.home}

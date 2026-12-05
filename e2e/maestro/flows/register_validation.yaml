@@ -1,0 +1,33 @@
+# A-01 (validation part): registration form errors. Never submits a valid form, so it creates no
+# account. The form is long, so each error is scrolled to (bottom-most first).
+appId: ${APP_ID}
+tags:
+  - smoke
+---
+- runScript: ../elements/pages.js
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: ${output.page.login.submit}
+    timeout: 30000
+# Below the fold on small screens.
+- scrollUntilVisible:
+    element: ${output.page.login.createAccount}
+    direction: DOWN
+- tapOn: ${output.page.login.createAccount}
+- scrollUntilVisible:
+    element: ${output.page.register.submit}
+    direction: DOWN
+- tapOn: ${output.page.register.submit}
+- scrollUntilVisible:
+    element: ${output.page.register.errorConfirm}
+    direction: UP
+- scrollUntilVisible:
+    element: ${output.page.register.errorPassword}
+    direction: UP
+- scrollUntilVisible:
+    element: ${output.page.register.errorEmail}
+    direction: UP
+- scrollUntilVisible:
+    element: ${output.page.register.errorName}
+    direction: UP
