@@ -3,6 +3,7 @@
 #   -e TEST_USER_EMAIL=... -e TEST_USER_PASSWORD=...
 appId: ${APP_ID}
 ---
+- runScript: ../elements/pages.js
 - launchApp:
     clearState: true
     permissions:

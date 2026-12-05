@@ -3,6 +3,7 @@
 # DANGER: only ever use with a dedicated test account.
 appId: ${APP_ID}
 ---
+- runScript: ../elements/pages.js
 - tapOn: ${output.page.nav.profile}
 - scrollUntilVisible:
     element: ${output.page.profile.privacy}

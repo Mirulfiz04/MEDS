@@ -1,6 +1,7 @@
 # MEDS end-to-end flows (Maestro)
 
-**Status: new.** The signed-out flows are checked on an emulator; the signed-in ones have not run yet.
+**Status: new.** The signed-out flows passed locally on a 15 Nov build; CI checks the current one.
+The signed-in flows have not run yet.
 CI runs them from `.github/workflows/maestro.yml` on every pushed branch (see that file for the secrets).
 
 Layout (Page Object Model):
@@ -67,8 +68,10 @@ maestro test -e APP_ID=com.mirulfiz.meds -e TEST_USER_EMAIL=$env:TEST_USER_EMAIL
 Run all flows (dedicated account, clears its history):
 
 ```powershell
-maestro test -e APP_ID=com.mirulfiz.meds -e CONFIRM_DEDICATED_ACCOUNT=yes -e TEST_USER_EMAIL=$env:TEST_USER_EMAIL -e TEST_USER_PASSWORD=$env:TEST_USER_PASSWORD e2e/maestro/flows
+maestro test -e APP_ID=com.mirulfiz.meds -e CONFIRM_DEDICATED_ACCOUNT=yes -e TEST_USER_EMAIL=$env:TEST_USER_EMAIL -e TEST_USER_PASSWORD=$env:TEST_USER_PASSWORD e2e/maestro
 ```
+
+Add `--exclude-tags=destructive` to leave out the flow that writes sessions and clears history.
 
 Failure screenshots and logs land in `~/.maestro/tests/<timestamp>/`.
 
