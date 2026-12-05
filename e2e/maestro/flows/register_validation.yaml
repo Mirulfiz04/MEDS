@@ -1,0 +1,27 @@
+# Registration form validation only. Never submits a valid form, so it creates no account.
+# NOT RUN; messages from lib/screens/auth/register_screen.dart. The form is long: errors may be
+# off-screen after submit, so each one is scrolled to (bottom-most first).
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Login"
+    timeout: 30000
+- tapOn: "Create New Account"
+- scrollUntilVisible:
+    element: "Create Account"
+    direction: DOWN
+- tapOn: "Create Account"
+- scrollUntilVisible:
+    element: "Confirm your password"
+    direction: UP
+- scrollUntilVisible:
+    element: "At least 6 characters"
+    direction: UP
+- scrollUntilVisible:
+    element: "Enter a valid email"
+    direction: UP
+- scrollUntilVisible:
+    element: "Enter your name"
+    direction: UP

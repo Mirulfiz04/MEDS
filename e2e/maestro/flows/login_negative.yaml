@@ -1,0 +1,31 @@
+# A-03: sign-in validation and a failed sign-in. NOT RUN; selectors from lib/screens/auth/login_screen.dart.
+# The "unknown account" step makes one real (failing) sign-in call with a fake address.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Login"
+    timeout: 30000
+# Empty form: both validators fire.
+- tapOn: "Login"
+- assertVisible: "Enter a valid email"
+- assertVisible: "Enter your password"
+# Malformed email.
+- tapOn: "Email"
+- inputText: "not-an-email"
+- hideKeyboard
+- tapOn: "Login"
+- assertVisible: "Enter a valid email"
+# Well-formed email that has no account: must stay on the login screen.
+- tapOn: "Email"
+- eraseText: 30
+- inputText: "qa-nobody@example.invalid"
+- tapOn: "Password"
+- inputText: "dummy-password-1"
+- hideKeyboard
+- tapOn: "Login"
+- extendedWaitUntil:
+    visible: "Login"
+    timeout: 15000
+- assertNotVisible: "Home"

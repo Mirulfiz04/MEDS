@@ -1,0 +1,16 @@
+# Bottom-bar navigation. NOT RUN.
+# Lesson from FYP issue #2: Home merges its status card into ONE accessibility label,
+# so use a pattern ("Current Status.*"), never an exact match.
+appId: ${APP_ID}
+---
+- runFlow: ../common/login.yaml
+- tapOn: "History"
+- assertVisible: "Search session or date|No monitoring sessions found"
+- tapOn: "Insights"
+- assertVisible: "Your emotion & heart-rate analytics"
+- tapOn: "Profile"
+- scrollUntilVisible:
+    element: "Privacy & Security"
+    direction: DOWN
+- tapOn: "Home"
+- assertVisible: "Current Status.*"

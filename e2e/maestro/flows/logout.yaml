@@ -1,0 +1,26 @@
+# Sign out. NOT RUN.
+# Lesson from FYP issue #4: scroll to the END of the Profile list first. Tapping Log Out as
+# soon as it is first visible lands on the docked "Live" button instead.
+# '?' is a regex character, hence the escapes.
+appId: ${APP_ID}
+---
+- runFlow: ../common/login.yaml
+- tapOn: "Profile"
+- scrollUntilVisible:
+    element: "Log Out"
+    direction: DOWN
+- swipe:
+    direction: UP
+    duration: 400
+- swipe:
+    direction: UP
+    duration: 400
+- tapOn: "Log Out"
+- assertVisible: 'Log out\?'
+- tapOn:
+    text: "Log Out"
+    below: 'Are you sure you want to log out\?'
+- extendedWaitUntil:
+    visible: "Login"
+    timeout: 20000
+- assertNotVisible: "Profile"

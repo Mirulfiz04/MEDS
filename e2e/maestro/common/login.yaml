@@ -1,0 +1,24 @@
+# Shared sign-in step. NOT RUN (written by QA without a device); see ../README.md.
+# Credentials are never stored in files: pass them with
+#   -e TEST_USER_EMAIL=... -e TEST_USER_PASSWORD=...
+# APP_ID: the debug/release id changes with the package rename
+#   (com.example.meds_flutter_no_python -> com.mirulfiz.meds). If your Maestro
+#   version doesn't substitute variables in appId, replace ${APP_ID} with the literal id.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- extendedWaitUntil:
+    visible: "Login"
+    timeout: 30000
+- tapOn: "Email"
+- inputText: ${TEST_USER_EMAIL}
+- tapOn: "Password"
+- inputText: ${TEST_USER_PASSWORD}
+- hideKeyboard
+- tapOn: "Login"
+- extendedWaitUntil:
+    visible: "Home"
+    timeout: 30000
