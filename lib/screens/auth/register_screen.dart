@@ -280,6 +280,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             prefixIcon: const Icon(Icons.lock_reset_outlined,
                                 color: _accent),
                             suffixIcon: IconButton(
+                              tooltip: _obscureConfirm
+                                  ? 'Show confirm password'
+                                  : 'Hide confirm password',
                               icon: Icon(
                                 _obscureConfirm
                                     ? Icons.visibility_off_outlined

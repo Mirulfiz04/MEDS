@@ -151,7 +151,7 @@ ${emotionLines.isEmpty ? '  - none' : emotionLines}
       appBar: AppBar(
         title: const Text('Generate Reports'),
         actions: [
-          IconButton(icon: const Icon(Icons.refresh), onPressed: _build),
+          IconButton(tooltip: 'Refresh', icon: const Icon(Icons.refresh), onPressed: _build),
         ],
       ),
       body: _loading

@@ -50,24 +50,27 @@ class MedsBottomBar extends StatelessWidget {
     final selected = index == i;
     final color = selected ? medsNavAccent : medsNavMuted;
     return Expanded(
-      child: InkWell(
-        onTap: () => onSelect(i),
-        customBorder: const StadiumBorder(),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(selected ? activeIcon : icon, color: color, size: 23),
-              const SizedBox(height: 3),
-              Text(label,
-                  style: TextStyle(
-                      fontSize: 11,
-                      color: color,
-                      fontWeight:
-                          selected ? FontWeight.w600 : FontWeight.normal)),
-            ],
+      child: Semantics(
+        identifier: 'nav_${label.toLowerCase()}',
+        child: InkWell(
+          onTap: () => onSelect(i),
+          customBorder: const StadiumBorder(),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(selected ? activeIcon : icon, color: color, size: 23),
+                const SizedBox(height: 3),
+                Text(label,
+                    style: TextStyle(
+                        fontSize: 11,
+                        color: color,
+                        fontWeight:
+                            selected ? FontWeight.w600 : FontWeight.normal)),
+              ],
+            ),
           ),
         ),
       ),

@@ -95,7 +95,7 @@ class _AdminAiSessionScreenState extends State<AdminAiSessionScreen> {
       appBar: AppBar(
         title: const Text('AI Session Summary'),
         actions: [
-          IconButton(icon: const Icon(Icons.refresh), onPressed: _load),
+          IconButton(tooltip: 'Refresh', icon: const Icon(Icons.refresh), onPressed: _load),
         ],
       ),
       body: _loading

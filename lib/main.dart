@@ -219,14 +219,17 @@ class _MainShellState extends State<MainShell> {
       floatingActionButton: SizedBox(
         width: 58,
         height: 58,
-        child: FloatingActionButton(
-          onPressed: _startLive,
-          backgroundColor: medsNavAccent,
-          foregroundColor: Colors.white,
-          elevation: 3,
-          shape: const CircleBorder(),
-          tooltip: 'Start a live session',
-          child: const Icon(Icons.center_focus_strong, size: 26),
+        child: Semantics(
+          identifier: 'nav_live',
+          child: FloatingActionButton(
+            onPressed: _startLive,
+            backgroundColor: medsNavAccent,
+            foregroundColor: Colors.white,
+            elevation: 3,
+            shape: const CircleBorder(),
+            tooltip: 'Start a live session',
+            child: const Icon(Icons.center_focus_strong, size: 26),
+          ),
         ),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,

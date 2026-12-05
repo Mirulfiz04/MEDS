@@ -61,10 +61,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
               child: const Text('Cancel')),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: MedsColors.red),
-            child: const Text('Log Out'),
+          Semantics(
+            identifier: 'logout_confirm',
+            child: FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              style: FilledButton.styleFrom(backgroundColor: MedsColors.red),
+              child: const Text('Log Out'),
+            ),
           ),
         ],
       ),
@@ -187,16 +190,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
       const SizedBox(height: 8),
       SizedBox(
         width: double.infinity,
-        child: FilledButton(
-          onPressed: _logout,
-          style: FilledButton.styleFrom(
-            backgroundColor: MedsColors.red.withValues(alpha: 0.12),
-            foregroundColor: MedsColors.red,
-            elevation: 0,
-            padding: const EdgeInsets.symmetric(vertical: 16),
+        child: Semantics(
+          identifier: 'logout',
+          child: FilledButton(
+            onPressed: _logout,
+            style: FilledButton.styleFrom(
+              backgroundColor: MedsColors.red.withValues(alpha: 0.12),
+              foregroundColor: MedsColors.red,
+              elevation: 0,
+              padding: const EdgeInsets.symmetric(vertical: 16),
+            ),
+            child: const Text('Log Out',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
           ),
-          child: const Text('Log Out',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
         ),
       ),
     ];

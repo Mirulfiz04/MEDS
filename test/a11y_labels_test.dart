@@ -1,0 +1,69 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:meds_flutter_no_python/screens/auth/login_screen.dart';
+import 'package:meds_flutter_no_python/widgets/meds_bottom_bar.dart';
+import 'package:meds_flutter_no_python/widgets/session_control_buttons.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+Finder _id(String id) => find.byWidgetPredicate(
+    (w) => w is Semantics && w.properties.identifier == id);
+
+void main() {
+  // LoginScreen needs a Supabase client; this one never touches the network.
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    SharedPreferences.setMockInitialValues({});
+    await Supabase.initialize(
+      url: 'http://localhost',
+      publishableKey: 'test',
+      authOptions: const FlutterAuthClientOptions(
+        localStorage: EmptyLocalStorage(),
+        detectSessionInUri: false,
+        autoRefreshToken: false,
+      ),
+    );
+  });
+
+  testWidgets('sign-in fields keep their label after typing', (tester) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
+    await tester.pump(const Duration(seconds: 1));
+
+    await tester.enterText(find.byType(TextFormField).at(0), 'a@b.com');
+    await tester.enterText(find.byType(TextFormField).at(1), 'secret1');
+    await tester.pumpAndSettle();
+
+    for (final (id, label) in [
+      ('login_email', 'Email'),
+      ('login_password', 'Password'),
+    ]) {
+      final node = tester.getSemantics(_id(id));
+      expect(node.identifier, id);
+      expect(node.label, contains(label), reason: node.toStringDeep());
+    }
+    // Label and typed text sit on the same node, i.e. on the field itself.
+    expect(tester.getSemantics(_id('login_email')).value, 'a@b.com');
+    for (final id in ['login_submit', 'login_register']) {
+      expect(_id(id), findsOneWidget);
+    }
+    expect(find.byTooltip('Show password'), findsOneWidget);
+    handle.dispose();
+  });
+
+  testWidgets('nav and session buttons have identifiers', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: SessionControlButtons(
+            paused: false, onPauseResume: () {}, onStop: () {}),
+        bottomNavigationBar: MedsBottomBar(index: 0, onSelect: (_) {}),
+      ),
+    ));
+    for (final id in [
+      'nav_home', 'nav_history', 'nav_insights', 'nav_profile',
+      'session_pause', 'session_stop',
+    ]) {
+      expect(_id(id), findsOneWidget, reason: id);
+    }
+  });
+}
