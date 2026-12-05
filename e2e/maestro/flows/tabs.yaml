@@ -1,16 +1,17 @@
-# Bottom-bar navigation. NOT RUN.
-# Lesson from FYP issue #2: Home merges its status card into ONE accessibility label,
-# so use a pattern ("Current Status.*"), never an exact match.
+# H-01: bottom-bar navigation.
 appId: ${APP_ID}
+tags:
+  - auth
 ---
+- runScript: ../elements/pages.js
 - runFlow: ../common/login.yaml
-- tapOn: "History"
-- assertVisible: "Search session or date|No monitoring sessions found"
-- tapOn: "Insights"
-- assertVisible: "Your emotion & heart-rate analytics"
-- tapOn: "Profile"
+- tapOn: ${output.page.nav.history}
+- assertVisible: ${output.page.history.content}
+- tapOn: ${output.page.nav.insights}
+- assertVisible: ${output.page.insights.subtitle}
+- tapOn: ${output.page.nav.profile}
 - scrollUntilVisible:
-    element: "Privacy & Security"
+    element: ${output.page.profile.privacy}
     direction: DOWN
-- tapOn: "Home"
-- assertVisible: "Current Status.*"
+- tapOn: ${output.page.nav.home}
+- assertVisible: ${output.page.home.status}

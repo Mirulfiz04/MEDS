@@ -1,9 +1,6 @@
-# Shared sign-in step. NOT RUN (written by QA without a device); see ../README.md.
+# Shared sign-in step. The calling flow loads elements/pages.js first.
 # Credentials are never stored in files: pass them with
 #   -e TEST_USER_EMAIL=... -e TEST_USER_PASSWORD=...
-# APP_ID: the debug/release id changes with the package rename
-#   (com.example.meds_flutter_no_python -> com.mirulfiz.meds). If your Maestro
-#   version doesn't substitute variables in appId, replace ${APP_ID} with the literal id.
 appId: ${APP_ID}
 ---
 - launchApp:
@@ -11,14 +8,14 @@ appId: ${APP_ID}
     permissions:
       all: allow
 - extendedWaitUntil:
-    visible: "Login"
+    visible: ${output.page.login.submit}
     timeout: 30000
-- tapOn: "Email"
+- tapOn: ${output.page.login.email}
 - inputText: ${TEST_USER_EMAIL}
-- tapOn: "Password"
+- tapOn: ${output.page.login.password}
 - inputText: ${TEST_USER_PASSWORD}
 - hideKeyboard
-- tapOn: "Login"
+- tapOn: ${output.page.login.submit}
 - extendedWaitUntil:
-    visible: "Home"
+    visible: ${output.page.nav.home}
     timeout: 30000

@@ -1,21 +1,21 @@
 # Deletes ALL session history of the signed-in account (Profile > Privacy & Security).
-# Assumes the app is signed in and on a screen with the bottom bar.
-# DANGER: only ever use with a dedicated test account. NOT RUN; selectors unverified.
+# Assumes the app is signed in on a screen with the bottom bar, and pages.js is loaded.
+# DANGER: only ever use with a dedicated test account.
 appId: ${APP_ID}
 ---
-- tapOn: "Profile"
+- tapOn: ${output.page.nav.profile}
 - scrollUntilVisible:
-    element: "Privacy & Security"
+    element: ${output.page.profile.privacy}
     direction: DOWN
-- tapOn: "Privacy & Security"
+- tapOn: ${output.page.profile.privacy}
 - scrollUntilVisible:
-    element: "Delete session history"
+    element: ${output.page.privacy.deleteHistory}
     direction: DOWN
-- tapOn: "Delete session history"
-- assertVisible: 'Delete session history\?'
-- tapOn: "Delete"
+- tapOn: ${output.page.privacy.deleteHistory}
+- assertVisible: ${output.page.privacy.deleteTitle}
+- tapOn: ${output.page.privacy.deleteConfirm}
 - extendedWaitUntil:
-    notVisible: 'Delete session history\?'
+    notVisible: ${output.page.privacy.deleteTitle}
     timeout: 20000
 - back
-- tapOn: "Home"
+- tapOn: ${output.page.nav.home}

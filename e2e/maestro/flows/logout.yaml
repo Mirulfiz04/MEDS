@@ -1,13 +1,14 @@
-# Sign out. NOT RUN.
-# Lesson from FYP issue #4: scroll to the END of the Profile list first. Tapping Log Out as
-# soon as it is first visible lands on the docked "Live" button instead.
-# '?' is a regex character, hence the escapes.
+# Sign out. Scroll to the END of the Profile list first: tapping Log Out as soon as it is first
+# visible lands on the docked "Live" button instead.
 appId: ${APP_ID}
+tags:
+  - auth
 ---
+- runScript: ../elements/pages.js
 - runFlow: ../common/login.yaml
-- tapOn: "Profile"
+- tapOn: ${output.page.nav.profile}
 - scrollUntilVisible:
-    element: "Log Out"
+    element: ${output.page.profile.logout}
     direction: DOWN
 - swipe:
     direction: UP
@@ -15,12 +16,12 @@ appId: ${APP_ID}
 - swipe:
     direction: UP
     duration: 400
-- tapOn: "Log Out"
-- assertVisible: 'Log out\?'
+- tapOn: ${output.page.profile.logout}
+- assertVisible: ${output.page.profile.logoutTitle}
 - tapOn:
-    text: "Log Out"
-    below: 'Are you sure you want to log out\?'
+    text: ${output.page.profile.logout}
+    below: ${output.page.profile.logoutQuestion}
 - extendedWaitUntil:
-    visible: "Login"
+    visible: ${output.page.login.submit}
     timeout: 20000
-- assertNotVisible: "Profile"
+- assertNotVisible: ${output.page.nav.profile}

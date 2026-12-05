@@ -7,18 +7,26 @@
 name: Maestro (device flows)
 
 on:
-  pull_request:
   push:
-    branches: [main]
+    branches: ['**'] # every new branch and every commit, so branch PRs are covered too
+  pull_request: # only forks need this, see the job's `if`
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: maestro-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   maestro:
     name: Device flows (Android emulator)
+    # A same-repo PR already ran on push; don't run twice.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
+    env:
+      MAESTRO_CLI_NO_ANALYTICS: '1'
     timeout-minutes: 45
     # shortcut: never fails the run while the flows are new; delete once they pass reliably.
     continue-on-error: true
@@ -36,7 +44,7 @@ jobs:
       - run: flutter build apk --debug --target-platform android-x64
       - name: Install Maestro
         run: |
-          curl -fsSL -o /tmp/maestro.zip https://github.com/mobile-dev-inc/maestro/releases/download/cli-2.12.1/maestro.zip
+          curl -fsSL -o /tmp/maestro.zip https://github.com/mobile-dev-inc/maestro/releases/download/cli-2.13.0/maestro.zip
           unzip -q /tmp/maestro.zip -d "$HOME"
           echo "$HOME/maestro/bin" >> "$GITHUB_PATH"
       - name: Enable KVM
@@ -53,6 +61,7 @@ jobs:
           OUT: ${{ github.workspace }}/maestro-screenshots
         with:
           api-level: 34
+          profile: pixel_6 # the default AVD has a tiny screen that hides controls
           arch: x86_64
           target: google_apis
           disable-animations: true

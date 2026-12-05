@@ -1,7 +1,13 @@
 # MEDS end-to-end flows (Maestro)
 
-**Status: new.** The flows were written from the code; CI is their first real run, so expect to fix selectors.
-In CI they run from `.github/workflows/maestro.yml` (see that file for the secrets it needs).
+**Status: new.** The signed-out flows are checked on an emulator; the signed-in ones have not run yet.
+CI runs them from `.github/workflows/maestro.yml` on every pushed branch (see that file for the secrets).
+
+Layout (Page Object Model):
+
+- `elements/pages.js`: every selector, one object per screen. Change a label here only.
+- `common/`: shared steps. `flows/`: one test each, tagged `smoke`, `auth` or `destructive`.
+- `config.yaml`: `maestro test e2e/maestro --include-tags=smoke -e APP_ID=...`
 
 | Flow | What it checks | Test plan IDs |
 |---|---|---|

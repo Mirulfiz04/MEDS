@@ -1,27 +1,33 @@
-# Registration form validation only. Never submits a valid form, so it creates no account.
-# NOT RUN; messages from lib/screens/auth/register_screen.dart. The form is long: errors may be
-# off-screen after submit, so each one is scrolled to (bottom-most first).
+# A-01 (validation part): registration form errors. Never submits a valid form, so it creates no
+# account. The form is long, so each error is scrolled to (bottom-most first).
 appId: ${APP_ID}
+tags:
+  - smoke
 ---
+- runScript: ../elements/pages.js
 - launchApp:
     clearState: true
 - extendedWaitUntil:
-    visible: "Login"
+    visible: ${output.page.login.submit}
     timeout: 30000
-- tapOn: "Create New Account"
+# Below the fold on small screens.
 - scrollUntilVisible:
-    element: "Create Account"
+    element: ${output.page.login.createAccount}
     direction: DOWN
-- tapOn: "Create Account"
+- tapOn: ${output.page.login.createAccount}
 - scrollUntilVisible:
-    element: "Confirm your password"
+    element: ${output.page.register.submit}
+    direction: DOWN
+- tapOn: ${output.page.register.submit}
+- scrollUntilVisible:
+    element: ${output.page.register.errorConfirm}
     direction: UP
 - scrollUntilVisible:
-    element: "At least 6 characters"
+    element: ${output.page.register.errorPassword}
     direction: UP
 - scrollUntilVisible:
-    element: "Enter a valid email"
+    element: ${output.page.register.errorEmail}
     direction: UP
 - scrollUntilVisible:
-    element: "Enter your name"
+    element: ${output.page.register.errorName}
     direction: UP
