@@ -198,6 +198,18 @@ const screens = {
     person('Today, 9:10', '12 min', 'Completed', INFO), person('3 Dec, 14:20', '10 min', 'Completed', INFO), person('1 Dec, 9:05', '12 min', 'Completed', INFO),
     person('29 Nov, 16:40', '8 min', 'Completed', INFO), person('27 Nov, 11:15', 'Cancelled before the end', '! Flagged', WARN),
     button('View full emotion analytics'), note()]],
+  // Groups and row names come from screens/admin/admin_settings_screen.dart. Data Retention, Audit Logs and
+  // Backup only open info pages in the app today, so they say so instead of looking like working settings.
+  'admin-settings': [[row({}, [T('Settings', 22, C.ink, 600), gapper(), chip('Admin', ...INFO)]),
+    card([row({}, [T('System status', 15, C.ink, 600), gapper(), T('Open ›', 13, A.strong, 600)]), row({ gap: 6 }, [chip('● Database OK', ...INFO), chip('● Sign-in OK', ...INFO), chip('● Storage OK', ...INFO)]), row({}, [chip('! AI summaries: 2 failed today', ...WARN)])], { gap: 6 }),
+    card([T('Stress levels, same for users and admins', 13, C.ink, 600), row({ gap: 6 }, [badge('Low', ' 0–24'), badge('Moderate', ' 25–49')]), row({}, [badge('Elevated', ' 50 and over')]),
+      P('Percent of sad, angry, fearful or disgusted face readings.', 12, C.muted)], { gap: 6 }),
+    ...[['Account', [['Profile information'], ['Change password'], ['Two-step sign-in', 'On · this device', INFO]]],
+      ['Admin access', [['Roles and permissions', 'In Users'], ['Login sessions', 'Sign out all']]],
+      ['Data and records', [['Data retention', 'Info only'], ['Audit logs and backup', 'Coming soon'], ['AI and integrations', 'Claude']]]]
+      .flatMap(([g, rows]) => [T(g, 13, C.muted, 600), card(rows.map(([n, tag, colors], i) => row({ padding: [9, 0, 9, 0], ...(i < rows.length - 1 ? { stroke: C.line, strokeSides: [0, 0, 1, 0] } : {}) },
+        [T(n, 14, C.ink, 500), gapper(), ...(tag ? [chip(tag, ...(colors ?? []))] : []), T('›', 18, C.muted)])), { gap: 0, padding: [2, 12, 2, 12], cornerRadius: 12 })]),
+    row({ fill: '#FDE8E6', cornerRadius: 12, padding: [11, 14, 11, 14], mainAlign: 'center' }, [T('Log out of the admin panel', 14, '#B42318', 600)])], adminNav('Settings')],
 };
 
 const cmds = [];
