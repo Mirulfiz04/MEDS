@@ -25,11 +25,6 @@ await db.exec(`
   alter table storage.objects enable row level security;
   create function storage.foldername(name text) returns text[] language sql
     immutable as $$ select string_to_array(name, '/') $$;
-  -- emotion_readings predates the setup files (see the schema dump)
-  create table public.emotion_readings (id bigserial primary key,
-    created_at timestamptz default now(), emotion text not null,
-    confidence real not null, hr int default 0, spo2 int default 0,
-    sensor_quality text default 'WAITING');
   -- Supabase's default grants
   grant usage on schema public, auth, storage to anon, authenticated;
   grant all on all tables in schema public, storage to anon, authenticated;
@@ -39,12 +34,14 @@ await db.exec(`
 `);
 
 const files = [
-  "supabase_setup.sql", "supabase_setup_sessions.sql", "supabase_setup_admin.sql",
+  "supabase_setup.sql", "supabase_setup_emotion_readings.sql",
+  "supabase_setup_sessions.sql", "supabase_setup_admin.sql",
   "supabase_setup_user_analytics.sql", "supabase_setup_notifications.sql",
   "supabase_setup_session_summary.sql", "supabase_setup_session_review.sql",
   "supabase_setup_profile_extras.sql", "supabase_setup_registration_fields.sql",
   "supabase_setup_admin_user_mgmt.sql",
   "supabase_setup_hardening.sql", "supabase_setup_hardening.sql", // re-run safe?
+  "supabase_setup_review_fixes.sql", "supabase_setup_review_fixes.sql",
 ];
 for (const f of files) {
   try { await db.exec(readFileSync(`${APP}/${f}`, "utf8")); }
@@ -156,5 +153,40 @@ await rejects(A, `select public.admin_delete_user('${C}')`, "non-admin cannot de
 await as(B, `select public.admin_delete_user($1)`, [C]);
 n = (await db.query(`select count(*)::int c from auth.users where id = '${C}'`)).rows[0].c;
 check(n === 0, "admin delete removes the auth login");
+
+// --- 7. review fixes (supabase_setup_review_fixes.sql) -----------------------
+await as(A, `update public.profiles set email = 'b@x.io' where id = $1`, [A]);
+p = await one(`select email from public.profiles where id = '${A}'`);
+check(p.email === "a@x.io", "user cannot change profile email to someone else's");
+
+await as(B, `insert into storage.objects (bucket_id, name) values ('avatars', '${B}/avatar.png')`);
+n = (await as(A, `select count(*)::int c from storage.objects where bucket_id = 'avatars'`)).rows[0].c;
+check(n === 1, "user lists only own avatar folder");
+await db.exec(`set role anon`);
+n = (await db.query(`select count(*)::int c from storage.objects`)).rows[0].c;
+await db.exec(`reset role`);
+check(n === 0, "signed-out callers cannot list the avatars bucket");
+
+await rejects(A, `insert into public.emotion_readings (emotion, confidence, user_id) values ('x', 150, '${A}')`,
+  "confidence above 100 is rejected");
+await rejects(A, `insert into public.emotion_readings (emotion, confidence, user_id, sensor_source) values ('x', 50, '${A}', 'toaster')`,
+  "unknown sensor_source is rejected");
+await as(A, `insert into public.emotion_readings (emotion, confidence, hr, spo2, user_id, sensor_source) values ('calm', 50, 72, null, $1, 'ble_hr')`, [A]);
+console.log("ok  smartwatch reading (spo2 null, source ble_hr) saves");
+
+await db.exec(`set role anon`);
+await assert.rejects(() => db.query(`select public.delete_my_account()`));
+await db.exec(`reset role`);
+console.log("ok  signed-out callers cannot use delete_my_account");
+await as(A, `select public.delete_my_account()`);
+const left = await one(`select
+  (select count(*) from auth.users where id = '${A}')::int u,
+  (select count(*) from public.profiles where id = '${A}')::int p,
+  (select count(*) from public.detection_sessions where user_id = '${A}')::int s,
+  (select count(*) from public.emotion_readings where user_id = '${A}')::int r,
+  (select count(*) from public.rate_limit_events where user_id = '${A}')::int l`);
+check(Object.values(left).every((v) => v === 0), "delete_my_account removes login, profile, sessions, readings, limits");
+n = (await db.query(`select count(*)::int c from auth.users where id = '${B}'`)).rows[0].c;
+check(n === 1, "delete_my_account leaves other users alone");
 
 console.log("\nALL CHECKS PASSED");
