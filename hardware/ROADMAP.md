@@ -9,7 +9,7 @@ Costs are rough street prices (USD) for one unit; effort is for this team.
 | Item | Why | Cost | Effort |
 |---|---|---|---|
 | Smartwatch live HR over standard BLE (`0x180D`) | Users with a watch need no extra hardware; also works in Chrome on the web version | $0 (user's own watch) | Small — app adapter + parser test (`meds-app-dev`) |
-| ESP32 also advertises standard `0x180D` | ESP32 and watches share one app code path; SpO2 stays on `fff1` | $0 | Small — firmware only, needs user's OK |
+| ESP32 also advertises standard `0x180D` — **done in the BLE sketch, untested on a board** | ESP32 and watches share one app code path; SpO2 stays on `fff1` | $0 | App side only: read `0x180D` for the ESP32 too |
 
 ## Next: signals that add most to emotion detection
 

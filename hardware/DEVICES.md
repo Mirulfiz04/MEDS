@@ -20,7 +20,7 @@ Status: ✅ tested with MEDS · 🟡 expected from vendor docs / general knowled
 
 | Device | Live BLE HR (`0x180D`) | RR intervals (HRV) | SpO2 live | Health store | How to turn on | Status |
 |---|---|---|---|---|---|---|
-| **MEDS ESP32 + MAX30102** | via `fff0/fff1` (own protocol) | no (could add) | **yes** | — | Power on, pair `MEDS_ESP32` | 🟡 firmware in `esp32/`, not re-tested on a board this round |
+| **MEDS ESP32 + MAX30102** | via `fff0/fff1` (own protocol) and standard `0x180D` (BLE sketch, untested) | no | **yes** | — | Power on, pair `MEDS_ESP32` | 🟡 firmware in `esp32/`, not re-tested on a board this round |
 | **Amazfit Active 2** (user's watch) | expected | likely no | no | Zepp → Health Connect / Apple Health | Zepp app or watch: "Heart rate broadcast" / workout HR broadcast; may need a workout running | 🟡 **to test first** |
 | Other Amazfit / Zepp OS (Balance, GTR/GTS 4+, Cheetah, T-Rex) | expected | likely no | no | yes | Same as above | 🟡 |
 | Garmin (Forerunner, Venu, vívoactive, Fenix, Instinct) | yes | usually no over broadcast | no | Garmin Connect → Health Connect (limited) | Watch: "Broadcast Heart Rate" | 🟡 |

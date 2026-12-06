@@ -16,6 +16,8 @@
     data char   fff1   NOTIFY + READ, value = JSON, identical keys to /data:
                        {"status","hr","hr_valid","spo2","spo2_valid","ir","red",
                         "algo_hr","instant_hr","rate_count","millis"}
+    service     180D   standard Heart Rate (for watch/strap-compatible apps)
+    HR char     2A37   NOTIFY, 1 Hz, [flags, bpm] (HR only, no SpO2)
 
   Libraries:
   - NimBLE-Arduino  (v2.x)  by h2zero        -> Library Manager: "NimBLE-Arduino"
@@ -38,7 +40,17 @@
 #define SERVICE_UUID  "0000fff0-0000-1000-8000-00805f9b34fb"
 #define DATA_UUID     "0000fff1-0000-1000-8000-00805f9b34fb"
 
+// Standard Bluetooth Heart Rate service, so watch/strap apps and the MEDS app's
+// standard-HR code path can read this board too. HR only: SpO2 and raw values
+// stay on fff1. Payload = [flags, bpm]; flags 0x06 = contact detected,
+// 0x04 = contact supported but not detected (bpm 0). 8-bit bpm, no RR.
+#define HR_SERVICE_UUID "180D"
+#define HR_MEAS_UUID    "2A37"
+#define HR_NOTIFY_INTERVAL_MS 1000
+
 NimBLECharacteristic* pDataChar = nullptr;
+NimBLECharacteristic* pHrChar = nullptr;
+unsigned long lastHrNotifyMs = 0;
 bool deviceConnected = false;
 
 MAX30105 particleSensor;
@@ -126,6 +138,16 @@ void maybeNotify(bool force = false) {
   String json = buildJson();
   pDataChar->setValue((uint8_t*)json.c_str(), json.length());
   pDataChar->notify();
+
+  // Standard HR, 1 Hz. Only a valid HR (45-150) is reported as contact
+  // detected; otherwise report "no contact" with bpm 0.
+  if (pHrChar != nullptr && now - lastHrNotifyMs >= HR_NOTIFY_INTERVAL_MS) {
+    lastHrNotifyMs = now;
+    bool ok = currentHrValid && currentHr > 0 && currentHr < 256;
+    uint8_t hrPacket[2] = { (uint8_t)(ok ? 0x06 : 0x04), (uint8_t)(ok ? currentHr : 0) };
+    pHrChar->setValue(hrPacket, sizeof(hrPacket));
+    pHrChar->notify();
+  }
 }
 
 void setStatus(const char* status) {
@@ -368,8 +390,13 @@ void setup() {
   pDataChar->setValue(buildJson().c_str());
   pService->start();
 
+  NimBLEService* pHrService = pServer->createService(HR_SERVICE_UUID);
+  pHrChar = pHrService->createCharacteristic(HR_MEAS_UUID, NIMBLE_PROPERTY::NOTIFY);
+  pHrService->start();
+
   NimBLEAdvertising* pAdv = NimBLEDevice::getAdvertising();
   pAdv->addServiceUUID(SERVICE_UUID);
+  pAdv->addServiceUUID(HR_SERVICE_UUID);
   pAdv->setName(DEVICE_NAME);
   pAdv->enableScanResponse(true);
   NimBLEDevice::startAdvertising();

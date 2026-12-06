@@ -114,10 +114,26 @@ cache, and then uses the newest notification.
 Checked against the sketches in this folder (copied from the user's local MEDS
 project, file dates 23 Jun). Not yet checked on a real board this round.
 
-## 6. Proposed (not implemented): standard BLE Heart Rate service
+## 6. Standard BLE Heart Rate service (BLE sketch only)
 
-Also advertise the standard Heart Rate service `0x180D` with the Heart Rate
-Measurement characteristic `0x2A37` (notify, flags byte + uint8 bpm). Smartwatches
-and chest straps use the same standard, so the app could read the ESP32 and a
-watch with one code path, while SpO2 and the raw values stay on `fff1`. Needs the
-user's OK and a matching app change.
+The BLE sketch also exposes the standard Heart Rate service, so the ESP32 and
+smartwatches/chest straps can share one app code path. SpO2 and the raw values
+stay on `fff1`.
+
+| Item | Value |
+|---|---|
+| Service | `0x180D` (also in the advertisement) |
+| Characteristic | `0x2A37` Heart Rate Measurement — **NOTIFY** |
+| Rate | 1 Hz |
+| Payload | 2 bytes: `[flags, bpm]` |
+| `flags` | `0x06` = 8-bit bpm, sensor contact supported **and detected**; `0x04` = contact supported, **not detected** (bpm `0`) |
+| `bpm` | `hr` from §1 when `hr_valid == 1`, else `0` |
+
+Not included: RR intervals (flags bit 4), energy expended, Body Sensor Location
+(`0x2A38`). The app must not rely on them from the ESP32.
+
+Status: **not compiled or tested on a board.** To check: nRF Connect → connect
+`MEDS_ESP32` → Heart Rate → enable notifications → bpm updates about once a
+second while a finger is on the sensor, and contact flips to "not detected"
+(`0x04 0x00`) when it is removed. The app does not use this path yet; it still
+reads `fff1`.
