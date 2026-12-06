@@ -153,3 +153,23 @@ emotion name next to it, wrap it in `Semantics(label: emotion, child: ExcludeSem
    840 px (see `WEB_LAYOUT.md`).
 5. **Real app icon and web manifest:** replace the Flutter logo and the
    `meds_app` name (see `STORE_ASSETS.md`).
+
+## 6. One set of stress levels for users and admins (decided)
+
+Stress = share of face readings that are Angry, Fear, Sad or Disgust.
+
+| Level | Share |
+|---|---|
+| Low | under 25% |
+| Moderate | 25% to under 50% |
+| Elevated | 50% or more |
+
+These are the cut-offs `models/session_analytics.dart` already uses. Not yet
+changed in the app:
+- `models/admin_insights_model.dart`: the at-risk rule uses 45 and 70 and a
+  separate "High" level. Use the table above for stress. AI estimates are shown
+  as context and don't set the level. Heart-rate triggers (95 and 105 bpm) are
+  not stress cut-offs; keep or drop them separately.
+- `screens/home_screen.dart`: replace the 1–5 stress index with the same levels.
+- AI summaries use four levels (`services/ai_service.dart`). Label them
+  "AI estimate".
