@@ -150,8 +150,13 @@ class SensorFilter {
     final spo2Ok = raw.spo2Valid == 1 && raw.spo2 >= 85 && raw.spo2 <= 100;
     final hasPreviousHr = _hrDisplay > 0;
 
-    if (raw.status == 'no_finger') {
+    // Firmware sends no_finger for one frame, then waiting_finger
+    // (hardware/esp32/PROTOCOL.md §5.1).
+    if (const {'no_finger', 'waiting_finger', 'finger_lost_calibration'}
+        .contains(raw.status)) {
       _sensorQuality = 'NO FINGER';
+    } else if (const {'saturated', 'sensor_error'}.contains(raw.status)) {
+      _sensorQuality = 'BAD SIGNAL';
     } else if (acceptedHr) {
       _sensorQuality = 'GOOD';
     } else if (hasPreviousHr && spo2Ok) {
