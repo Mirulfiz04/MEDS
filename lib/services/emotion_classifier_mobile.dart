@@ -7,6 +7,7 @@ import 'package:image/image.dart' as imglib;
 import 'package:tflite_flutter/tflite_flutter.dart';
 import '../models/emotion_result.dart';
 import 'body_cues.dart';
+import 'face_crop.dart';
 
 class EmotionClassifier {
   static const int inputSize = 224;
@@ -303,17 +304,11 @@ class EmotionClassifier {
     final face = faces.first;
     final box = face.boundingBox;
 
-    // Square crop centred on the face, padded, clamped to the image.
-    final cx = box.left + box.width / 2;
-    final cy = box.top + box.height / 2;
-    final side = math.max(box.width, box.height) * _faceMargin;
-    final x0 = (cx - side / 2).round().clamp(0, small.width - 1);
-    final y0 = (cy - side / 2).round().clamp(0, small.height - 1);
-    final x1 = (cx + side / 2).round().clamp(x0 + 1, small.width);
-    final y1 = (cy + side / 2).round().clamp(y0 + 1, small.height);
-    final w = x1 - x0;
-    final h = y1 - y0;
-    if (w < 8 || h < 8) return null;
+    // Square crop centred on the face, padded, clamped to the image, with the
+    // eyes levelled like the training images.
+    final cropped = cropFace(small, box,
+        margin: _faceMargin, rollDeg: face.headEulerAngleZ);
+    if (cropped == null) return null;
 
     _lastFace = FaceFrame(
       pitch: face.headEulerAngleX,
@@ -323,7 +318,6 @@ class EmotionClassifier {
       rightEyeOpen: face.rightEyeOpenProbability,
       smile: face.smilingProbability,
     );
-    final cropped = imglib.copyCrop(small, x: x0, y: y0, width: w, height: h);
     return imglib.copyResize(cropped, width: inputSize, height: inputSize);
   }
 
