@@ -24,8 +24,10 @@ class MedsBottomBar extends StatelessWidget {
       padding: EdgeInsets.zero,
       child: Row(
         children: [
-          _item(0, Icons.home_outlined, Icons.home, 'Home'),
-          _item(1, Icons.history_outlined, Icons.history, 'History'),
+          // The ids are fixed so that renaming a tab does not break UI tests.
+          _item(0, 'nav_home', Icons.home_outlined, Icons.home, 'Home'),
+          _item(1, 'nav_history', Icons.history_outlined, Icons.history,
+              'History'),
           const Expanded(
             child: Align(
               alignment: Alignment.bottomCenter,
@@ -39,19 +41,22 @@ class MedsBottomBar extends StatelessWidget {
               ),
             ),
           ),
-          _item(2, Icons.insights_outlined, Icons.insights, 'Insights'),
-          _item(3, Icons.person_outline, Icons.person, 'Profile'),
+          _item(2, 'nav_insights', Icons.insights_outlined, Icons.insights,
+              'Insights'),
+          _item(3, 'nav_profile', Icons.person_outline, Icons.person,
+              'Profile'),
         ],
       ),
     );
   }
 
-  Widget _item(int i, IconData icon, IconData activeIcon, String label) {
+  Widget _item(
+      int i, String id, IconData icon, IconData activeIcon, String label) {
     final selected = index == i;
     final color = selected ? medsNavAccent : medsNavMuted;
     return Expanded(
       child: Semantics(
-        identifier: 'nav_${label.toLowerCase()}',
+        identifier: id,
         child: InkWell(
           onTap: () => onSelect(i),
           customBorder: const StadiumBorder(),

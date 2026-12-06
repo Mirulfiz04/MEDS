@@ -30,6 +30,10 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
     await tester.pump(const Duration(seconds: 1));
 
+    // Device flows match the whole label, so the hint must not repeat it.
+    expect(tester.getSemantics(_id('login_email')).label, 'Email');
+    expect(tester.getSemantics(_id('login_password')).label, 'Password');
+
     await tester.enterText(find.byType(TextFormField).at(0), 'a@b.com');
     await tester.enterText(find.byType(TextFormField).at(1), 'secret1');
     await tester.pumpAndSettle();
@@ -40,7 +44,7 @@ void main() {
     ]) {
       final node = tester.getSemantics(_id(id));
       expect(node.identifier, id);
-      expect(node.label, contains(label), reason: node.toStringDeep());
+      expect(node.label, label, reason: node.toStringDeep());
     }
     // Label and typed text sit on the same node, i.e. on the field itself.
     expect(tester.getSemantics(_id('login_email')).value, 'a@b.com');

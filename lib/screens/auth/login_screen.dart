@@ -195,10 +195,10 @@ class _LoginScreenState extends State<LoginScreen> {
                           const SizedBox(height: 22),
 
                           // Email
-                          // Explicit label: the hint disappears once typed.
-                          Semantics(
-                            identifier: 'login_email',
-                            label: 'Email',
+                          _namedField(
+                            controller: _emailCtrl,
+                            id: 'login_email',
+                            name: 'Email',
                             child: TextFormField(
                               controller: _emailCtrl,
                               keyboardType: TextInputType.emailAddress,
@@ -216,9 +216,10 @@ class _LoginScreenState extends State<LoginScreen> {
                           const SizedBox(height: 14),
 
                           // Password
-                          Semantics(
-                            identifier: 'login_password',
-                            label: 'Password',
+                          _namedField(
+                            controller: _passwordCtrl,
+                            id: 'login_password',
+                            name: 'Password',
                             child: TextFormField(
                               controller: _passwordCtrl,
                               obscureText: _obscure,
@@ -377,6 +378,25 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  /// The hint names an empty field; once typed it disappears, so [name] takes
+  /// over. Never both: screen readers and device flows would get it twice.
+  Widget _namedField({
+    required TextEditingController controller,
+    required String id,
+    required String name,
+    required Widget child,
+  }) {
+    return ValueListenableBuilder<TextEditingValue>(
+      valueListenable: controller,
+      builder: (_, value, field) => Semantics(
+        identifier: id,
+        label: value.text.isEmpty ? null : name,
+        child: field,
+      ),
+      child: child,
     );
   }
 
