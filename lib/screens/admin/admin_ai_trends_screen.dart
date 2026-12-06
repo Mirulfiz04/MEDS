@@ -24,6 +24,9 @@ class _AdminAiTrendsScreenState extends State<AdminAiTrendsScreen> {
   static const _red = Color(0xFFFF3232);
   static const _positive = {'Happy', 'Surprise'};
 
+  /// The trends use only the newest readings; the chart says so when it hit this.
+  static const _readingCap = 1000;
+
   final _admin = AdminService();
   final _ai = AiService();
 
@@ -44,7 +47,7 @@ class _AdminAiTrendsScreenState extends State<AdminAiTrendsScreen> {
   Future<void> _load() async {
     setState(() => _loading = true);
     try {
-      final data = await _admin.fetchRecentReadings(limit: 1000);
+      final data = await _admin.fetchRecentReadings(limit: _readingCap);
       if (mounted) {
         setState(() {
           _readings = data;
@@ -199,8 +202,10 @@ class _AdminAiTrendsScreenState extends State<AdminAiTrendsScreen> {
                   fontSize: 12,
                   letterSpacing: 1)),
           const SizedBox(height: 4),
-          const Text('% of readings that were Happy or Surprise',
-              style: TextStyle(color: Colors.grey, fontSize: 11)),
+          Text(
+              '% of readings that were Happy or Surprise'
+              '${_readings.length >= _readingCap ? ' · newest $_readingCap readings only, older ones are left out' : ''}',
+              style: const TextStyle(color: Colors.grey, fontSize: 11)),
           const SizedBox(height: 16),
           SizedBox(
             height: barAreaHeight + 44,
