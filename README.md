@@ -126,9 +126,11 @@ not for the Play Store.
 - The Wi-Fi / Bluetooth / Simulated sensor picker (`settings_screen.dart`) isn't
   reachable from any menu yet, so the app uses Wi-Fi to talk to the sensor.
 
-## Contributing
+## Contributing and license
 
-1. Branch from `main`, make your change and run `flutter analyze` and
-   `flutter test`.
-2. Open a pull request. CI must be green before merging.
-3. Pushes to `main` redeploy the Edge Functions and the website.
+See [CONTRIBUTING.md](CONTRIBUTING.md). In short: branch from `main`, run
+`flutter analyze` and `flutter test`, and open a pull request. CI must be green
+before merging, and pushes to `main` redeploy the Edge Functions and the
+website.
+
+MEDS is released under the [MIT License](LICENSE).
