@@ -15,7 +15,6 @@ turns the results into history, charts and AI-written insights.
 |---|---|
 | **Try the app** (tester) | [docs/TESTER_GUIDE.md](docs/TESTER_GUIDE.md): install the APK or open the website, then what to test and how to report bugs |
 | **Learn how to use MEDS** | [docs/USER_GUIDE.md](docs/USER_GUIDE.md): every screen and the session flow |
-| **Know what happens to my data** | [docs/PRIVACY_POLICY.md](docs/PRIVACY_POLICY.md) (draft, not yet final) |
 | **Run or change the code** | [Developer setup](#developer-setup) below |
 | **Understand the backend** (database, security rules, admin) | [BACKEND.md](BACKEND.md) |
 | **Set up AI summaries** (Claude key, `ai-proxy`) | [AI_SETUP.md](AI_SETUP.md) |
@@ -126,9 +125,6 @@ not for the Play Store.
   Android app, not in the browser.
 - The Wi-Fi / Bluetooth / Simulated sensor picker (`settings_screen.dart`) isn't
   reachable from any menu yet, so the app uses Wi-Fi to talk to the sensor.
-- The "Store session data" and "Biometric login" switches in Privacy & Security
-  don't change behaviour yet.
-- "Delete account" removes your data but not your sign-in record.
 
 ## Contributing
 

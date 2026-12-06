@@ -159,14 +159,7 @@ SQL run order: `supabase_setup.sql`, `_sessions`, `_admin`, `_user_analytics`,
    sessions already keep their summary numbers.
 4. **One environment.** Tests and real users share the live project. A
    separate staging project lets you try changes safely first.
-5. **Deleting an account leaves the login.** "Delete account" in the app
-   (`AuthService.deleteAccountData`) removes the user's rows and avatar but
-   cannot delete the `auth.users` row without a service-role key, so the same
-   email can still sign in, and `loadProfile` then recreates an empty profile.
-   Only the admin RPC `admin_delete_user` removes the login. Fix: a
-   `delete-account` Edge Function, or a security-definer RPC callable by the
-   user for their own id.
-6. **SQL is applied by hand.** Supabase CLI migrations (`supabase/migrations/`
+5. **SQL is applied by hand.** Supabase CLI migrations (`supabase/migrations/`
    plus `supabase db push` in CI) would apply schema changes automatically and
    in order, like the Edge Functions are today.
 
