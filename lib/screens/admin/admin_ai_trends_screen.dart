@@ -150,7 +150,7 @@ class _AdminAiTrendsScreenState extends State<AdminAiTrendsScreen> {
       appBar: AppBar(
         title: const Text('AI Trend Analysis'),
         actions: [
-          IconButton(icon: const Icon(Icons.refresh), onPressed: _load),
+          IconButton(tooltip: 'Refresh', icon: const Icon(Icons.refresh), onPressed: _load),
         ],
       ),
       body: _loading

@@ -155,7 +155,7 @@ class _AdminStatusScreenState extends State<AdminStatusScreen> {
       appBar: AppBar(
         title: const Text('System Status'),
         actions: [
-          IconButton(icon: const Icon(Icons.refresh), onPressed: _runAll),
+          IconButton(tooltip: 'Refresh', icon: const Icon(Icons.refresh), onPressed: _runAll),
         ],
       ),
       body: ListView(

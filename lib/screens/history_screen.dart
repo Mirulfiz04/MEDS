@@ -433,6 +433,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
         suffixIcon: _searchCtrl.text.isEmpty
             ? null
             : IconButton(
+                tooltip: 'Clear search',
                 icon: const Icon(Icons.close, size: 18),
                 onPressed: () {
                   _searchCtrl.clear();

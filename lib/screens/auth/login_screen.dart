@@ -195,45 +195,58 @@ class _LoginScreenState extends State<LoginScreen> {
                           const SizedBox(height: 22),
 
                           // Email
-                          TextFormField(
+                          _namedField(
                             controller: _emailCtrl,
-                            keyboardType: TextInputType.emailAddress,
-                            textInputAction: TextInputAction.next,
-                            decoration: const InputDecoration(
-                              hintText: 'Email',
-                              prefixIcon:
-                                  Icon(Icons.person_outline, color: _accent),
+                            id: 'login_email',
+                            name: 'Email',
+                            child: TextFormField(
+                              controller: _emailCtrl,
+                              keyboardType: TextInputType.emailAddress,
+                              textInputAction: TextInputAction.next,
+                              decoration: const InputDecoration(
+                                hintText: 'Email',
+                                prefixIcon:
+                                    Icon(Icons.person_outline, color: _accent),
+                              ),
+                              validator: (v) => (v == null || !v.contains('@'))
+                                  ? 'Enter a valid email'
+                                  : null,
                             ),
-                            validator: (v) => (v == null || !v.contains('@'))
-                                ? 'Enter a valid email'
-                                : null,
                           ),
                           const SizedBox(height: 14),
 
                           // Password
-                          TextFormField(
+                          _namedField(
                             controller: _passwordCtrl,
-                            obscureText: _obscure,
-                            textInputAction: TextInputAction.done,
-                            onFieldSubmitted: (_) => _signIn(),
-                            decoration: InputDecoration(
-                              hintText: 'Password',
-                              prefixIcon: const Icon(Icons.lock_outline,
-                                  color: _accent),
-                              suffixIcon: IconButton(
-                                icon: Icon(
-                                  _obscure
-                                      ? Icons.visibility_off_outlined
-                                      : Icons.visibility_outlined,
-                                  color: MedsColors.muted,
+                            id: 'login_password',
+                            name: 'Password',
+                            child: TextFormField(
+                              controller: _passwordCtrl,
+                              obscureText: _obscure,
+                              textInputAction: TextInputAction.done,
+                              onFieldSubmitted: (_) => _signIn(),
+                              decoration: InputDecoration(
+                                hintText: 'Password',
+                                prefixIcon: const Icon(Icons.lock_outline,
+                                    color: _accent),
+                                suffixIcon: IconButton(
+                                  tooltip: _obscure
+                                      ? 'Show password'
+                                      : 'Hide password',
+                                  icon: Icon(
+                                    _obscure
+                                        ? Icons.visibility_off_outlined
+                                        : Icons.visibility_outlined,
+                                    color: MedsColors.muted,
+                                  ),
+                                  onPressed: () =>
+                                      setState(() => _obscure = !_obscure),
                                 ),
-                                onPressed: () =>
-                                    setState(() => _obscure = !_obscure),
                               ),
+                              validator: (v) => (v == null || v.isEmpty)
+                                  ? 'Enter your password'
+                                  : null,
                             ),
-                            validator: (v) => (v == null || v.isEmpty)
-                                ? 'Enter your password'
-                                : null,
                           ),
                           const SizedBox(height: 6),
 
@@ -273,21 +286,25 @@ class _LoginScreenState extends State<LoginScreen> {
                           const SizedBox(height: 18),
 
                           // Login
-                          FilledButton(
-                            onPressed: _loading ? null : _signIn,
-                            style: FilledButton.styleFrom(
-                              backgroundColor: _accent,
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(vertical: 16),
+                          Semantics(
+                            identifier: 'login_submit',
+                            child: FilledButton(
+                              onPressed: _loading ? null : _signIn,
+                              style: FilledButton.styleFrom(
+                                backgroundColor: _accent,
+                                foregroundColor: Colors.white,
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 16),
+                              ),
+                              child: _loading
+                                  ? const SizedBox(
+                                      height: 20,
+                                      width: 20,
+                                      child: CircularProgressIndicator(
+                                          strokeWidth: 2, color: Colors.white),
+                                    )
+                                  : const Text('Login'),
                             ),
-                            child: _loading
-                                ? const SizedBox(
-                                    height: 20,
-                                    width: 20,
-                                    child: CircularProgressIndicator(
-                                        strokeWidth: 2, color: Colors.white),
-                                  )
-                                : const Text('Login'),
                           ),
                           const SizedBox(height: 18),
 
@@ -310,22 +327,28 @@ class _LoginScreenState extends State<LoginScreen> {
                           const SizedBox(height: 18),
 
                           // Create account
-                          OutlinedButton.icon(
-                            onPressed: _loading
-                                ? null
-                                : () => Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                        builder: (_) => const RegisterScreen(),
+                          Semantics(
+                            identifier: 'login_register',
+                            child: OutlinedButton.icon(
+                              onPressed: _loading
+                                  ? null
+                                  : () => Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                          builder: (_) =>
+                                              const RegisterScreen(),
+                                        ),
                                       ),
-                                    ),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: _accent,
-                              side: BorderSide(
-                                  color: _accent.withValues(alpha: 0.5)),
-                              padding: const EdgeInsets.symmetric(vertical: 15),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: _accent,
+                                side: BorderSide(
+                                    color: _accent.withValues(alpha: 0.5)),
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 15),
+                              ),
+                              icon:
+                                  const Icon(Icons.person_add_alt_1, size: 20),
+                              label: const Text('Create New Account'),
                             ),
-                            icon: const Icon(Icons.person_add_alt_1, size: 20),
-                            label: const Text('Create New Account'),
                           ),
                         ],
                       ),
@@ -355,6 +378,25 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  /// The hint names an empty field; once typed it disappears, so [name] takes
+  /// over. Never both: screen readers and device flows would get it twice.
+  Widget _namedField({
+    required TextEditingController controller,
+    required String id,
+    required String name,
+    required Widget child,
+  }) {
+    return ValueListenableBuilder<TextEditingValue>(
+      valueListenable: controller,
+      builder: (_, value, field) => Semantics(
+        identifier: id,
+        label: value.text.isEmpty ? null : name,
+        child: field,
+      ),
+      child: child,
     );
   }
 

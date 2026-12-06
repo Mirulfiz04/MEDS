@@ -112,10 +112,13 @@ class _LiveSessionScreenState extends State<LiveSessionScreen>
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
               child: const Text('Cancel')),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: MedsColors.red),
-            child: const Text('End Session'),
+          Semantics(
+            identifier: 'session_stop_confirm',
+            child: FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              style: FilledButton.styleFrom(backgroundColor: MedsColors.red),
+              child: const Text('End Session'),
+            ),
           ),
         ],
       ),

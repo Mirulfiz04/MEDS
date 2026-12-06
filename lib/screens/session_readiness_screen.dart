@@ -240,25 +240,29 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
                   label: const Text('Check Again'),
                 ),
                 const SizedBox(height: 10),
-                FilledButton.icon(
-                  onPressed:
-                      (_c.canStart && !_starting) ? _onStartPressed : null,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: _accent,
-                    disabledBackgroundColor:
-                        _accent.withValues(alpha: 0.35),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
+                Semantics(
+                  identifier: 'session_start',
+                  child: FilledButton.icon(
+                    onPressed:
+                        (_c.canStart && !_starting) ? _onStartPressed : null,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: _accent,
+                      disabledBackgroundColor:
+                          _accent.withValues(alpha: 0.35),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                    ),
+                    icon: _starting
+                        ? const SizedBox(
+                            height: 18,
+                            width: 18,
+                            child: CircularProgressIndicator(
+                                strokeWidth: 2, color: Colors.white))
+                        : const Icon(Icons.play_arrow),
+                    label: const Text('Start Session',
+                        style: TextStyle(
+                            fontWeight: FontWeight.bold, fontSize: 15)),
                   ),
-                  icon: _starting
-                      ? const SizedBox(
-                          height: 18,
-                          width: 18,
-                          child: CircularProgressIndicator(
-                              strokeWidth: 2, color: Colors.white))
-                      : const Icon(Icons.play_arrow),
-                  label: const Text('Start Session',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
                 ),
               ],
             );
@@ -365,9 +369,12 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
             ),
             option(Icons.face_retouching_natural, 'Face recognition',
                 'Camera reads your facial emotion', true, null),
-            option(Icons.favorite, 'Heart-rate sensor',
-                'ESP32 sensor + baseline reading', s.useSensor,
-                _c.setUseSensor),
+            Semantics(
+              identifier: 'heart_sensor_switch',
+              child: option(Icons.favorite, 'Heart-rate sensor',
+                  'ESP32 sensor + baseline reading', s.useSensor,
+                  _c.setUseSensor),
+            ),
             option(Icons.mic, 'Voice recognition',
                 '"Are you OK?" voice check-in during the session', s.useVoice,
                 _c.setUseVoice),

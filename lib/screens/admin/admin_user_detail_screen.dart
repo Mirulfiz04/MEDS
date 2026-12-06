@@ -60,7 +60,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
       appBar: AppBar(
         title: const Text('User Details'),
         actions: [
-          IconButton(icon: const Icon(Icons.refresh), onPressed: _load),
+          IconButton(tooltip: 'Refresh', icon: const Icon(Icons.refresh), onPressed: _load),
         ],
       ),
       body: RefreshIndicator(

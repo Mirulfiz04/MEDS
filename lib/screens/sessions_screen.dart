@@ -46,7 +46,7 @@ class _SessionsScreenState extends State<SessionsScreen> {
       appBar: AppBar(
         title: Text('My Sessions  (${_sessions.length})'),
         actions: [
-          IconButton(icon: const Icon(Icons.refresh), onPressed: _load),
+          IconButton(tooltip: 'Refresh', icon: const Icon(Icons.refresh), onPressed: _load),
         ],
       ),
       body: _loading

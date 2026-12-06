@@ -110,6 +110,7 @@ class _AdminAddUserScreenState extends State<AdminAddUserScreen> {
                   labelText: 'Temporary password',
                   prefixIcon: const Icon(Icons.lock_outline),
                   suffixIcon: IconButton(
+                    tooltip: _obscure ? 'Show password' : 'Hide password',
                     icon: Icon(
                         _obscure ? Icons.visibility_off : Icons.visibility),
                     onPressed: () => setState(() => _obscure = !_obscure),
