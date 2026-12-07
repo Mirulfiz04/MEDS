@@ -20,6 +20,7 @@ turns the results into history, charts and AI-written insights.
 | **Set up AI summaries** (Claude key, `ai-proxy`) | [AI_SETUP.md](AI_SETUP.md) |
 | **Set up email export** (Resend or SendGrid) | [EMAIL_EXPORT_SETUP.md](EMAIL_EXPORT_SETUP.md) |
 | **Use or deploy the web version** | [docs/WEB.md](docs/WEB.md) |
+| **Build a signed release** (keystore, app ID, GitHub Release, Play Store) | [docs/RELEASE.md](docs/RELEASE.md) |
 | **Retrain the emotion models** | [training/README_TRAINING.md](training/README_TRAINING.md) |
 
 ## Try it
@@ -116,8 +117,9 @@ Backend security tests: `cd supabase/tests && npm install && npm test`.
 A separate workflow, `.github/workflows/web.yml`, builds the website and
 publishes it to GitHub Pages on every push to `main`.
 
-The APK is currently signed with the debug key, which is fine for testers but
-not for the Play Store.
+The APK is signed with the release keystore when the `ANDROID_KEYSTORE_*`
+secrets are set, and with the debug key otherwise (fine for testers, not for
+the Play Store). See [docs/RELEASE.md](docs/RELEASE.md).
 
 ## Known limitations
 
