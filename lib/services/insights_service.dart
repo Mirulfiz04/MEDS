@@ -25,8 +25,8 @@ class SupabaseInsightsSource implements InsightsSource {
     if (uid == null) {
       return (sessions: <DetectionSession>[], readings: <EmotionReading>[]);
     }
-    final sessions = await _svc.fetchSessions(limit: 200);
-    final readings = await _svc.fetchReadingsForUser(uid, limit: 5000);
+    final sessions = await _svc.fetchSessions();
+    final readings = await _svc.fetchReadingsForUser(uid);
     return (sessions: sessions, readings: readings);
   }
 }

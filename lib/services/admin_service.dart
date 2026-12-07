@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/detection_session.dart';
 import '../models/emotion_reading.dart';
 import '../models/user_profile.dart';
+import 'paged_fetch.dart';
 import 'supabase_service.dart';
 
 /// Per-user emotion contribution, used by the "by user" breakdown so an admin
@@ -71,14 +72,16 @@ class AdminService implements AdminUsersSource {
 
   // ---- Users --------------------------------------------------------------
 
-  Future<List<UserProfile>> fetchAllUsers() async {
-    final data = await _db
-        .from('profiles')
-        .select()
-        .order('created_at', ascending: false);
-    return (data as List)
-        .map((e) => UserProfile.fromJson(e as Map<String, dynamic>))
-        .toList();
+  Future<List<UserProfile>> fetchAllUsers() {
+    return fetchAllPages(
+      (from, to) => _db
+          .from('profiles')
+          .select()
+          .order('created_at', ascending: false)
+          .order('id', ascending: false)
+          .range(from, to),
+      UserProfile.fromJson,
+    );
   }
 
   Future<void> setUserRole(String userId, String role) async {
@@ -165,54 +168,66 @@ class AdminService implements AdminUsersSource {
     await _db.from('profiles').delete().eq('id', userId);
   }
 
-  Future<List<DetectionSession>> fetchSessionsForUser(String userId) async {
-    final data = await _db
-        .from('detection_sessions')
-        .select()
-        .eq('user_id', userId)
-        .order('start_time', ascending: false);
-    return (data as List)
-        .map((e) => DetectionSession.fromJson(e as Map<String, dynamic>))
-        .toList();
+  Future<List<DetectionSession>> fetchSessionsForUser(String userId) {
+    return fetchAllPages(
+      (from, to) => _db
+          .from('detection_sessions')
+          .select()
+          .eq('user_id', userId)
+          .order('start_time', ascending: false)
+          .order('session_id', ascending: false)
+          .range(from, to),
+      DetectionSession.fromJson,
+    );
   }
 
+  /// Every reading of the user, newest first, unless [limit].
   Future<List<EmotionReading>> fetchReadingsForUser(String userId,
-      {int limit = 2000}) async {
-    final data = await _db
-        .from('emotion_readings')
-        .select()
-        .eq('user_id', userId)
-        .order('created_at', ascending: false)
-        .limit(limit);
-    return (data as List)
-        .map((e) => EmotionReading.fromJson(e as Map<String, dynamic>))
-        .toList();
+      {int? limit}) {
+    return fetchAllPages(
+      (from, to) => _db
+          .from('emotion_readings')
+          .select()
+          .eq('user_id', userId)
+          .order('created_at', ascending: false)
+          .order('id', ascending: false)
+          .range(from, to),
+      EmotionReading.fromJson,
+      limit: limit,
+    );
   }
 
   // ---- Sessions -----------------------------------------------------------
 
-  Future<List<DetectionSession>> fetchAllSessions({int limit = 500}) async {
-    final data = await _db
-        .from('detection_sessions')
-        .select()
-        .order('start_time', ascending: false)
-        .limit(limit);
-    return (data as List)
-        .map((e) => DetectionSession.fromJson(e as Map<String, dynamic>))
-        .toList();
+  /// Every session of every user, newest first, unless [limit].
+  Future<List<DetectionSession>> fetchAllSessions({int? limit}) {
+    return fetchAllPages(
+      (from, to) => _db
+          .from('detection_sessions')
+          .select()
+          .order('start_time', ascending: false)
+          .order('session_id', ascending: false)
+          .range(from, to),
+      DetectionSession.fromJson,
+      limit: limit,
+    );
   }
 
   // ---- Readings -----------------------------------------------------------
 
-  Future<List<EmotionReading>> fetchRecentReadings({int limit = 1000}) async {
-    final data = await _db
-        .from('emotion_readings')
-        .select()
-        .order('created_at', ascending: false)
-        .limit(limit);
-    return (data as List)
-        .map((e) => EmotionReading.fromJson(e as Map<String, dynamic>))
-        .toList();
+  /// The newest [limit] readings of all users. A window on purpose (the admin
+  /// charts say "latest N readings"); the totals come from [countRows].
+  Future<List<EmotionReading>> fetchRecentReadings({int limit = 1000}) {
+    return fetchAllPages(
+      (from, to) => _db
+          .from('emotion_readings')
+          .select()
+          .order('created_at', ascending: false)
+          .order('id', ascending: false)
+          .range(from, to),
+      EmotionReading.fromJson,
+      limit: limit,
+    );
   }
 
   /// Exact row count for a table (used by analytics + system status).

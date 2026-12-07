@@ -6,6 +6,7 @@ import '../models/emotion_reading.dart';
 import '../models/session_aggregates.dart';
 import '../models/session_liveness.dart';
 import 'notification_service.dart';
+import 'paged_fetch.dart';
 import 'trend_service.dart';
 
 class SupabaseService implements NotificationRepo {
@@ -53,19 +54,24 @@ class SupabaseService implements NotificationRepo {
 
   /// Readings for a single user. Works for the signed-in user (their own rows)
   /// and for an admin viewing any user (via the admin RLS policy).
+  ///
+  /// Newest first. Without [limit] it returns every row (paged, because the
+  /// server caps one request at 1000).
   Future<List<EmotionReading>> fetchReadingsForUser(
     String userId, {
-    int limit = 1000,
-  }) async {
-    final data = await _db
-        .from('emotion_readings')
-        .select()
-        .eq('user_id', userId)
-        .order('created_at', ascending: false)
-        .limit(limit);
-    return (data as List)
-        .map((e) => EmotionReading.fromJson(e as Map<String, dynamic>))
-        .toList();
+    int? limit,
+  }) {
+    return fetchAllPages(
+      (from, to) => _db
+          .from('emotion_readings')
+          .select()
+          .eq('user_id', userId)
+          .order('created_at', ascending: false)
+          .order('id', ascending: false)
+          .range(from, to),
+      EmotionReading.fromJson,
+      limit: limit,
+    );
   }
 
   // ---- Detection sessions -------------------------------------------------
@@ -149,18 +155,21 @@ class SupabaseService implements NotificationRepo {
     }
   }
 
-  Future<List<DetectionSession>> fetchSessions({int limit = 100}) async {
+  /// The signed-in user's sessions, newest first; every one unless [limit].
+  Future<List<DetectionSession>> fetchSessions({int? limit}) async {
     final user = _db.auth.currentUser;
     if (user == null) return [];
-    final data = await _db
-        .from('detection_sessions')
-        .select()
-        .eq('user_id', user.id)
-        .order('start_time', ascending: false)
-        .limit(limit);
-    return (data as List)
-        .map((e) => DetectionSession.fromJson(e as Map<String, dynamic>))
-        .toList();
+    return fetchAllPages(
+      (from, to) => _db
+          .from('detection_sessions')
+          .select()
+          .eq('user_id', user.id)
+          .order('start_time', ascending: false)
+          .order('session_id', ascending: false)
+          .range(from, to),
+      DetectionSession.fromJson,
+      limit: limit,
+    );
   }
 
   /// The signed-in user's most recent completed-session baseline BPMs (newest
@@ -189,15 +198,17 @@ class SupabaseService implements NotificationRepo {
     }
   }
 
-  Future<List<EmotionReading>> fetchReadingsForSession(String sessionId) async {
-    final data = await _db
-        .from('emotion_readings')
-        .select()
-        .eq('session_id', sessionId)
-        .order('created_at', ascending: true);
-    return (data as List)
-        .map((e) => EmotionReading.fromJson(e as Map<String, dynamic>))
-        .toList();
+  Future<List<EmotionReading>> fetchReadingsForSession(String sessionId) {
+    return fetchAllPages(
+      (from, to) => _db
+          .from('emotion_readings')
+          .select()
+          .eq('session_id', sessionId)
+          .order('created_at', ascending: true)
+          .order('id', ascending: true)
+          .range(from, to),
+      EmotionReading.fromJson,
+    );
   }
 
   /// Sets the "flagged for review" state (+ optional note) on a session.
@@ -286,15 +297,15 @@ class SupabaseService implements NotificationRepo {
 
   /// Builds per-session aggregates for the weekly-trend engine using two
   /// queries (sessions + the user's readings), grouped client-side by session.
-  Future<List<SessionStat>> fetchSessionStats({int sessionLimit = 200}) async {
+  Future<List<SessionStat>> fetchSessionStats() async {
     final user = _db.auth.currentUser;
     if (user == null) return [];
 
-    final sessions = await fetchSessions(limit: sessionLimit);
+    final sessions = await fetchSessions();
     final completed = sessions.where((s) => s.status == 'completed').toList();
     if (completed.isEmpty) return [];
 
-    final readings = await fetchReadingsForUser(user.id, limit: 5000);
+    final readings = await fetchReadingsForUser(user.id);
     final bySession = <String, List<EmotionReading>>{};
     for (final r in readings) {
       final sid = r.sessionId;
