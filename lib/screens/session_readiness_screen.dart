@@ -18,7 +18,7 @@ import '../widgets/ui_kit.dart';
 import 'live_session_screen.dart';
 import '../widgets/meds_loader.dart';
 
-const Color _accent = Color(0xFF6A5AE0);
+const Color _accent = MedsColors.accent;
 
 /// Pre-flight checks before a live monitoring session. Replaces the older
 /// device-check screen with camera / sensor / baseline / system checks and a

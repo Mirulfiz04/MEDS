@@ -11,7 +11,7 @@ import '../widgets/emotion_distribution_card.dart';
 import '../widgets/ui_kit.dart';
 import '../widgets/meds_loader.dart';
 
-const Color _accent = Color(0xFF6A5AE0);
+const Color _accent = MedsColors.accent;
 
 enum _Period { today, week, month, custom }
 
@@ -213,7 +213,7 @@ class _EmotionAnalyticsScreenState extends State<EmotionAnalyticsScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style:
-                          const TextStyle(color: MedsColors.muted, fontSize: 13)),
+                          TextStyle(color: MedsColors.mutedOf(context), fontSize: 13)),
               ],
             ),
           ),
@@ -255,7 +255,7 @@ class _EmotionAnalyticsScreenState extends State<EmotionAnalyticsScreen> {
                   style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
-                    color: selected ? Colors.white : MedsColors.muted,
+                    color: selected ? Colors.white : MedsColors.mutedOf(context),
                   ),
                 ),
               ),
@@ -319,8 +319,8 @@ class _EmotionAnalyticsScreenState extends State<EmotionAnalyticsScreen> {
                   textAlign: TextAlign.center,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                      fontSize: 10, height: 1.05, color: MedsColors.muted)),
+                  style: TextStyle(
+                      fontSize: 12, height: 1.05, color: MedsColors.mutedOf(context))),
             ),
           ),
           const SizedBox(height: 4),
@@ -352,10 +352,10 @@ class _EmotionAnalyticsScreenState extends State<EmotionAnalyticsScreen> {
           ),
           const SizedBox(height: 12),
           if (!a.hasValidHr)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 14),
               child: Text('No valid heart-rate data for this period.',
-                  style: TextStyle(color: MedsColors.muted, fontSize: 13)),
+                  style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13)),
             )
           else ...[
             Row(
@@ -370,8 +370,8 @@ class _EmotionAnalyticsScreenState extends State<EmotionAnalyticsScreen> {
               ],
             ),
             const SizedBox(height: 12),
-            const Text('Beats per minute over time',
-                style: TextStyle(color: MedsColors.muted, fontSize: 11.5)),
+            Text('Beats per minute over time',
+                style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
             const SizedBox(height: 8),
             SizedBox(height: 140, child: LineChart(_hrChart(a.hrTrend))),
           ],
@@ -394,7 +394,7 @@ class _EmotionAnalyticsScreenState extends State<EmotionAnalyticsScreen> {
                 style: TextStyle(
                     fontSize: 18, fontWeight: FontWeight.bold, color: color)),
             Text(label,
-                style: const TextStyle(color: MedsColors.muted, fontSize: 10.5)),
+                style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
           ],
         ),
       ),
@@ -428,7 +428,7 @@ class _EmotionAnalyticsScreenState extends State<EmotionAnalyticsScreen> {
             reservedSize: 30,
             interval: (((hi + 6) - (lo - 6)) / 2).clamp(1, 999),
             getTitlesWidget: (v, _) => Text('${v.toInt()}',
-                style: const TextStyle(color: MedsColors.muted, fontSize: 10)),
+                style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
           ),
         ),
       ),
@@ -459,13 +459,13 @@ class _EmotionAnalyticsScreenState extends State<EmotionAnalyticsScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            children: const [
+            children: [
               Icon(Icons.schedule, color: _accent, size: 18),
               SizedBox(width: 8),
               Text('Mood Timeline ',
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
               Text('(Recent)',
-                  style: TextStyle(color: MedsColors.muted, fontSize: 12)),
+                  style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
             ],
           ),
           const SizedBox(height: 10),
@@ -511,7 +511,7 @@ class _EmotionAnalyticsScreenState extends State<EmotionAnalyticsScreen> {
                   const SizedBox(width: 8),
                   Text(DateFormat('HH:mm:ss').format(r.createdAt.toLocal()),
                       style:
-                          const TextStyle(color: MedsColors.muted, fontSize: 11)),
+                          TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
                 ],
               ),
             );

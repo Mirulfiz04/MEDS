@@ -8,7 +8,7 @@ import '../theme/app_theme.dart';
 import '../widgets/email_export_sheet.dart';
 import '../widgets/ui_kit.dart';
 
-const Color _accent = Color(0xFF6A5AE0);
+const Color _accent = MedsColors.accent;
 
 class PrivacySecurityScreen extends StatefulWidget {
   const PrivacySecurityScreen({super.key});

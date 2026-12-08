@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 
-const Color _accent = Color(0xFF6A5AE0);
+const Color _accent = MedsColors.accent;
 
 /// Shared navigation drawer used by the dashboard tabs. Pure presentation —
 /// the host wires the callbacks to tab switches / navigation.

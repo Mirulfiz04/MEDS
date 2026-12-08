@@ -200,8 +200,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   Center(
                     child: Text(
                       'Last updated ${DateFormat('h:mm a').format(_lastUpdated!)}',
-                      style: const TextStyle(
-                          color: MedsColors.muted, fontSize: 11.5),
+                      style: TextStyle(
+                          color: MedsColors.mutedOf(context), fontSize: 12),
                     ),
                   ),
                 ],
@@ -312,7 +312,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       builder: (context, c) {
         const cols = 4;
         const spacing = 10.0;
-        const targetHeight = 108.0; // icon + two-line label
+        final targetHeight =
+            MediaQuery.textScalerOf(context).scale(108); // icon + two-line label
         final cardWidth = (c.maxWidth - (cols - 1) * spacing) / cols;
         return GridView.count(
           crossAxisCount: cols,
@@ -350,7 +351,7 @@ class _Header extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Expanded(
+        Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -362,7 +363,7 @@ class _Header extends StatelessWidget {
                       color: MedsColors.lightText)),
               SizedBox(height: 4),
               Text('Overview of users, sessions, alerts, and system health',
-                  style: TextStyle(color: MedsColors.muted, fontSize: 12.5)),
+                  style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12.5)),
             ],
           ),
         ),
@@ -475,7 +476,7 @@ class _NotificationButton extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 10,
+                        fontSize: 12,
                         fontWeight: FontWeight.bold,
                         height: 1.2),
                   ),
@@ -528,7 +529,7 @@ class _QuickActionCard extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-                fontSize: 11, fontWeight: FontWeight.w600, height: 1.15),
+                fontSize: 12, fontWeight: FontWeight.w600, height: 1.15),
           ),
         ],
       ),

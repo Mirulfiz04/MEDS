@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../models/detection_session.dart';
 import '../services/ai_summary_service.dart';
+import '../services/live_insight_rules.dart';
 import '../services/notification_router.dart';
 import '../services/notification_service.dart';
 import '../services/session_alert_controller.dart';
@@ -23,7 +24,7 @@ import '../widgets/session_status_banner.dart';
 import '../widgets/ui_kit.dart';
 import 'session_details_page.dart';
 
-const Color _accent = Color(0xFF6A5AE0);
+const Color _accent = MedsColors.accent;
 
 /// The live monitoring session. Reached after Session Readiness → Start. All
 /// hardware / ML / DB work lives in [LiveSessionController].
@@ -358,7 +359,7 @@ class _LiveSessionScreenState extends State<LiveSessionScreen>
                           bpm: _c.displayBpm,
                           statusText: _hrStatusText(),
                           rangeLabel: widget.baselineBpm != null
-                              ? '${widget.baselineBpm! - 12}–${widget.baselineBpm! + 22} BPM'
+                              ? '${widget.baselineBpm! - 12}–${widget.baselineBpm! + LiveInsightRules.alertAboveBaseline} BPM'
                               : '60–100 BPM',
                           history: _c.hrHistory,
                         )

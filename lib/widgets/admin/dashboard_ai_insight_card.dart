@@ -49,7 +49,7 @@ class DashboardAiInsightCard extends StatelessWidget {
                         TextStyle(fontWeight: FontWeight.bold, fontSize: 15.5)),
               ),
               if (insight != null && !loading)
-                Pill(text: insight!.stressLevel, color: MedsColors.stress(insight!.stressLevel)),
+                Pill(text: 'AI estimate: ${insight!.stressLevel}', color: MedsColors.stress(insight!.stressLevel)),
             ],
           ),
           const SizedBox(height: 14),
@@ -58,7 +58,7 @@ class DashboardAiInsightCard extends StatelessWidget {
           else if (failed)
             _buildFailed()
           else if (insight == null)
-            _buildEmpty()
+            _buildEmpty(context)
           else
             _buildContent(context),
         ],
@@ -79,13 +79,13 @@ class DashboardAiInsightCard extends StatelessWidget {
     );
   }
 
-  Widget _buildEmpty() {
-    return const Padding(
+  Widget _buildEmpty(BuildContext context) {
+    return Padding(
       padding: EdgeInsets.symmetric(vertical: 6),
       child: Text(
         'No wellness insight has been generated yet. Insights appear once '
         'sessions have enough valid emotion and heart-rate data.',
-        style: TextStyle(color: MedsColors.muted, fontSize: 13, height: 1.45),
+        style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13, height: 1.45),
       ),
     );
   }
@@ -141,14 +141,14 @@ class DashboardAiInsightCard extends StatelessWidget {
         if (i.generatedAt != null)
           Text(
             'Generated ${DateFormat('d MMM yyyy, h:mm a').format(i.generatedAt!)}',
-            style: const TextStyle(color: MedsColors.muted, fontSize: 11.5),
+            style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12),
           ),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           'Wellness insight — not a medical diagnosis.',
           style: TextStyle(
-              color: MedsColors.muted,
-              fontSize: 11,
+              color: MedsColors.mutedOf(context),
+              fontSize: 12,
               fontStyle: FontStyle.italic),
         ),
         const SizedBox(height: 10),
@@ -165,11 +165,13 @@ class DashboardAiInsightCard extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: const [
-                Text('View Full Insights',
-                    style: TextStyle(
-                        color: MedsColors.purple,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 13.5)),
+                Flexible(
+                  child: Text('View Full Insights',
+                      style: TextStyle(
+                          color: MedsColors.purple,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 13.5)),
+                ),
                 SizedBox(width: 6),
                 Icon(Icons.chevron_right, color: MedsColors.purple, size: 20),
               ],

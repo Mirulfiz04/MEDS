@@ -209,10 +209,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ?.copyWith(fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 6),
-                  const Text(
+                  Text(
                     'Join MEDS to track your emotions & wellbeing',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: MedsColors.muted, fontSize: 13.5),
+                    style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13.5),
                   ),
                   const SizedBox(height: 24),
 
@@ -267,7 +267,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 _obscure
                                     ? Icons.visibility_off_outlined
                                     : Icons.visibility_outlined,
-                                color: MedsColors.muted,
+                                color: MedsColors.mutedOf(context),
                               ),
                               onPressed: () =>
                                   setState(() => _obscure = !_obscure),
@@ -294,7 +294,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 _obscureConfirm
                                     ? Icons.visibility_off_outlined
                                     : Icons.visibility_outlined,
-                                color: MedsColors.muted,
+                                color: MedsColors.mutedOf(context),
                               ),
                               onPressed: () => setState(
                                   () => _obscureConfirm = !_obscureConfirm),
@@ -325,11 +325,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Text(
+                        Text(
                           'Helps us group and compare results. You can skip any '
                           'of these.',
                           style:
-                              TextStyle(color: MedsColors.muted, fontSize: 12.5),
+                              TextStyle(color: MedsColors.mutedOf(context), fontSize: 12.5),
                         ),
                         const SizedBox(height: 14),
                         _dropdown(
@@ -443,8 +443,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Text('Already have an account?',
-                          style: TextStyle(color: MedsColors.muted)),
+                      Text('Already have an account?',
+                          style: TextStyle(color: MedsColors.mutedOf(context))),
                       TextButton(
                         style: TextButton.styleFrom(foregroundColor: _accent),
                         onPressed:

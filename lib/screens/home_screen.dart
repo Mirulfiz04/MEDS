@@ -3,6 +3,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../models/stress_level.dart';
 import '../models/detection_session.dart';
 import '../models/emotion_reading.dart';
 import '../services/auth_service.dart';
@@ -27,7 +28,7 @@ const LinearGradient _statusGradient = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
 );
-const Color _accent = Color(0xFF6A5AE0);
+const Color _accent = MedsColors.accent;
 
 /// Emotions that count toward the stress indicator.
 const _stressful = {'Angry', 'Fear', 'Sad', 'Disgust'};
@@ -255,7 +256,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (elevated) return positive ? 'Excited' : 'Stressed';
     if (emotion == 'Neutral') return 'Calm';
     if (positive) return 'Content';
-    return 'Low';
+    return 'Low Mood';
   }
 
   @override
@@ -560,7 +561,7 @@ class _StatusCard extends StatelessWidget {
         ? '—'
         : (emotion == 'Neutral'
             ? 'Calm'
-            : (emotion == 'Happy' || emotion == 'Surprise' ? 'Content' : 'Low'));
+            : (emotion == 'Happy' || emotion == 'Surprise' ? 'Content' : 'Low Mood'));
 
     return Container(
       padding: const EdgeInsets.all(18),
@@ -856,8 +857,8 @@ class _OverviewGrid extends StatelessWidget {
             icon: Icons.speed,
             color: MedsColors.amber,
             label: 'Stress Level (Avg.)',
-            value: avgStress != null ? avgStress!.toStringAsFixed(1) : '--',
-            unit: '/ 5',
+            value: avgStress != null ? stressLevelOfIndex(avgStress!) : '--',
+            small: true,
           ),
         ),
       ],
