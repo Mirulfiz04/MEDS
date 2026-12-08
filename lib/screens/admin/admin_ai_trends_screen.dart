@@ -206,7 +206,7 @@ class _AdminAiTrendsScreenState extends State<AdminAiTrendsScreen> {
           Text(
               '% of readings that were Happy or Surprise'
               '${_readings.length >= _readingCap ? ' · newest $_readingCap readings only, older ones are left out' : ''}',
-              style: const TextStyle(color: Colors.grey, fontSize: 11)),
+              style: const TextStyle(color: Colors.grey, fontSize: 12)),
           const SizedBox(height: 16),
           SizedBox(
             height: barAreaHeight + 44,
@@ -222,7 +222,7 @@ class _AdminAiTrendsScreenState extends State<AdminAiTrendsScreen> {
                         children: [
                           Text('${b.positivity}%',
                               style: const TextStyle(
-                                  fontSize: 10,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.bold)),
                           const SizedBox(height: 4),
                           TweenAnimationBuilder<double>(
@@ -242,7 +242,7 @@ class _AdminAiTrendsScreenState extends State<AdminAiTrendsScreen> {
                           Text(b.shortLabel,
                               textAlign: TextAlign.center,
                               style: const TextStyle(
-                                  color: Colors.grey, fontSize: 9)),
+                                  color: Colors.grey, fontSize: 12)),
                         ],
                       ),
                     ),
@@ -378,16 +378,17 @@ class _Bucket {
   int get total => readings.length;
 
   int get positivity {
-    if (readings.isEmpty) return 0;
+    final emotional = readings.where((r) => r.hasEmotion).length;
+    if (emotional == 0) return 0;
     final pos = readings
         .where((r) => _AdminAiTrendsScreenState._positive.contains(r.emotion))
         .length;
-    return (pos / total * 100).round();
+    return (pos / emotional * 100).round();
   }
 
   String get dominant {
     final counts = <String, int>{};
-    for (final r in readings) {
+    for (final r in readings.where((r) => r.hasEmotion)) {
       counts[r.emotion] = (counts[r.emotion] ?? 0) + 1;
     }
     if (counts.isEmpty) return '—';

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../models/stress_level.dart';
 import '../models/insights_data.dart';
 import '../theme/app_theme.dart';
 
@@ -30,9 +31,9 @@ class InsightsSummaryCards extends StatelessWidget {
             color: MedsColors.amber,
             label: 'Stress Level',
             value: data.validSessions > 0
-                ? data.stressIndicator.toStringAsFixed(1)
+                ? stressLevelOfIndex(data.stressIndicator)
                 : '--',
-            unit: '/ 5',
+            small: true,
             delta: data.validSessions > 0 ? _Delta(data.stressDeltaPct) : null,
           ),
         ),
@@ -119,8 +120,8 @@ class _Card extends StatelessWidget {
                   textAlign: TextAlign.center,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                      fontSize: 10.5, height: 1.05, color: MedsColors.muted)),
+                  style: TextStyle(
+                      fontSize: 12, height: 1.05, color: MedsColors.mutedOf(context))),
             ),
           ),
           const SizedBox(height: 4),
@@ -135,10 +136,10 @@ class _Card extends StatelessWidget {
                 if (unit != null)
                   TextSpan(
                       text: ' $unit',
-                      style: const TextStyle(
-                          fontSize: 10,
+                      style: TextStyle(
+                          fontSize: 12,
                           fontWeight: FontWeight.normal,
-                          color: MedsColors.muted)),
+                          color: MedsColors.mutedOf(context))),
               ],
             ),
             maxLines: 1,
@@ -146,23 +147,23 @@ class _Card extends StatelessWidget {
           ),
           const SizedBox(height: 3),
           if (delta != null)
-            _deltaLabel(delta!)
+            _deltaLabel(context, delta!)
           else if (sub != null)
             Text(sub!,
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 9.5, color: MedsColors.muted)),
+                style: TextStyle(fontSize: 12, color: MedsColors.mutedOf(context))),
         ],
       ),
     );
   }
 
-  Widget _deltaLabel(_Delta d) {
+  Widget _deltaLabel(BuildContext context, _Delta d) {
     final down = d.pct < 0;
     final flat = d.pct == 0;
     final color = flat
-        ? MedsColors.muted
+        ? MedsColors.mutedOf(context)
         : (down ? MedsColors.greenDark : MedsColors.amber);
     final icon = flat
         ? Icons.remove
@@ -176,7 +177,7 @@ class _Card extends StatelessWidget {
           child: Text('${d.pct.abs().round()}% vs last',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 9.5, color: color)),
+              style: TextStyle(fontSize: 12, color: color)),
         ),
       ],
     );

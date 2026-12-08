@@ -129,12 +129,12 @@ class _SessionTile extends StatelessWidget {
                   const SizedBox(height: 3),
                   Row(
                     children: [
-                      const Icon(Icons.schedule,
-                          size: 13, color: MedsColors.muted),
+                      Icon(Icons.schedule,
+                          size: 13, color: MedsColors.mutedOf(context)),
                       const SizedBox(width: 4),
                       Text(durationText,
-                          style: const TextStyle(
-                              color: MedsColors.muted, fontSize: 12)),
+                          style: TextStyle(
+                              color: MedsColors.mutedOf(context), fontSize: 12)),
                     ],
                   ),
                 ],
@@ -204,11 +204,11 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
   }
 
   MapEntry<String, int>? get _dominant {
-    if (_readings.isEmpty) return null;
     final counts = <String, int>{};
-    for (final r in _readings) {
+    for (final r in _readings.where((r) => r.hasEmotion)) {
       counts[r.emotion] = (counts[r.emotion] ?? 0) + 1;
     }
+    if (counts.isEmpty) return null;
     return counts.entries.reduce((a, b) => a.value >= b.value ? a : b);
   }
 
@@ -281,12 +281,12 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
                             '${r.emotion}  ·  ${r.confidence.toStringAsFixed(0)}%'),
                         subtitle: Text(
                           'HR ${r.hasUsableHr ? '${r.hr} bpm' : '—'}   SpO2 ${r.spo2 > 0 ? '${r.spo2}%' : '—'}',
-                          style: const TextStyle(fontSize: 11),
+                          style: const TextStyle(fontSize: 12),
                         ),
                         trailing: Text(
                           DateFormat('HH:mm:ss').format(r.createdAt.toLocal()),
                           style:
-                              const TextStyle(color: Colors.grey, fontSize: 11),
+                              const TextStyle(color: Colors.grey, fontSize: 12),
                         ),
                       )),
                 ],

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
 import 'ui_kit.dart';
+import '../theme/app_theme.dart';
 
-const Color _accent = Color(0xFF6A5AE0);
+const Color _accent = MedsColors.accent;
 
 /// A numbered readiness section (e.g. "1. Camera") wrapping a list of check
 /// rows, separated by light dividers.

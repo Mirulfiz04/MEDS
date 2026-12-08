@@ -30,8 +30,8 @@ class AboutAppScreen extends StatelessWidget {
                     style:
                         TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 4),
-                const Text('Version 1.0.0 (build 1)',
-                    style: TextStyle(color: MedsColors.muted, fontSize: 13)),
+                Text('Version 1.0.0 (build 1)',
+                    style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13)),
               ],
             ),
           ),

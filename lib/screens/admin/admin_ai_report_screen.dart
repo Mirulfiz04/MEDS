@@ -207,8 +207,8 @@ ${contributors.isEmpty ? '  - none' : contributors}
                               fontWeight: FontWeight.w800, fontSize: 20)),
                       const SizedBox(height: 2),
                       Text(it.$1,
-                          style: const TextStyle(
-                              color: MedsColors.muted, fontSize: 11.5)),
+                          style: TextStyle(
+                              color: MedsColors.mutedOf(context), fontSize: 12)),
                     ],
                   ),
                 ),
@@ -243,25 +243,25 @@ ${contributors.isEmpty ? '  - none' : contributors}
           ),
           const SizedBox(height: 14),
           if (_reportLoading)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 24),
               child: Center(
                 child: Column(children: [
                   MedsLoader(color: MedsColors.purple),
                   SizedBox(height: 12),
                   Text('Writing the report…',
-                      style: TextStyle(color: MedsColors.muted, fontSize: 13)),
+                      style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13)),
                 ]),
               ),
             )
           else if (_report != null) ...[
             _reportBody(_report!),
             const SizedBox(height: 12),
-            const Text('AI wellness insight for administrators — not a medical '
+            Text('AI wellness insight for administrators — not a medical '
                 'diagnosis.',
                 style: TextStyle(
-                    color: MedsColors.muted,
-                    fontSize: 11,
+                    color: MedsColors.mutedOf(context),
+                    fontSize: 12,
                     fontStyle: FontStyle.italic)),
             const SizedBox(height: 12),
             Row(
@@ -286,12 +286,12 @@ ${contributors.isEmpty ? '  - none' : contributors}
               ],
             ),
           ] else ...[
-            const Text(
+            Text(
               'Generate a written, shareable report from the platform data '
               'above: an executive summary, the emotional climate, engagement, '
               'key findings, concerns, and recommendations.',
               style: TextStyle(
-                  color: MedsColors.muted, fontSize: 13, height: 1.4),
+                  color: MedsColors.mutedOf(context), fontSize: 13, height: 1.4),
             ),
             if (_error != null) ...[
               const SizedBox(height: 12),

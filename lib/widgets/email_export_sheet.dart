@@ -219,7 +219,7 @@ class _EmailExportSheetState extends State<_EmailExportSheet> {
                     height: 4,
                     margin: const EdgeInsets.only(bottom: 14),
                     decoration: BoxDecoration(
-                      color: MedsColors.muted.withValues(alpha: .4),
+                      color: MedsColors.mutedOf(context).withValues(alpha: .4),
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -235,10 +235,10 @@ class _EmailExportSheetState extends State<_EmailExportSheet> {
                   ),
                 ]),
                 const SizedBox(height: 4),
-                const Text(
+                Text(
                   'Enter any email address. The data is sent from the MEDS '
                   'server as a PDF report and/or a CSV spreadsheet.',
-                  style: TextStyle(color: MedsColors.muted, fontSize: 13),
+                  style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13),
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
@@ -349,7 +349,7 @@ class _EmailExportSheetState extends State<_EmailExportSheet> {
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                     child: Text('or',
                         style: TextStyle(
-                            color: MedsColors.muted.withValues(alpha: .8),
+                            color: MedsColors.mutedOf(context).withValues(alpha: .8),
                             fontSize: 12)),
                   ),
                   const Expanded(child: Divider()),
@@ -404,7 +404,7 @@ class _FormatToggle extends StatelessWidget {
       secondary: Icon(icon, color: MedsColors.greenDark),
       title: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
       subtitle: Text(subtitle,
-          style: const TextStyle(color: MedsColors.muted, fontSize: 12)),
+          style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
     );
   }
 }

@@ -28,10 +28,10 @@ class EmotionDistributionChart extends StatelessWidget {
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
           const SizedBox(height: 14),
           if (slices.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 18),
               child: Text('No valid facial-emotion results yet.',
-                  style: TextStyle(color: MedsColors.muted, fontSize: 13)),
+                  style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13)),
             )
           else
             Row(
@@ -61,8 +61,8 @@ class EmotionDistributionChart extends StatelessWidget {
                       ...slices.take(5).map(_legendRow),
                       const SizedBox(height: 6),
                       Text('$totalDetections valid detections',
-                          style: const TextStyle(
-                              color: MedsColors.muted, fontSize: 11.5)),
+                          style: TextStyle(
+                              color: MedsColors.mutedOf(context), fontSize: 12)),
                     ],
                   ),
                 ),

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import 'meds_loader.dart';
 
-const Color _accent = Color(0xFF6A5AE0);
+const Color _accent = MedsColors.accent;
 
 /// Pause/Resume (outlined purple) + Stop (red) controls for the live session.
 class SessionControlButtons extends StatelessWidget {

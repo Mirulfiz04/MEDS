@@ -248,16 +248,18 @@ class AiService {
   /// aggregates (not every row) to keep requests small and cheap.
   String _buildDataSummary(List<EmotionReading> readings) {
     // Readings arrive newest-first.
+    // Heart-rate-only rows carry no emotion and must not count as one.
+    final emotional = readings.where((r) => r.hasEmotion).toList();
     final counts = <String, int>{};
-    for (final r in readings) {
+    for (final r in emotional) {
       counts[r.emotion] = (counts[r.emotion] ?? 0) + 1;
     }
     final total = readings.length;
     final sorted = counts.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
     final emotionLines = sorted
-        .map((e) =>
-            '- ${e.key}: ${e.value} (${(e.value / total * 100).round()}%)')
+        .map((e) => '- ${e.key}: ${e.value} '
+            '(${(e.value / emotional.length * 100).round()}%)')
         .join('\n');
 
     final hr = readings.where((r) => r.hasUsableHr).map((r) => r.hr).toList();
@@ -267,9 +269,13 @@ class AiService {
     buf.writeln('Total readings: $total');
     buf.writeln('Time span: ${_fmt(readings.last.createdAt)} to '
         '${_fmt(readings.first.createdAt)}');
-    buf.writeln('Most frequent emotion: ${sorted.first.key}');
-    buf.writeln('Emotion distribution:');
-    buf.writeln(emotionLines);
+    if (emotional.isEmpty) {
+      buf.writeln('Emotion: not measured. Do not infer any emotion.');
+    } else {
+      buf.writeln('Most frequent emotion: ${sorted.first.key}');
+      buf.writeln('Emotion distribution:');
+      buf.writeln(emotionLines);
+    }
     if (hr.isNotEmpty) {
       buf.writeln('Heart rate (bpm): avg ${_avg(hr)}, '
           'min ${hr.reduce((a, b) => a < b ? a : b)}, '
@@ -282,8 +288,10 @@ class AiService {
     }
     // Last 15 emotions, oldest -> newest, so the model can read a trend.
     final recent =
-        readings.take(15).toList().reversed.map((r) => r.emotion).join(', ');
-    buf.writeln('Recent emotions (oldest to newest): $recent');
+        emotional.take(15).toList().reversed.map((r) => r.emotion).join(', ');
+    if (recent.isNotEmpty) {
+      buf.writeln('Recent emotions (oldest to newest): $recent');
+    }
     return buf.toString();
   }
 

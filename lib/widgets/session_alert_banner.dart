@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import '../services/session_alert_controller.dart';
 import '../theme/app_theme.dart';
 
-Color _indicatorColor(IndicatorState s) => switch (s) {
+Color _indicatorColor(BuildContext context, IndicatorState s) => switch (s) {
       IndicatorState.ok => MedsColors.green,
       IndicatorState.warning => MedsColors.amber,
       IndicatorState.error => MedsColors.red,
-      IndicatorState.unknown => MedsColors.muted,
+      IndicatorState.unknown => MedsColors.mutedOf(context),
     };
 
 IconData _indicatorIcon(IndicatorState s) => switch (s) {
@@ -101,18 +101,18 @@ class StatusIndicatorRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Expanded(child: _chip('Camera', Icons.camera_alt_outlined, camera)),
+        Expanded(child: _chip(context, 'Camera', Icons.camera_alt_outlined, camera)),
         const SizedBox(width: 8),
         Expanded(
-            child: _chip('Sensor', Icons.favorite_outline, sensor)),
+            child: _chip(context, 'Sensor', Icons.favorite_outline, sensor)),
         const SizedBox(width: 8),
-        Expanded(child: _chip('AI', Icons.auto_awesome, ai)),
+        Expanded(child: _chip(context, 'AI', Icons.auto_awesome, ai)),
       ],
     );
   }
 
-  Widget _chip(String label, IconData icon, IndicatorState state) {
-    final color = _indicatorColor(state);
+  Widget _chip(BuildContext context, String label, IconData icon, IndicatorState state) {
+    final color = _indicatorColor(context, state);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
@@ -129,7 +129,7 @@ class StatusIndicatorRow extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                     color: color,
-                    fontSize: 11.5,
+                    fontSize: 12,
                     fontWeight: FontWeight.w600)),
           ),
           const SizedBox(width: 4),

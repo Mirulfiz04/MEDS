@@ -180,9 +180,11 @@ void main() {
       expect(find.text('Try Again'), findsOneWidget);
     });
 
-    testWidgets('does not overflow on a small screen', (tester) async {
+    testWidgets('does not overflow on a small screen at 130% text', (tester) async {
       await tester.binding.setSurfaceSize(const Size(320, 640));
       addTearDown(() => tester.binding.setSurfaceSize(null));
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
       final source = FakeSessionsSource(data: _populated());
       await tester.pumpWidget(_wrap(AdminSessionsScreen(source: source)));

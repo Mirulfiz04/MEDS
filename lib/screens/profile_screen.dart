@@ -17,7 +17,7 @@ import 'personal_information_screen.dart';
 import 'privacy_security_screen.dart';
 import '../widgets/meds_loader.dart';
 
-const Color _accent = Color(0xFF6A5AE0);
+const Color _accent = MedsColors.accent;
 
 /// The Profile tab: account header, settings menu and secure logout.
 ///

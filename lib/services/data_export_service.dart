@@ -144,7 +144,7 @@ class DataExportService {
         _sectionTitle('Summary'),
         _kvBlock({
           'Dominant emotion':
-              '${a.dominantEmotion}  (${a.dominantPercent}%, ${a.dominantCount} of ${a.totalReadings})',
+              '${a.dominantEmotion}  (${a.dominantPercent}%, ${a.dominantCount} of ${a.emotionReadings})',
           'Heart rate': hrText,
           'Wellness / stress indicator': a.stressIndicator,
           'Avg face confidence': '${a.avgConfidence}%',
@@ -325,7 +325,7 @@ class DataExportService {
   }) async {
     final totalReadings = readings.length;
     final counts = <String, int>{};
-    for (final r in readings) {
+    for (final r in readings.where((r) => r.hasEmotion)) {
       counts[r.emotion] = (counts[r.emotion] ?? 0) + 1;
     }
     final topEmotion = counts.entries.isEmpty

@@ -147,7 +147,7 @@ class SessionDetailsController extends ChangeNotifier {
       ..writeln('Duration: ${dur.inMinutes}m ${dur.inSeconds.remainder(60)}s')
       ..writeln('')
       ..writeln('Dominant emotion: ${a.dominantEmotion} '
-          '(${a.dominantPercent}%, ${a.dominantCount} of ${a.totalReadings})')
+          '(${a.dominantPercent}%, ${a.dominantCount} of ${a.emotionReadings})')
       ..writeln('Heart rate: $hr')
       ..writeln('Stress indicator: ${a.stressIndicator} (wellness indicator)')
       ..writeln('Avg face confidence: ${a.avgConfidence}%')

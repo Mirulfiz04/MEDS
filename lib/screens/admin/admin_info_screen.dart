@@ -126,8 +126,8 @@ class _AdminInfoScreenState extends State<AdminInfoScreen> {
                               fontWeight: FontWeight.bold, fontSize: 16)),
                       const SizedBox(height: 3),
                       Text(widget.subtitle,
-                          style: const TextStyle(
-                              color: MedsColors.muted, fontSize: 13)),
+                          style: TextStyle(
+                              color: MedsColors.mutedOf(context), fontSize: 13)),
                     ],
                   ),
                 ),
