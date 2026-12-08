@@ -296,7 +296,7 @@ void main() {
       final a = c.buildAggregates();
       expect(a.dominantEmotion, 'Sad');
       expect(a.averageConfidence, 80);
-      expect(a.finalState, 'Low Mood');
+      expect(a.finalState, 'Down');
       expect(a.readingsSaved, 1);
     });
 
@@ -344,7 +344,7 @@ void main() {
 
       final noBaseline =
           SessionSummary.fromSession(session(baseline: null), rows);
-      expect(noBaseline.stateLabel, 'Low Mood');
+      expect(noBaseline.stateLabel, 'Down');
     });
   });
 

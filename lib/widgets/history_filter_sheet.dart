@@ -9,7 +9,7 @@ const _states = [
   'Content',
   'Stressed',
   'Excited',
-  'Low Mood',
+  'Down',
   'Neutral',
   'Body: Alert',
   'Body: Calm',

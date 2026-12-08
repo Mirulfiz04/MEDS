@@ -101,9 +101,9 @@ class SessionSummary {
       case 'Neutral':
         return 'Calm';
       case 'Sad':
-        return 'Low Mood';
+        return 'Down';
       default:
-        if (_stressful.contains(emotion)) return elevated ? 'Stressed' : 'Low Mood';
+        if (_stressful.contains(emotion)) return elevated ? 'Stressed' : 'Down';
         return 'Neutral';
     }
   }

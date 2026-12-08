@@ -5,13 +5,13 @@ import '../models/session_summary.dart';
 import '../theme/app_theme.dart';
 import 'ui_kit.dart';
 
-/// Colour for a final-state chip (Calm/Stressed/Excited/Low Mood/Neutral).
+/// Colour for a final-state chip (Calm/Stressed/Excited/Down/Neutral).
 Color historyStateColor(String state) => switch (state) {
       'Calm' => MedsColors.greenDark,
       'Content' => MedsColors.teal,
       'Stressed' => MedsColors.amber,
       'Excited' => MedsColors.purple,
-      'Low Mood' => MedsColors.blue,
+      'Down' => MedsColors.blue,
       'Alert' => MedsColors.amber,
       'Relaxed' => MedsColors.teal,
       _ => MedsColors.muted,
