@@ -692,7 +692,9 @@ def main():
     # can sit in both train and val; this only nudges the epoch pick, never the test score.
     train_ds, val_ds = make_ds(train_dir, args.batch, shuffle=True, subset=args.subset,
                                val_split=args.val_split)
-    test_ds = make_ds(test_dir, args.batch, shuffle=False, subset=args.subset)
+    # Never subsample the test set: take() on an unshuffled folder keeps only the first
+    # classes alphabetically (angry, disgust, part of fear), so scores meant nothing.
+    test_ds = make_ds(test_dir, args.batch, shuffle=False, subset=1.0)
 
     # Augmentation (train only) + normalize to [-1, 1] in the data pipeline so the
     # exported model's input contract stays [-1, 1] with no extra layers.
