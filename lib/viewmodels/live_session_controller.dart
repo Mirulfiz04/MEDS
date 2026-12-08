@@ -335,7 +335,9 @@ class LiveSessionController extends ChangeNotifier {
 
   Future<void> _saveReading() async {
     final hasEmotion = emotion.label != 'Detecting...';
-    if (!recording || (!hasEmotion && !validBpm)) return;
+    // Rows without an emotion only for sessions without the camera, so a normal
+    // session saves what it did before.
+    if (!recording || (!hasEmotion && (useCamera || !validBpm))) return;
     try {
       await store.saveReading(
         sessionId: sessionId,
