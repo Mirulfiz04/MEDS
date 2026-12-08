@@ -364,6 +364,24 @@ void main() {
     expect(c.emotion.label, 'Detecting...');
   });
 
+  test('#94 a failed capture is neither counted nor saved again', () async {
+    final store = FakeStore();
+    final c = live(store, face: true)
+      ..onEmotion(heard('Happy'), faceVisible: true);
+    for (var i = 0; i < 5; i++) {
+      c.onCaptureFailed();
+    }
+    await c.saveForTest();
+    expect(store.readings, isEmpty);
+
+    c.onEmotion(heard('Sad'), faceVisible: true);
+    c.onEmotion(heard('Sad'), faceVisible: true);
+    await c.saveForTest();
+    expect(store.readings, ['Sad']);
+    await c.stop();
+    expect(store.saved!.dominantEmotion, 'Sad');
+  });
+
   test('History filters a body Calm apart from an emotion Calm', () async {
     final body = SessionSummary.fromSession(session(), [row(hr: 70)]);
     final face = SessionSummary.fromSession(

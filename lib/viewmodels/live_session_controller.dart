@@ -370,7 +370,7 @@ class LiveSessionController extends ChangeNotifier {
   }
 
   Future<void> _saveReading() async {
-    final hasEmotion = emotion.label != 'Detecting...';
+    final hasEmotion = !_heldOver && emotion.label != 'Detecting...';
     // Rows without an emotion only for sessions without the camera, so a normal
     // session saves what it did before.
     if (!recording || (!hasEmotion && (useCamera || !validBpm))) return;
@@ -391,8 +391,11 @@ class LiveSessionController extends ChangeNotifier {
   // ---- Public, testable data feed -----------------------------------------
 
   void onEmotion(EmotionResult display,
-      {required bool faceVisible, MultimodalResult? fused}) {
+      {required bool faceVisible,
+      MultimodalResult? fused,
+      bool heldOver = false}) {
     emotion = display;
+    _heldOver = heldOver;
     if (faceVisible) _lastFrameAt = elapsed;
     if (fused != null) multi = fused;
     if (display.label == 'Detecting...') multi = null; // the face is gone
@@ -402,7 +405,7 @@ class LiveSessionController extends ChangeNotifier {
     if (recording) {
       _totalFrames++;
       if (faceVisible) _faceFrames++;
-      if (display.label != 'Detecting...') {
+      if (!heldOver && display.label != 'Detecting...') {
         _emotionTally[display.label] = (_emotionTally[display.label] ?? 0) + 1;
         _confidenceSum += display.confidence;
         _confidenceCount++;
@@ -412,10 +415,14 @@ class LiveSessionController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// One bad frame keeps the last result; a camera that stays broken does not.
+  /// One bad frame keeps the last result on screen; a camera that stays broken
+  /// does not. Either way it is not a new reading.
   void onCaptureFailed() => onEmotion(
       elapsed - _lastFrameAt <= _faceHold ? emotion : EmotionResult.empty,
-      faceVisible: false);
+      faceVisible: false,
+      heldOver: true);
+
+  bool _heldOver = false; // the shown emotion is from before a failed capture
 
   void onSensor(ProcessedSensorReading reading) {
     sensor = reading;
