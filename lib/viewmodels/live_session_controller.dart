@@ -232,7 +232,12 @@ class LiveSessionController extends ChangeNotifier {
 
   Future<void> retrySensor() => _fetchSensor();
 
+  // A slow sensor can take longer than the 1 s poll: never overlap requests.
+  bool _fetching = false;
+
   Future<void> _fetchSensor() async {
+    if (_fetching) return;
+    _fetching = true;
     try {
       final raw = await _sensorService.fetchReading();
       onSensor(_filter.process(raw));
@@ -251,6 +256,8 @@ class LiveSessionController extends ChangeNotifier {
         ir: sensor.ir,
         red: sensor.red,
       ));
+    } finally {
+      _fetching = false;
     }
   }
 
