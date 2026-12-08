@@ -14,7 +14,9 @@ import 'notification_settings_screen.dart';
 import '../widgets/meds_loader.dart';
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key});
+  /// Only the sensor card, for users coming from Connected Devices.
+  final bool sensorOnly;
+  const SettingsScreen({super.key, this.sensorOnly = false});
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -53,7 +55,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   void initState() {
     super.initState();
-    _load();
+    if (!widget.sensorOnly) _load();
   }
 
   @override
@@ -341,6 +343,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.sensorOnly) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Sensor connection')),
+        body: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [_buildSensorCard()]),
+      );
+    }
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
       body: _loading
@@ -541,8 +551,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   List<Widget> _buildWifiSensor() {
     return [
       const Text(
-        'ESP32 heart-rate sensor address. With the sensor on your home Wi-Fi, '
-        'enter the IP shown on its Serial Monitor (e.g. 192.168.1.50).',
+        'ESP32 heart-rate sensor address. Join the MEDS_ESP32 Wi-Fi '
+        'on this phone, then use 192.168.4.1.',
         style: TextStyle(color: Colors.grey, fontSize: 12),
       ),
       const SizedBox(height: 12),
@@ -556,7 +566,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               decoration: const InputDecoration(
                 labelText: 'Sensor IP or host',
                 prefixIcon: Icon(Icons.router_outlined),
-                hintText: '192.168.1.50',
+                hintText: '192.168.4.1',
               ),
             ),
           ),

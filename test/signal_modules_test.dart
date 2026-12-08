@@ -88,6 +88,19 @@ DetectionSession session({int? baseline = 70}) => DetectionSession(
       baselineBpm: baseline,
     );
 
+class _DeadStore extends FakeStore {
+  @override
+  Future<void> saveReading({
+    required String sessionId,
+    required String emotion,
+    required double confidence,
+    required int hr,
+    required int spo2,
+    required String sensorQuality,
+  }) async =>
+      throw Exception('offline');
+}
+
 class _HrStore extends FakeStore {
   final List<int> hrs = [];
   @override
@@ -181,7 +194,7 @@ void main() {
       final store = FakeStore();
       final c = live(store, hr: true);
       c.onSensor(sr(78, 'GOOD'));
-      await c.saveForTest();
+      await c.saveReadingForTest();
       expect(store.readings, [EmotionReading.noEmotion]);
 
       final a = c.buildAggregates();
@@ -195,7 +208,7 @@ void main() {
       final store = FakeStore();
       final c = live(store, face: true, hr: true);
       c.onSensor(sr(78, 'GOOD'));
-      await c.saveForTest();
+      await c.saveReadingForTest();
       expect(store.readings, isEmpty);
     });
 
@@ -206,7 +219,7 @@ void main() {
     test('nothing measured saves nothing and claims nothing', () async {
       final store = FakeStore();
       final c = live(store, voice: true);
-      await c.saveForTest();
+      await c.saveReadingForTest();
       expect(store.readings, isEmpty);
 
       final a = c.buildAggregates();
@@ -277,7 +290,7 @@ void main() {
     test('one answer is saved once, with its emotion', () async {
       final store = FakeStore();
       final c = live(store, voice: true)..onVoice(heard('Sad'));
-      await c.saveForTest(); // the 5 s timer must not repeat it
+      await c.saveReadingForTest(); // the 5 s timer must not repeat it
       expect(store.readings, ['Sad']);
 
       final a = c.buildAggregates();
@@ -371,15 +384,21 @@ void main() {
     for (var i = 0; i < 5; i++) {
       c.onCaptureFailed();
     }
-    await c.saveForTest();
+    await c.saveReadingForTest();
     expect(store.readings, isEmpty);
 
     c.onEmotion(heard('Sad'), faceVisible: true);
     c.onEmotion(heard('Sad'), faceVisible: true);
-    await c.saveForTest();
+    await c.saveReadingForTest();
     expect(store.readings, ['Sad']);
     await c.stop();
     expect(store.saved!.dominantEmotion, 'Sad');
+  });
+
+  test('a voice answer that fails to save is counted', () async {
+    final c = live(_DeadStore(), voice: true)..onVoice(heard('Sad'));
+    await pumpEventQueue();
+    expect(c.unsavedCount, 1);
   });
 
   test('History filters a body Calm apart from an emotion Calm', () async {
@@ -437,7 +456,7 @@ void main() {
         c.onEmotion(heard('Happy'), faceVisible: true);
       }
       if (voice) c.onVoice(heard('Sad'));
-      await c.saveForTest();
+      await c.saveReadingForTest();
       final a = c.buildAggregates();
 
       expect(store.readings.any((e) => e != EmotionReading.noEmotion),

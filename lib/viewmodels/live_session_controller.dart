@@ -23,6 +23,17 @@ import '../services/voice_classifier.dart';
 
 enum LiveStatus { active, paused, sensorWarning, ending }
 
+/// A camera frame is a picture of the user's face: never leave it in the cache.
+Future<T> useThenDelete<T>(String path, Future<T> Function() use) async {
+  try {
+    return await use();
+  } finally {
+    try {
+      await File(path).delete();
+    } catch (_) {/* already gone */}
+  }
+}
+
 /// Drives a live monitoring session: owns the camera + sensor loops, the
 /// elapsed timer, pause/resume, the running aggregates and the local live
 /// insight. A [ChangeNotifier] (the app's state approach). All hardware / ML /
@@ -91,6 +102,7 @@ class LiveSessionController extends ChangeNotifier {
   Duration elapsed = Duration.zero;
   String liveInsight = 'Starting…';
   int savedCount = 0;
+  int unsavedCount = 0; // readings the database refused or never got
 
   // Voice check-in ("Are you OK?").
   static const Duration _voiceInsightHold = Duration(seconds: 60);
@@ -281,7 +293,12 @@ class LiveSessionController extends ChangeNotifier {
 
   Future<void> retrySensor() => _fetchSensor();
 
+  // A slow sensor can take longer than the 1 s poll: never overlap requests.
+  bool _fetching = false;
+
   Future<void> _fetchSensor() async {
+    if (_fetching) return;
+    _fetching = true;
     try {
       final raw = await _sensorService.fetchReading();
       onSensor(_filter.process(raw));
@@ -300,6 +317,8 @@ class LiveSessionController extends ChangeNotifier {
         ir: sensor.ir,
         red: sensor.red,
       ));
+    } finally {
+      _fetching = false;
     }
   }
 
@@ -318,12 +337,17 @@ class LiveSessionController extends ChangeNotifier {
     }
     _classifying = true;
     try {
+      final shot = controller.takePicture();
       final file =
-          await controller.takePicture().timeout(const Duration(seconds: 5));
-      if (_disposed) return;
-      await File(file.path).length();
-      final result = await _classifier.classifyImageFile(file.path);
-      if (_disposed) return;
+          await shot.timeout(const Duration(seconds: 5), onTimeout: () {
+        // A capture that finishes late still writes a file.
+        shot.then((f) => useThenDelete(f.path, () async {})).ignore();
+        throw TimeoutException('capture');
+      });
+      final result = await useThenDelete(file.path, () async {
+        return _disposed ? null : _classifier.classifyImageFile(file.path);
+      });
+      if (_disposed || result == null) return;
       final face = _classifier.lastFace;
       if (face != null) _body.add(face);
       final faceVisible = result.probabilities.isNotEmpty &&
@@ -385,7 +409,11 @@ class LiveSessionController extends ChangeNotifier {
       );
       savedCount++;
       notifyListeners();
-    } catch (_) {/* per-reading save is best-effort */}
+    } catch (_) {
+      // shortcut: counted, not retried; queue them if gaps show up in practice.
+      unsavedCount++;
+      if (!_disposed) notifyListeners();
+    }
   }
 
   // ---- Public, testable data feed -----------------------------------------
@@ -502,7 +530,10 @@ class LiveSessionController extends ChangeNotifier {
       );
       savedCount++;
       notifyListeners();
-    } catch (_) {/* best-effort, like the other readings */}
+    } catch (_) {
+      unsavedCount++; // best-effort, like the other readings
+      if (!_disposed) notifyListeners();
+    }
   }
 
   /// Test hook: marks the session "running" without starting the camera, so the
@@ -516,7 +547,7 @@ class LiveSessionController extends ChangeNotifier {
 
   /// Test hook: one tick of the 5-second save timer.
   @visibleForTesting
-  Future<void> saveForTest() => _saveReading();
+  Future<void> saveReadingForTest() => _saveReading();
 
   void pause() {
     if (_ending) return;
