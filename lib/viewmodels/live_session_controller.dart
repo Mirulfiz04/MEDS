@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart';
 
+import '../models/body_state.dart';
+import '../models/emotion_reading.dart';
 import '../models/emotion_result.dart';
 import '../models/multimodal_result.dart';
 import '../models/sensor_reading.dart';
@@ -21,6 +23,17 @@ import '../services/voice_classifier.dart';
 
 enum LiveStatus { active, paused, sensorWarning, ending }
 
+/// A camera frame is a picture of the user's face: never leave it in the cache.
+Future<T> useThenDelete<T>(String path, Future<T> Function() use) async {
+  try {
+    return await use();
+  } finally {
+    try {
+      await File(path).delete();
+    } catch (_) {/* already gone */}
+  }
+}
+
 /// Drives a live monitoring session: owns the camera + sensor loops, the
 /// elapsed timer, pause/resume, the running aggregates and the local live
 /// insight. A [ChangeNotifier] (the app's state approach). All hardware / ML /
@@ -37,6 +50,12 @@ class LiveSessionController extends ChangeNotifier {
   /// heart-rate readings/warnings are suppressed.
   final bool useSensor;
 
+  /// When false the camera is never opened and no face is expected.
+  final bool useCamera;
+
+  /// When false the voice model isn't loaded and there is no check-in.
+  final bool useVoice;
+
   final LiveSessionStore store;
   final SessionAlertController alerts;
 
@@ -50,6 +69,8 @@ class LiveSessionController extends ChangeNotifier {
     this.userId,
     this.baselineBpm,
     this.useSensor = true,
+    this.useCamera = true,
+    this.useVoice = true,
     LiveSessionStore? store,
     SessionAlertController? alerts,
   })  : store = store ?? SupabaseLiveSessionStore(),
@@ -81,6 +102,7 @@ class LiveSessionController extends ChangeNotifier {
   Duration elapsed = Duration.zero;
   String liveInsight = 'Starting…';
   int savedCount = 0;
+  int unsavedCount = 0; // readings the database refused or never got
 
   // Voice check-in ("Are you OK?").
   static const Duration _voiceInsightHold = Duration(seconds: 60);
@@ -93,6 +115,23 @@ class LiveSessionController extends ChangeNotifier {
   /// The voice emotion when the face looks fine but the voice clearly does
   /// not ("says OK, sounds sad"); null when they agree.
   String? voiceMismatch;
+
+  // Without a face, voice is the only emotion source, so the app asks.
+  static const int _promptEvery = 60, _promptFor = 15, _quietAfter = 30;
+  bool voicePrompt = false;
+  Duration _promptAt = Duration.zero;
+  Duration _quietUntil = Duration.zero;
+
+  /// Session time of the last answer.
+  Duration? lastVoiceElapsed;
+
+  static const Duration _faceHold = Duration(seconds: 5);
+  Duration _lastFrameAt = Duration.zero;
+
+  // A held heart rate gives no body word after this long without a good one.
+  static const Duration _hrHold = Duration(seconds: 10);
+  Duration? _lastGoodHr;
+  final List<int> _bodySamples = [];
 
   final List<int> hrHistory = []; // last samples for the waveform
   final Map<String, int> _emotionTally = {};
@@ -111,6 +150,22 @@ class LiveSessionController extends ChangeNotifier {
       sensor.hr > 0 && _validQualities.contains(sensor.sensorQuality);
   int? get displayBpm => validBpm ? sensor.hr : null;
 
+  /// Talking raises the pulse, so without a face it is not read as a body state
+  /// from a prompt until shortly after the answer.
+  bool get bodyPaused =>
+      !useCamera &&
+      useVoice &&
+      (voicePrompt || listening || elapsed < _quietUntil);
+
+  /// The heart rate a body state may be read from, else 0.
+  int get _bodyHr =>
+      validBpm &&
+              !bodyPaused &&
+              _lastGoodHr != null &&
+              elapsed - _lastGoodHr! <= _hrHold
+          ? sensor.hr
+          : 0;
+
   /// False when no voice model is bundled — the check-in button is disabled.
   bool get voiceAvailable => _voiceReady;
 
@@ -122,6 +177,7 @@ class LiveSessionController extends ChangeNotifier {
   }
 
   String get currentState {
+    if (!useCamera) return bodyState(_bodyHr, baselineBpm);
     if (multi != null) return multi!.wellbeing;
     return switch (emotion.label) {
       'Happy' || 'Surprise' => 'Content',
@@ -134,43 +190,48 @@ class LiveSessionController extends ChangeNotifier {
   // ---- Hardware orchestration (not exercised by unit tests) ----------------
 
   Future<void> start() async {
-    try {
-      await _classifier.load();
+    if (useVoice) {
       try {
         await _voice.load();
         _voiceReady = true;
       } catch (e) {
         debugPrint('⚠️ Voice model not loaded, check-in disabled: $e');
       }
-      await _initCamera();
-      if (_disposed) return;
-      alerts.setCameraReady();
-      alerts.setAiAvailable(true); // key lives server-side in ai-proxy
-      alerts.cameraOnlyMode = !useSensor;
-      loading = false;
-      _recomputeInsight();
-      notifyListeners();
-
-      if (useSensor) {
-        _sensorTimer =
-            Timer.periodic(const Duration(seconds: 1), (_) => _fetchSensor());
+    }
+    // A camera that fails must not stop the other signals.
+    if (useCamera) {
+      try {
+        await _classifier.load();
+        await _initCamera();
+        if (!_disposed) alerts.setCameraReady();
+      } catch (e) {
+        final code = e is CameraException ? e.code.toLowerCase() : '';
+        if (code.contains('access') ||
+            code.contains('permission') ||
+            code.contains('denied')) {
+          alerts.setCameraPermissionRequired();
+        }
       }
+    }
+    if (_disposed) return;
+    alerts.setAiAvailable(true); // key lives server-side in ai-proxy
+    alerts.cameraOnlyMode = !useSensor;
+    loading = false;
+    _recomputeInsight();
+    notifyListeners();
+
+    if (useSensor) {
+      _sensorTimer =
+          Timer.periodic(const Duration(seconds: 1), (_) => _fetchSensor());
+    }
+    if (useCamera) {
       _emotionTimer = Timer.periodic(
           const Duration(milliseconds: 1500), (_) => _classifyFrame());
-      _saveTimer =
-          Timer.periodic(const Duration(seconds: 5), (_) => _saveReading());
-      _clockTimer = Timer.periodic(const Duration(seconds: 1), (_) => tick());
-      if (useSensor) unawaited(_fetchSensor());
-    } catch (e) {
-      final code = e is CameraException ? e.code.toLowerCase() : '';
-      if (code.contains('access') ||
-          code.contains('permission') ||
-          code.contains('denied')) {
-        alerts.setCameraPermissionRequired();
-      }
-      loading = false;
-      notifyListeners();
     }
+    _saveTimer =
+        Timer.periodic(const Duration(seconds: 5), (_) => _saveReading());
+    _clockTimer = Timer.periodic(const Duration(seconds: 1), (_) => tick());
+    if (useSensor) unawaited(_fetchSensor());
   }
 
   /// Opens the front camera. On the emulator the physical camera can still be
@@ -232,7 +293,12 @@ class LiveSessionController extends ChangeNotifier {
 
   Future<void> retrySensor() => _fetchSensor();
 
+  // A slow sensor can take longer than the 1 s poll: never overlap requests.
+  bool _fetching = false;
+
   Future<void> _fetchSensor() async {
+    if (_fetching) return;
+    _fetching = true;
     try {
       final raw = await _sensorService.fetchReading();
       onSensor(_filter.process(raw));
@@ -251,6 +317,8 @@ class LiveSessionController extends ChangeNotifier {
         ir: sensor.ir,
         red: sensor.red,
       ));
+    } finally {
+      _fetching = false;
     }
   }
 
@@ -269,12 +337,17 @@ class LiveSessionController extends ChangeNotifier {
     }
     _classifying = true;
     try {
+      final shot = controller.takePicture();
       final file =
-          await controller.takePicture().timeout(const Duration(seconds: 5));
-      if (_disposed) return;
-      await File(file.path).length();
-      final result = await _classifier.classifyImageFile(file.path);
-      if (_disposed) return;
+          await shot.timeout(const Duration(seconds: 5), onTimeout: () {
+        // A capture that finishes late still writes a file.
+        shot.then((f) => useThenDelete(f.path, () async {})).ignore();
+        throw TimeoutException('capture');
+      });
+      final result = await useThenDelete(file.path, () async {
+        return _disposed ? null : _classifier.classifyImageFile(file.path);
+      });
+      if (_disposed || result == null) return;
       final face = _classifier.lastFace;
       if (face != null) _body.add(face);
       final faceVisible = result.probabilities.isNotEmpty &&
@@ -284,7 +357,7 @@ class LiveSessionController extends ChangeNotifier {
           : _fusion.process(result, _classifier.labels, sensor, body: _body);
       onEmotion(fused?.emotion ?? result, faceVisible: faceVisible, fused: fused);
     } catch (_) {
-      if (!_disposed) onEmotion(emotion, faceVisible: false);
+      if (!_disposed) onCaptureFailed();
     } finally {
       _classifying = false;
     }
@@ -296,6 +369,8 @@ class LiveSessionController extends ChangeNotifier {
   Future<EmotionResult?> voiceCheckIn() async {
     if (!_voiceReady || listening || !recording) return null;
     listening = true;
+    voicePrompt = false;
+    _promptAt = elapsed;
     notifyListeners();
     try {
       final audio = await _voice.record(onLevel: (level) {
@@ -303,8 +378,8 @@ class LiveSessionController extends ChangeNotifier {
         if (!_disposed) notifyListeners();
       });
       if (audio == null || _disposed) return null;
-      final result = _voice.classify(audio);
-      if (result.probabilities.isEmpty) return null;
+      final result = await _voice.classify(audio);
+      if (_disposed || result.probabilities.isEmpty) return null;
       onVoice(result);
       return result;
     } catch (e) {
@@ -313,39 +388,52 @@ class LiveSessionController extends ChangeNotifier {
     } finally {
       listening = false;
       voiceLevel = 0;
+      _quietUntil = elapsed + const Duration(seconds: _quietAfter);
       if (!_disposed) notifyListeners();
     }
   }
 
   Future<void> _saveReading() async {
-    if (!recording || emotion.label == 'Detecting...') return;
+    final hasEmotion = !_heldOver && emotion.label != 'Detecting...';
+    // Rows without an emotion only for sessions without the camera, so a normal
+    // session saves what it did before.
+    if (!recording || (!hasEmotion && (useCamera || !validBpm))) return;
     try {
       await store.saveReading(
         sessionId: sessionId,
-        emotion: emotion.label,
-        confidence: emotion.confidence,
+        emotion: hasEmotion ? emotion.label : EmotionReading.noEmotion,
+        confidence: hasEmotion ? emotion.confidence : 0,
         hr: sensor.hr,
         spo2: sensor.spo2,
         sensorQuality: sensor.sensorQuality,
       );
       savedCount++;
       notifyListeners();
-    } catch (_) {/* per-reading save is best-effort */}
+    } catch (_) {
+      // shortcut: counted, not retried; queue them if gaps show up in practice.
+      unsavedCount++;
+      if (!_disposed) notifyListeners();
+    }
   }
 
   // ---- Public, testable data feed -----------------------------------------
 
   void onEmotion(EmotionResult display,
-      {required bool faceVisible, MultimodalResult? fused}) {
+      {required bool faceVisible,
+      MultimodalResult? fused,
+      bool heldOver = false}) {
     emotion = display;
+    _heldOver = heldOver;
+    if (faceVisible) _lastFrameAt = elapsed;
     if (fused != null) multi = fused;
+    if (display.label == 'Detecting...') multi = null; // the face is gone
     _faceVisible = faceVisible;
     alerts.onFrame(faceVisible: faceVisible);
 
     if (recording) {
       _totalFrames++;
       if (faceVisible) _faceFrames++;
-      if (display.label != 'Detecting...') {
+      if (!heldOver && display.label != 'Detecting...') {
         _emotionTally[display.label] = (_emotionTally[display.label] ?? 0) + 1;
         _confidenceSum += display.confidence;
         _confidenceCount++;
@@ -355,9 +443,19 @@ class LiveSessionController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// One bad frame keeps the last result on screen; a camera that stays broken
+  /// does not. Either way it is not a new reading.
+  void onCaptureFailed() => onEmotion(
+      elapsed - _lastFrameAt <= _faceHold ? emotion : EmotionResult.empty,
+      faceVisible: false,
+      heldOver: true);
+
+  bool _heldOver = false; // the shown emotion is from before a failed capture
+
   void onSensor(ProcessedSensorReading reading) {
     sensor = reading;
     alerts.onSensorQuality(reading.sensorQuality);
+    if (reading.sensorQuality == 'GOOD') _lastGoodHr = elapsed;
     if (validBpm) {
       hrHistory.add(reading.hr);
       if (hrHistory.length > 40) hrHistory.removeAt(0);
@@ -367,6 +465,7 @@ class LiveSessionController extends ChangeNotifier {
       if (validBpm) {
         _validSensorFrames++;
         _hrSamples.add(reading.hr);
+        if (_bodyHr > 0) _bodySamples.add(_bodyHr);
       }
     }
     _recomputeInsight();
@@ -378,7 +477,17 @@ class LiveSessionController extends ChangeNotifier {
     _lastVoiceAt = at ?? DateTime.now();
     _fusion.addVoice(voice.probabilities, _voice.labels, _classifier.labels,
         at: _lastVoiceAt);
-    voiceMismatch = EmotionFusion.voiceMismatch(emotion.label, voice);
+    lastVoiceElapsed = elapsed;
+    // "You look fine but sound sad" needs a face to compare with.
+    voiceMismatch = useCamera && emotion.label != 'Detecting...'
+        ? EmotionFusion.voiceMismatch(emotion.label, voice)
+        : null;
+    if (!useCamera) {
+      voicePrompt = false;
+      _promptAt = elapsed;
+      _quietUntil = elapsed + const Duration(seconds: _quietAfter);
+      if (recording) unawaited(_saveVoice(voice));
+    }
     _recomputeInsight();
     notifyListeners();
   }
@@ -386,7 +495,45 @@ class LiveSessionController extends ChangeNotifier {
   void tick() {
     if (_paused || _ending || loading) return;
     elapsed += const Duration(seconds: 1);
+    if (!useCamera && useVoice && _voiceReady && !listening) {
+      final waited = (elapsed - _promptAt).inSeconds;
+      if (!voicePrompt && waited >= _promptEvery) {
+        voicePrompt = true;
+        _promptAt = elapsed;
+      } else if (voicePrompt && waited >= _promptFor) {
+        voicePrompt = false; // ignored counts as Skip
+      }
+    }
     notifyListeners();
+  }
+
+  void skipVoicePrompt() {
+    voicePrompt = false;
+    notifyListeners();
+  }
+
+  /// A voice answer is its own reading, saved and counted once.
+  // shortcut: no `source` column yet, add it once
+  // supabase_setup_session_modules.sql has run.
+  Future<void> _saveVoice(EmotionResult voice) async {
+    _emotionTally[voice.label] = (_emotionTally[voice.label] ?? 0) + 1;
+    _confidenceSum += voice.confidence;
+    _confidenceCount++;
+    try {
+      await store.saveReading(
+        sessionId: sessionId,
+        emotion: voice.label,
+        confidence: voice.confidence,
+        hr: sensor.hr,
+        spo2: sensor.spo2,
+        sensorQuality: sensor.sensorQuality,
+      );
+      savedCount++;
+      notifyListeners();
+    } catch (_) {
+      unsavedCount++; // best-effort, like the other readings
+      if (!_disposed) notifyListeners();
+    }
   }
 
   /// Test hook: marks the session "running" without starting the camera, so the
@@ -394,8 +541,13 @@ class LiveSessionController extends ChangeNotifier {
   @visibleForTesting
   void beginForTest() {
     loading = false;
+    _voiceReady = useVoice; // as if the model had loaded
     notifyListeners();
   }
+
+  /// Test hook: one tick of the 5-second save timer.
+  @visibleForTesting
+  Future<void> saveReadingForTest() => _saveReading();
 
   void pause() {
     if (_ending) return;
@@ -456,7 +608,7 @@ class LiveSessionController extends ChangeNotifier {
 
   SessionAggregates buildAggregates() {
     final dominant = _emotionTally.isEmpty
-        ? 'Neutral'
+        ? '—'
         : _emotionTally.entries.reduce((a, b) => a.value >= b.value ? a : b).key;
     final avgConf = _confidenceCount == 0 ? 0.0 : _confidenceSum / _confidenceCount;
     final avg = _hrSamples.isEmpty
@@ -471,11 +623,28 @@ class LiveSessionController extends ChangeNotifier {
       averageBpm: avg,
       minimumBpm: min,
       maximumBpm: max,
-      finalState: SessionSummary.deriveFinalState(dominant, avg),
-      cameraQuality: _ratioQuality(_faceFrames, _totalFrames),
-      sensorQuality: _ratioQuality(_validSensorFrames, _totalSensorFrames),
+      finalState: _finalState(dominant, avg),
+      // '—' for a signal this session did not use.
+      cameraQuality:
+          useCamera ? _ratioQuality(_faceFrames, _totalFrames) : '—',
+      sensorQuality: useSensor
+          ? _ratioQuality(_validSensorFrames, _totalSensorFrames)
+          : '—',
       readingsSaved: savedCount,
     );
+  }
+
+  String _finalState(String dominant, int avg) {
+    if (useCamera && _emotionTally.isNotEmpty) {
+      return SessionSummary.deriveFinalState(dominant, avg);
+    }
+    // No face: the pulse gives a body state, else the voice a state, else none.
+    final calm = _bodySamples.isEmpty
+        ? 0
+        : (_bodySamples.reduce((a, b) => a + b) / _bodySamples.length).round();
+    final body = bodyState(calm, baselineBpm);
+    if (body != '—' || _emotionTally.isEmpty) return body;
+    return SessionSummary.deriveFinalState(dominant, 0);
   }
 
   String _ratioQuality(int good, int total) {
@@ -503,18 +672,23 @@ class LiveSessionController extends ChangeNotifier {
       return;
     }
     if (!useSensor) {
-      liveInsight = _faceVisible
-          ? 'Emotion readings are currently stable.'
-          : 'Face is not clearly visible.';
+      liveInsight = !useCamera
+          ? 'Tap the microphone and say how you feel.'
+          : _faceVisible
+              ? 'Emotion readings are currently stable.'
+              : 'Face is not clearly visible.';
       return;
     }
-    liveInsight = LiveInsightRules.evaluate(
-      faceVisible: _faceVisible,
+    final text = LiveInsightRules.evaluate(
+      faceVisible: !useCamera || _faceVisible,
       sensorQuality: sensor.sensorQuality,
       hr: sensor.hr,
       validBpm: validBpm,
       baselineBpm: baselineBpm,
     );
+    liveInsight = useCamera
+        ? text
+        : text.replaceFirst('Emotion and heart-rate', 'Heart-rate');
   }
 
   @override

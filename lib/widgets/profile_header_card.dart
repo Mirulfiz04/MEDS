@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../models/user_profile.dart';
+import '../theme/app_theme.dart';
 
 const LinearGradient _gradient = LinearGradient(
   colors: [Color(0xFF8B7CF6), Color(0xFF6A5AE0)],
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
 );
-const Color _accent = Color(0xFF6A5AE0);
+const Color _accent = MedsColors.accent;
 
 /// Purple gradient profile header: avatar (image or initials), name, email and
 /// an Edit Profile button.

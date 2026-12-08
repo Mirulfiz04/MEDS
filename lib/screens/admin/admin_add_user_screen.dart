@@ -4,6 +4,7 @@ import '../../services/admin_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/admin/user_badges.dart';
 import '../../widgets/ui_kit.dart';
+import '../../widgets/meds_loader.dart';
 
 /// Administrator form for creating a new account. The sign-up runs on a
 /// throwaway client (see [AdminService.createUser]) so the administrator stays
@@ -202,7 +203,7 @@ class _AdminAddUserScreenState extends State<AdminAddUserScreen> {
                       ? const SizedBox(
                           width: 18,
                           height: 18,
-                          child: CircularProgressIndicator(
+                          child: MedsLoader(
                               strokeWidth: 2.4, color: Colors.white))
                       : const Icon(Icons.person_add_alt_1),
                   label: Text(_submitting ? 'Creating…' : 'Create User'),

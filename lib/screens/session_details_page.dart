@@ -19,7 +19,7 @@ import '../widgets/session_metric_cards.dart';
 import '../widgets/session_summary_card.dart';
 import '../widgets/ui_kit.dart';
 
-const Color _accent = Color(0xFF6A5AE0);
+const Color _accent = MedsColors.accent;
 
 enum _MenuAction { email, export, review, delete }
 
@@ -128,12 +128,12 @@ class _SessionDetailsPageState extends State<SessionDetailsPage> {
         return Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: Row(children: [
-            const Icon(Icons.history, size: 15, color: MedsColors.muted),
+            Icon(Icons.history, size: 15, color: MedsColors.mutedOf(context)),
             const SizedBox(width: 6),
             Expanded(
               child: Text('$what · $when',
-                  style: const TextStyle(
-                      color: MedsColors.muted, fontSize: 12.5)),
+                  style: TextStyle(
+                      color: MedsColors.mutedOf(context), fontSize: 12.5)),
             ),
           ]),
         );
@@ -351,7 +351,7 @@ class _SessionDetailsPageState extends State<SessionDetailsPage> {
           height: h,
           margin: const EdgeInsets.only(bottom: 14),
           decoration: BoxDecoration(
-            color: MedsColors.muted.withValues(alpha: 0.10),
+            color: MedsColors.mutedOf(context).withValues(alpha: 0.10),
             borderRadius: BorderRadius.circular(16),
           ),
         );
@@ -376,9 +376,9 @@ class SessionFullLogsPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text('Full Logs (${items.length})')),
       body: items.isEmpty
-          ? const Center(
+          ? Center(
               child: Text('No readings for this session.',
-                  style: TextStyle(color: MedsColors.muted)))
+                  style: TextStyle(color: MedsColors.mutedOf(context))))
           : ListView.separated(
               itemCount: items.length,
               separatorBuilder: (_, __) =>
@@ -399,12 +399,12 @@ class SessionFullLogsPage extends StatelessWidget {
                     'HR ${validHr ? '${r.hr} bpm' : 'Not available'}   '
                     'SpO₂ ${validSpo2 ? '${r.spo2}%' : 'Not available'}   ·   '
                     '${r.sensorQuality}',
-                    style: const TextStyle(fontSize: 11.5),
+                    style: const TextStyle(fontSize: 12),
                   ),
                   trailing: Text(
                     DateFormat('HH:mm:ss').format(r.createdAt.toLocal()),
-                    style: const TextStyle(
-                        color: MedsColors.muted, fontSize: 11.5),
+                    style: TextStyle(
+                        color: MedsColors.mutedOf(context), fontSize: 12),
                   ),
                 );
               },

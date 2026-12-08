@@ -20,10 +20,10 @@ class SessionMetricCards extends StatelessWidget {
             icon: Icons.mood,
             color: MedsColors.purple,
             label: 'Dominant Emotion',
-            value: a.hasReadings ? a.dominantEmotion : '—',
-            sub: a.hasReadings
+            value: a.dominantCount > 0 ? a.dominantEmotion : '—',
+            sub: a.dominantCount > 0
                 ? '${a.dominantPercent}% · ${a.dominantCount} readings'
-                : 'No readings',
+                : 'No emotion readings',
           ),
         ),
         const SizedBox(width: 8),

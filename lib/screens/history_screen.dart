@@ -15,8 +15,9 @@ import '../widgets/ui_kit.dart';
 import 'notifications_screen.dart';
 import 'session_details_page.dart';
 import 'session_readiness_screen.dart';
+import '../widgets/meds_loader.dart';
 
-const Color _accent = Color(0xFF6A5AE0);
+const Color _accent = MedsColors.accent;
 
 /// The Session History tab. Thin UI over [HistoryViewModel] — all data,
 /// filtering and search live in the view model + repository.
@@ -241,7 +242,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           ),
         ),
         const SizedBox(width: 12),
-        const Expanded(
+        Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -249,7 +250,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
               SizedBox(height: 2),
               Text('Review your past emotional monitoring sessions.',
-                  style: TextStyle(color: MedsColors.muted, fontSize: 12.5)),
+                  style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12.5)),
             ],
           ),
         ),
@@ -332,7 +333,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 child: Text(
                   n == 0 ? 'Tap sessions to select them' : '$n selected',
                   style: TextStyle(
-                    color: n == 0 ? MedsColors.muted : null,
+                    color: n == 0 ? MedsColors.mutedOf(context) : null,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -413,7 +414,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           child: Text(
             label,
             style: TextStyle(
-              color: selected ? Colors.white : MedsColors.muted,
+              color: selected ? Colors.white : MedsColors.mutedOf(context),
               fontWeight: FontWeight.w600,
               fontSize: 13,
             ),
@@ -429,7 +430,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       onChanged: _vm.setSearch,
       decoration: InputDecoration(
         hintText: 'Search session or date',
-        prefixIcon: const Icon(Icons.search, color: MedsColors.muted),
+        prefixIcon: Icon(Icons.search, color: MedsColors.mutedOf(context)),
         suffixIcon: _searchCtrl.text.isEmpty
             ? null
             : IconButton(
@@ -451,7 +452,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
         children: const [
           SizedBox(
             height: 320,
-            child: Center(child: CircularProgressIndicator(color: _accent)),
+            child: Center(child: MedsLoader(color: _accent)),
           ),
         ],
       );
@@ -495,6 +496,19 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
     final items = _vm.visible;
     if (items.isEmpty) {
+      if (!_vm.canClearFilters) {
+        // Only the date range hides them, which "Clear filters" would not change.
+        return _stateScroll(
+          EmptyState(
+            icon: Icons.event_busy,
+            title: _vm.dateFilter == DateFilter.today
+                ? 'No sessions today'
+                : 'No sessions in this period',
+            message: 'Pick another date range above to see older sessions.',
+            color: MedsColors.blue,
+          ),
+        );
+      }
       return _stateScroll(
         EmptyState(
           icon: Icons.filter_alt_off,
@@ -533,7 +547,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       child: SizedBox(
                           height: 22,
                           width: 22,
-                          child: CircularProgressIndicator(
+                          child: MedsLoader(
                               strokeWidth: 2, color: _accent))),
                 )
               : const SizedBox(height: 8);
@@ -594,7 +608,7 @@ class _FilterButton extends StatelessWidget {
                 child: Text('$activeCount',
                     style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 10,
+                        fontSize: 12,
                         fontWeight: FontWeight.bold)),
               ),
             ),

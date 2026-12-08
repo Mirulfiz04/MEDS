@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../services/notification_service.dart';
 import '../../theme/app_theme.dart';
+import '../meds_loader.dart';
 
 /// A white, rounded, soft-shadowed icon button used in the admin screen headers.
 class AdminHeaderButton extends StatelessWidget {
@@ -42,7 +43,7 @@ class AdminHeaderButton extends StatelessWidget {
                 ? Padding(
                     padding: const EdgeInsets.all(12),
                     child:
-                        CircularProgressIndicator(strokeWidth: 2.4, color: color),
+                        MedsLoader(strokeWidth: 2.4, color: color),
                   )
                 : Icon(icon, color: color, size: 21),
           ),
@@ -98,7 +99,7 @@ class AdminNotificationButton extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 10,
+                        fontSize: 12,
                         fontWeight: FontWeight.bold,
                         height: 1.2),
                   ),

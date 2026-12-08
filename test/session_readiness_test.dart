@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:meds_flutter_no_python/theme/app_theme.dart';
 import 'package:meds_flutter_no_python/models/session_readiness.dart';
 import 'package:meds_flutter_no_python/services/baseline_history_service.dart';
 import 'package:meds_flutter_no_python/services/baseline_measurement_service.dart';
@@ -155,7 +156,7 @@ void main() {
     ));
     for (final label in ['Home', 'History', 'Insights', 'Profile']) {
       final t = tester.widget<Text>(find.text(label));
-      expect(t.style?.color, medsNavMuted);
+      expect(t.style?.color, MedsColors.mutedOnLight);
     }
   });
 

@@ -6,6 +6,7 @@ import '../services/ai_summary_service.dart';
 import '../services/supabase_service.dart';
 import '../theme/app_theme.dart';
 import 'ui_kit.dart';
+import 'meds_loader.dart';
 
 /// Shows the AI wellness insight stored against a session, tracking its status
 /// (pending | processing | completed | failed) with a Retry action on failure.
@@ -94,7 +95,7 @@ class _SessionAiSummaryCardState extends State<SessionAiSummaryCard> {
           const Text(
             'This is a wellness insight to support self-awareness — not a medical '
             'diagnosis.',
-            style: TextStyle(color: Colors.grey, fontSize: 11),
+            style: TextStyle(color: Colors.grey, fontSize: 12),
           ),
         ],
       ),
@@ -110,7 +111,7 @@ class _SessionAiSummaryCardState extends State<SessionAiSummaryCard> {
             SizedBox(
                 height: 18,
                 width: 18,
-                child: CircularProgressIndicator(strokeWidth: 2, color: _green)),
+                child: MedsLoader(strokeWidth: 2, color: _green)),
             SizedBox(width: 12),
             Expanded(child: Text('Generating your AI insight…')),
           ],
@@ -127,12 +128,13 @@ class _SessionAiSummaryCardState extends State<SessionAiSummaryCard> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            // Only the known reason is shown; other stored errors are raw
-            // exception text.
+            // Older rows may hold raw exception text; never show that.
             _error == 'No readings to analyze.'
                 ? 'This session has no readings, so there is nothing to '
                     'analyse.'
-                : 'AI insight could not be generated. Please try again.',
+                : _error == null || _error!.contains('Exception')
+                    ? 'AI insight could not be generated. Please try again.'
+                    : _error!,
             style: const TextStyle(color: MedsColors.red, fontSize: 13),
           ),
           const SizedBox(height: 12),
@@ -198,7 +200,7 @@ class _InsightView extends StatelessWidget {
             children: [
               Icon(Icons.monitor_heart, size: 14, color: color),
               const SizedBox(width: 6),
-              Text('Stress level: ${insight.stressLevel}',
+              Text('AI estimate: ${insight.stressLevel} stress',
                   style: TextStyle(
                       color: color,
                       fontWeight: FontWeight.bold,

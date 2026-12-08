@@ -23,7 +23,7 @@ class NotificationSettingsScreen extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: Column(
                 children: [
-                  _switch(
+                  _switch(context, 
                     title: 'Sensor & Camera alerts',
                     subtitle:
                         'Disconnections, no-finger, camera and signal warnings',
@@ -33,7 +33,7 @@ class NotificationSettingsScreen extends StatelessWidget {
                     color: MedsColors.teal,
                   ),
                   const Divider(height: 1),
-                  _switch(
+                  _switch(context, 
                     title: 'Session completed',
                     subtitle: 'When a monitoring session finishes',
                     value: notificationPrefs.sessionCompleted,
@@ -42,7 +42,7 @@ class NotificationSettingsScreen extends StatelessWidget {
                     color: MedsColors.green,
                   ),
                   const Divider(height: 1),
-                  _switch(
+                  _switch(context, 
                     title: 'AI summary ready',
                     subtitle: 'When your AI session insight is generated',
                     value: notificationPrefs.aiSummary,
@@ -51,7 +51,7 @@ class NotificationSettingsScreen extends StatelessWidget {
                     color: MedsColors.purple,
                   ),
                   const Divider(height: 1),
-                  _switch(
+                  _switch(context, 
                     title: 'Weekly emotional trends',
                     subtitle: 'A weekly summary comparing this week to last',
                     value: notificationPrefs.weeklyTrend,
@@ -92,7 +92,7 @@ class NotificationSettingsScreen extends StatelessWidget {
     );
   }
 
-  Widget _switch({
+  Widget _switch(BuildContext context, {
     required String title,
     required String subtitle,
     required bool value,
@@ -116,7 +116,7 @@ class NotificationSettingsScreen extends StatelessWidget {
       title: Text(title,
           style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14.5)),
       subtitle: Text(subtitle,
-          style: const TextStyle(fontSize: 12, color: MedsColors.muted)),
+          style: TextStyle(fontSize: 12, color: MedsColors.mutedOf(context))),
     );
   }
 }

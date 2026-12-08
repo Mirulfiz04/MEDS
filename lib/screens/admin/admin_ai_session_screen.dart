@@ -8,6 +8,7 @@ import '../../services/admin_service.dart';
 import '../../services/supabase_service.dart';
 import '../../widgets/ai_insight_card.dart';
 import '../../widgets/ui_kit.dart';
+import '../../widgets/meds_loader.dart';
 
 /// Admin "AI Session Summary": pick any user's detection session and get an
 /// AI-generated per-session analysis (summary, stress level, trend, tips).
@@ -81,11 +82,11 @@ class _AdminAiSessionScreenState extends State<AdminAiSessionScreen> {
   }
 
   String? _dominant(List<EmotionReading> rs) {
-    if (rs.isEmpty) return null;
     final counts = <String, int>{};
-    for (final r in rs) {
+    for (final r in rs.where((r) => r.hasEmotion)) {
       counts[r.emotion] = (counts[r.emotion] ?? 0) + 1;
     }
+    if (counts.isEmpty) return null;
     return counts.entries.reduce((a, b) => a.value >= b.value ? a : b).key;
   }
 
@@ -99,7 +100,7 @@ class _AdminAiSessionScreenState extends State<AdminAiSessionScreen> {
         ],
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: _green))
+          ? const Center(child: MedsLoader(color: _green))
           : _sessions.isEmpty
               ? const Center(
                   child: Text('No sessions yet',
@@ -114,7 +115,7 @@ class _AdminAiSessionScreenState extends State<AdminAiSessionScreen> {
                         const Padding(
                           padding: EdgeInsets.symmetric(vertical: 30),
                           child:
-                              Center(child: CircularProgressIndicator(color: _green)),
+                              Center(child: MedsLoader(color: _green)),
                         )
                       else if (_readings.isEmpty)
                         _infoBanner(
@@ -183,7 +184,7 @@ class _AdminAiSessionScreenState extends State<AdminAiSessionScreen> {
                     style: const TextStyle(
                         color: _green,
                         fontWeight: FontWeight.bold,
-                        fontSize: 10)),
+                        fontSize: 12)),
               ),
             ],
           ),
@@ -207,7 +208,7 @@ class _AdminAiSessionScreenState extends State<AdminAiSessionScreen> {
           Text(value,
               style:
                   const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-          Text(label, style: const TextStyle(color: Colors.grey, fontSize: 11)),
+          Text(label, style: const TextStyle(color: Colors.grey, fontSize: 12)),
         ],
       ),
     );

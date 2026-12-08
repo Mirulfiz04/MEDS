@@ -5,6 +5,9 @@ abstract final class LiveInsightRules {
   static const String disclaimer =
       'Monitoring insight only — not a medical diagnosis.';
 
+  /// Beats above the baseline before the heart rate counts as raised.
+  static const int alertAboveBaseline = 15;
+
   static String evaluate({
     required bool faceVisible,
     required String sensorQuality,
@@ -22,7 +25,7 @@ abstract final class LiveInsightRules {
         return 'Place your finger correctly on the sensor.';
     }
 
-    if (validBpm && baselineBpm != null && hr > baselineBpm + 15) {
+    if (validBpm && baselineBpm != null && hr > baselineBpm + alertAboveBaseline) {
       return 'Your heart rate is above your baseline.';
     }
     return 'Emotion and heart-rate readings are currently stable.';

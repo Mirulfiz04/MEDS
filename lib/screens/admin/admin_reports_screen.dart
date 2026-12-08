@@ -6,6 +6,7 @@ import '../../models/emotion_reading.dart';
 import '../../models/user_profile.dart';
 import '../../services/admin_service.dart';
 import '../../widgets/ui_kit.dart';
+import '../../widgets/meds_loader.dart';
 
 class AdminReportsScreen extends StatefulWidget {
   const AdminReportsScreen({super.key});
@@ -70,7 +71,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
     }
 
     final counts = <String, int>{};
-    for (final r in readings) {
+    for (final r in readings.where((r) => r.hasEmotion)) {
       counts[r.emotion] = (counts[r.emotion] ?? 0) + 1;
     }
     final emotionLines = (counts.entries.toList()
@@ -156,7 +157,7 @@ ${emotionLines.isEmpty ? '  - none' : emotionLines}
       ),
       body: _loading
           ? const Center(
-              child: CircularProgressIndicator(color: Color(0xFF00DC64)))
+              child: MedsLoader(color: Color(0xFF00DC64)))
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [

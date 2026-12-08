@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../services/auth_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/ui_kit.dart';
+import '../../widgets/meds_loader.dart';
 
 /// Accent colour — shared with the login screen via `authAccent`.
 const Color _accent = authAccent;
@@ -64,7 +65,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   Future<void> _register() async {
-    if (!_formKey.currentState!.validate()) return;
+    final invalid = _formKey.currentState!.validateGranularly();
+    if (invalid.isNotEmpty) {
+      // The fields are usually above the screen, so the button looks dead.
+      Scrollable.ensureVisible(invalid.first.context,
+          alignment: 0.1, duration: const Duration(milliseconds: 300));
+      return;
+    }
     if (!_privacyConsent) {
       _showError('Please accept the privacy consent to create an account.');
       return;
@@ -202,10 +209,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ?.copyWith(fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 6),
-                  const Text(
+                  Text(
                     'Join MEDS to track your emotions & wellbeing',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: MedsColors.muted, fontSize: 13.5),
+                    style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13.5),
                   ),
                   const SizedBox(height: 24),
 
@@ -260,7 +267,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 _obscure
                                     ? Icons.visibility_off_outlined
                                     : Icons.visibility_outlined,
-                                color: MedsColors.muted,
+                                color: MedsColors.mutedOf(context),
                               ),
                               onPressed: () =>
                                   setState(() => _obscure = !_obscure),
@@ -287,7 +294,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 _obscureConfirm
                                     ? Icons.visibility_off_outlined
                                     : Icons.visibility_outlined,
-                                color: MedsColors.muted,
+                                color: MedsColors.mutedOf(context),
                               ),
                               onPressed: () => setState(
                                   () => _obscureConfirm = !_obscureConfirm),
@@ -318,11 +325,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Text(
+                        Text(
                           'Helps us group and compare results. You can skip any '
                           'of these.',
                           style:
-                              TextStyle(color: MedsColors.muted, fontSize: 12.5),
+                              TextStyle(color: MedsColors.mutedOf(context), fontSize: 12.5),
                         ),
                         const SizedBox(height: 14),
                         _dropdown(
@@ -396,9 +403,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     color: _accent,
                     icon: Icons.privacy_tip_outlined,
                     text:
-                        'I consent to MEDS storing and processing my facial-'
-                        'expression and heart-rate data for emotion and '
-                        'wellbeing analysis.',
+                        'I consent to MEDS processing my facial expressions, '
+                        'voice and heart-rate data, and storing the results, '
+                        'for emotion and wellbeing analysis.',
                   ),
                   const SizedBox(height: 12),
                   _consentTile(
@@ -425,7 +432,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ? const SizedBox(
                             height: 20,
                             width: 20,
-                            child: CircularProgressIndicator(
+                            child: MedsLoader(
                                 strokeWidth: 2, color: Colors.white),
                           )
                         : const Text('Create Account'),
@@ -436,8 +443,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Text('Already have an account?',
-                          style: TextStyle(color: MedsColors.muted)),
+                      Text('Already have an account?',
+                          style: TextStyle(color: MedsColors.mutedOf(context))),
                       TextButton(
                         style: TextButton.styleFrom(foregroundColor: _accent),
                         onPressed:

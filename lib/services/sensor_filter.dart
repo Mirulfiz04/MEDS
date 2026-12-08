@@ -2,6 +2,11 @@ import 'dart:collection';
 import '../models/sensor_reading.dart';
 
 class SensorFilter {
+  // ESP32 status values (hardware/esp32/PROTOCOL.md). The firmware sends
+  // no_finger for one frame only, then waiting_finger.
+  static const _noFinger = {'no_finger', 'waiting_finger', 'finger_lost_calibration'};
+  static const _badSignal = {'saturated', 'sensor_error'};
+
   static const int hrMin = 45;
   static const int hrMax = 120;
   static const int hrCalibrationOffset = 0;
@@ -30,8 +35,11 @@ class SensorFilter {
     final fixedHr = _fixPossibleDoubleHr(sourceHr);
     final calibratedHr = _applyCalibration(fixedHr);
     final signalOk = _isSignalStable(raw.ir, raw.red);
+    // Frames with these statuses can still carry old numbers: take none.
+    final usable = !_noFinger.contains(raw.status) && !_badSignal.contains(raw.status);
 
-    final acceptedHr = sourceValid &&
+    final acceptedHr = usable &&
+        sourceValid &&
         signalOk &&
         calibratedHr >= hrMin &&
         calibratedHr <= hrMax &&
@@ -42,7 +50,7 @@ class SensorFilter {
       _hrDisplay = _smoothHr();
     }
 
-    if (raw.spo2Valid == 1 && raw.spo2 >= 85 && raw.spo2 <= 100) {
+    if (usable && raw.spo2Valid == 1 && raw.spo2 >= 85 && raw.spo2 <= 100) {
       _addLimited(_spo2History, raw.spo2, spo2HistorySize);
       _spo2Display = _smoothSpo2();
     }
@@ -150,8 +158,10 @@ class SensorFilter {
     final spo2Ok = raw.spo2Valid == 1 && raw.spo2 >= 85 && raw.spo2 <= 100;
     final hasPreviousHr = _hrDisplay > 0;
 
-    if (raw.status == 'no_finger') {
+    if (_noFinger.contains(raw.status)) {
       _sensorQuality = 'NO FINGER';
+    } else if (_badSignal.contains(raw.status)) {
+      _sensorQuality = 'BAD SIGNAL';
     } else if (acceptedHr) {
       _sensorQuality = 'GOOD';
     } else if (hasPreviousHr && spo2Ok) {

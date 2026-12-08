@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import '../widgets/meds_logo.dart';
 import '../widgets/ui_kit.dart';
-
-const Color _accent = Color(0xFF6A5AE0);
 
 const String _disclaimer =
     'This application is designed for emotional wellness monitoring and '
@@ -23,23 +22,16 @@ class AboutAppScreen extends StatelessWidget {
           Center(
             child: Column(
               children: [
-                Container(
-                  width: 72,
-                  height: 72,
-                  decoration: BoxDecoration(
-                    color: _accent.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: const Icon(Icons.psychology, size: 38, color: _accent),
-                ),
+                const CustomPaint(
+                    size: Size.square(72), painter: MedsLogoPainter()),
                 const SizedBox(height: 12),
                 const Text('MEDS',
                     textAlign: TextAlign.center,
                     style:
                         TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 4),
-                const Text('Version 1.0.0 (build 1)',
-                    style: TextStyle(color: MedsColors.muted, fontSize: 13)),
+                Text('Version 1.0.0 (build 1)',
+                    style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13)),
               ],
             ),
           ),

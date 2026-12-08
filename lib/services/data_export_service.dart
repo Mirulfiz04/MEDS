@@ -144,7 +144,7 @@ class DataExportService {
         _sectionTitle('Summary'),
         _kvBlock({
           'Dominant emotion':
-              '${a.dominantEmotion}  (${a.dominantPercent}%, ${a.dominantCount} of ${a.totalReadings})',
+              '${a.dominantEmotion}  (${a.dominantPercent}%, ${a.dominantCount} of ${a.emotionReadings})',
           'Heart rate': hrText,
           'Wellness / stress indicator': a.stressIndicator,
           'Avg face confidence': '${a.avgConfidence}%',
@@ -325,13 +325,13 @@ class DataExportService {
   }) async {
     final totalReadings = readings.length;
     final counts = <String, int>{};
-    for (final r in readings) {
+    for (final r in readings.where((r) => r.hasEmotion)) {
       counts[r.emotion] = (counts[r.emotion] ?? 0) + 1;
     }
     final topEmotion = counts.entries.isEmpty
         ? '—'
         : counts.entries.reduce((a, b) => a.value >= b.value ? a : b).key;
-    final validHr = readings.where((r) => r.hr > 0).map((r) => r.hr).toList();
+    final validHr = readings.where((r) => r.hasUsableHr).map((r) => r.hr).toList();
     final avgHr = validHr.isEmpty
         ? '—'
         : '${(validHr.reduce((a, b) => a + b) / validHr.length).round()} bpm';
@@ -362,7 +362,7 @@ class DataExportService {
                 '${s.duration.inMinutes}m ${s.duration.inSeconds.remainder(60)}s',
                 s.dominantEmotion,
                 s.averageBpm > 0 ? '${s.averageBpm}' : '—',
-                s.finalState,
+                s.stateLabel,
                 s.status,
               ],
           ],

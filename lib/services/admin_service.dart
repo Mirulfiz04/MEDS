@@ -249,8 +249,9 @@ class AdminService implements AdminUsersSource {
       totalReadings = readings.length; // fall back to the sample size
     }
 
+    final emotional = readings.where((r) => r.hasEmotion).toList();
     final emotionCounts = <String, int>{};
-    for (final r in readings) {
+    for (final r in emotional) {
       emotionCounts[r.emotion] = (emotionCounts[r.emotion] ?? 0) + 1;
     }
 
@@ -270,7 +271,7 @@ class AdminService implements AdminUsersSource {
       completedSessions: sessions.where((s) => s.status == 'completed').length,
       totalReadings: totalReadings,
       emotionCounts: emotionCounts,
-      emotionSampleSize: readings.length,
+      emotionSampleSize: emotional.length,
       avgSessionDuration: avg,
       perUser: _buildPerUser(users, readings),
     );
@@ -291,13 +292,13 @@ class AdminService implements AdminUsersSource {
     final result = <UserEmotionSummary>[];
     grouped.forEach((userId, rows) {
       final counts = <String, int>{};
-      for (final r in rows) {
+      for (final r in rows.where((r) => r.hasEmotion)) {
         counts[r.emotion] = (counts[r.emotion] ?? 0) + 1;
       }
-      final dominant = counts.entries
-          .reduce((a, b) => a.value >= b.value ? a : b)
-          .key;
-      final hrValues = rows.where((r) => r.hr > 0).map((r) => r.hr).toList();
+      final dominant = counts.isEmpty
+          ? '—'
+          : counts.entries.reduce((a, b) => a.value >= b.value ? a : b).key;
+      final hrValues = rows.where((r) => r.hasUsableHr).map((r) => r.hr).toList();
       final avgHr = hrValues.isEmpty
           ? 0
           : (hrValues.reduce((a, b) => a + b) / hrValues.length).round();
