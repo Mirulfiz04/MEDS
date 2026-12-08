@@ -410,11 +410,11 @@ class LiveSessionController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Test hook: marks the session "running" without starting the camera, so the
-  /// data-feed + aggregate logic can be exercised in unit tests.
   @visibleForTesting
   Future<void> saveReadingForTest() => _saveReading();
 
+  /// Test hook: marks the session "running" without starting the camera, so the
+  /// data-feed + aggregate logic can be exercised in unit tests.
   @visibleForTesting
   void beginForTest() {
     loading = false;
