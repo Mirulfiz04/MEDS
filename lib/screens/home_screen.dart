@@ -1113,6 +1113,13 @@ class _RecentSessionCard extends StatelessWidget {
 
 // ---- Weekly trends chart --------------------------------------------------
 
+/// Top of the chart's heart-rate axis: 100, or the next step of 20 that fits.
+@visibleForTesting
+double weeklyChartTop(Iterable<int> hr) {
+  final highest = hr.fold(100, (a, b) => a > b ? a : b);
+  return 40 + ((highest - 40) / 20).ceil() * 20.0;
+}
+
 class _WeeklyTrendsCard extends StatelessWidget {
   final List<_DayPoint> week;
   const _WeeklyTrendsCard({required this.week});
@@ -1121,14 +1128,16 @@ class _WeeklyTrendsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final hrSpots = <FlSpot>[];
     final stressSpots = <FlSpot>[];
+    final top = weeklyChartTop(week.map((d) => d.hr).whereType<int>());
     for (var i = 0; i < week.length; i++) {
       final d = week[i];
       if (d.hr != null) {
-        hrSpots.add(FlSpot(i.toDouble(), d.hr!.toDouble().clamp(40, 100)));
+        hrSpots.add(FlSpot(i.toDouble(), d.hr!.toDouble().clamp(40, top)));
       }
       if (d.stress != null) {
-        // Map the 1–5 stress index onto the 40–100 HR axis for a dual-line look.
-        stressSpots.add(FlSpot(i.toDouble(), 40 + (d.stress! - 1) / 4 * 60));
+        // Map the 1–5 stress index onto the HR axis for a dual-line look.
+        stressSpots.add(
+            FlSpot(i.toDouble(), 40 + (d.stress! - 1) / 4 * (top - 40)));
       }
     }
 
@@ -1149,7 +1158,7 @@ class _WeeklyTrendsCard extends StatelessWidget {
           SizedBox(
             height: 170,
             child: hasData
-                ? LineChart(_chartData(context, hrSpots, stressSpots))
+                ? LineChart(_chartData(context, hrSpots, stressSpots, top))
                 : const Center(
                     child: Text('Run sessions this week to see your trends.',
                         style: TextStyle(color: MedsColors.muted, fontSize: 12.5)),
@@ -1177,7 +1186,7 @@ class _WeeklyTrendsCard extends StatelessWidget {
   }
 
   LineChartData _chartData(
-      BuildContext context, List<FlSpot> hr, List<FlSpot> stress) {
+      BuildContext context, List<FlSpot> hr, List<FlSpot> stress, double top) {
     final grid = Theme.of(context).dividerColor;
     const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     const muted = TextStyle(color: MedsColors.muted, fontSize: 10);
@@ -1186,7 +1195,7 @@ class _WeeklyTrendsCard extends StatelessWidget {
       minX: 0,
       maxX: 6,
       minY: 40,
-      maxY: 100,
+      maxY: top,
       gridData: FlGridData(
         show: true,
         drawVerticalLine: false,
@@ -1209,11 +1218,11 @@ class _WeeklyTrendsCard extends StatelessWidget {
         rightTitles: AxisTitles(
           sideTitles: SideTitles(
             showTitles: true,
-            interval: 15,
+            interval: (top - 40) / 4,
             reservedSize: 18,
             getTitlesWidget: (v, _) {
-              if (v < 40 || v > 100) return const SizedBox.shrink();
-              final stressVal = ((v - 40) / 60 * 4 + 1).round();
+              if (v < 40 || v > top) return const SizedBox.shrink();
+              final stressVal = ((v - 40) / (top - 40) * 4 + 1).round();
               return Text('$stressVal', style: muted);
             },
           ),
