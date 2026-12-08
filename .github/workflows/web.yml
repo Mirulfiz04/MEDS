@@ -1,5 +1,6 @@
 # Builds the Flutter web version and publishes it to GitHub Pages:
 #   https://mirulfiz04.github.io/MEDS/
+# Pull requests only build it (nothing is published), so a broken web build is seen before merge.
 # One-time setup: repo Settings -> Pages -> Source: "GitHub Actions". See docs/WEB.md.
 # Separate from ci.yml on purpose: the Android/CI pipeline lives there.
 
@@ -8,20 +9,15 @@ name: Web (GitHub Pages)
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-# Only one deploy at a time; a newer push replaces a queued one.
-concurrency:
-  group: pages
-  cancel-in-progress: true
 
 jobs:
   build:
+    name: Web app (build)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -33,13 +29,22 @@ jobs:
       - run: flutter pub get
       # The site is served from /MEDS/, so asset and script paths need that prefix.
       - run: flutter build web --release --base-href /MEDS/
-      - uses: actions/upload-pages-artifact@v5
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
         with:
           path: build/web
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    # Only one deploy at a time; a newer push replaces a queued one. On this job so PR builds can't cancel it.
+    concurrency:
+      group: pages
+      cancel-in-progress: true
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

@@ -17,7 +17,7 @@ GitHub Environments with required reviewers and branch protection are free);
 (`vcgbfnuopsiraxhgwtgb`), and its URL and publishable key are hard-coded in
 `lib/services/supabase_service.dart`; and `web.yml` **publishes the website to
 the public GitHub Pages site on every push to `main`**, with no staging step or
-approval, and does not run on pull requests. Likewise `deploy-functions` in
+approval (pull requests only build it). Likewise `deploy-functions` in
 `ci.yml` deploys **all** Edge Functions to the live project on every push to
 `main`. Until the pipeline in §5 exists, a bad merge to `main` goes straight to
 the live site and backend, which is why branch protection is the first step.
@@ -152,7 +152,7 @@ reviewer = the lead/owner, deploys only from `v*` tags). Prod secrets
 
 **Branch protection on `main` [E]:**
 - No direct pushes or force-pushes; changes go through PRs.
-- Required checks, matched by **exact job name** (a misspelled name makes PRs wait forever): `Flutter app (analyze + tests)`, `Training scripts (self-checks)`, `Supabase Edge Functions (type check)`. The web build isn't a PR check yet (`web.yml` runs only on pushes to `main`); step 8 adds a PR-time build, and then it joins this list.
+- Required checks, matched by **exact job name** (a misspelled name makes PRs wait forever): `Flutter app (analyze + tests)`, `Training scripts (self-checks)`, `Supabase Edge Functions (type check)`. `web.yml` now builds on pull requests too (`Web app (build)`); add it to this list once it has passed on a PR.
 - Branch must be up to date before merging.
 - Required review: **1 approval if the team has 2+ people.** With a single owner,
   GitHub doesn't let you approve your own PR, so either skip required review or
