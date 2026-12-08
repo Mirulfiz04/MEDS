@@ -37,7 +37,11 @@ class SensorFilter {
 
     final fixedHr = _fixPossibleDoubleHr(sourceHr);
     final calibratedHr = _applyCalibration(fixedHr);
-    final signalOk = _isSignalStable(raw.ir, raw.red);
+    // A source with only BPM (a watch) has no light values to check.
+    final bpmOnly = raw.ir == 0 && raw.red == 0 && hrSource == 'main';
+    final signalOk = bpmOnly || _isSignalStable(raw.ir, raw.red);
+    // The next finger placement is a fresh start; the shown value is kept.
+    if (_noFinger.contains(raw.status)) _hrHistory.clear();
     // Frames with these statuses can still carry old numbers: take none.
     final usable = !_noFinger.contains(raw.status) && !_badSignal.contains(raw.status);
 
@@ -47,7 +51,7 @@ class SensorFilter {
     if (acceptedHr) {
       _hrRun.clear();
       _addLimited(_hrHistory, calibratedHr, hrHistorySize);
-    } else if (plausible && _hrHistory.isEmpty) {
+    } else if (plausible) {
       acceptedHr = _confirmNewLevel(calibratedHr);
     } else {
       _hrRun.clear();

@@ -42,4 +42,27 @@ void main() {
     play(filter, frame(110), 5);
     expect(play(filter, frame(124), 10).hr, 124);
   });
+
+  test('a lasting change is believed after a few readings', () {
+    final filter = SensorFilter();
+    play(filter, frame(72), 5);
+    expect(play(filter, frame(100), 4).hr, 72);
+    expect(play(filter, frame(100), 1).hr, 100);
+  });
+
+  test('a new pulse after lifting the finger is not halved onto the old one', () {
+    final filter = SensorFilter();
+    play(filter, frame(70), 5);
+    filter.process(frame(0, hrValid: 0, status: 'no_finger'));
+    expect(play(filter, frame(140), 5).hr, 140);
+  });
+
+  test('a source with only BPM is accepted', () {
+    expect(play(SensorFilter(), frame(72, ir: 0, red: 0), 1).hr, 72);
+  });
+
+  test('no light and no valid main reading is still rejected', () {
+    final raw = frame(0, hrValid: 0, algoHr: 80, ir: 0, red: 0);
+    expect(play(SensorFilter(), raw, 6).hr, 0);
+  });
 }
