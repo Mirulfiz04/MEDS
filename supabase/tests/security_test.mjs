@@ -45,6 +45,7 @@ const files = [
   "supabase_setup_profile_extras.sql", "supabase_setup_registration_fields.sql",
   "supabase_setup_admin_user_mgmt.sql",
   "supabase_setup_hardening.sql", "supabase_setup_hardening.sql", // re-run safe?
+  "supabase_setup_session_times.sql",
 ];
 for (const f of files) {
   try { await db.exec(readFileSync(`${APP}/${f}`, "utf8")); }
@@ -156,5 +157,20 @@ await rejects(A, `select public.admin_delete_user('${C}')`, "non-admin cannot de
 await as(B, `select public.admin_delete_user($1)`, [C]);
 n = (await db.query(`select count(*)::int c from auth.users where id = '${C}'`)).rows[0].c;
 check(n === 0, "admin delete removes the auth login");
+
+// --- session times (issue #14) ----------------------------------------------
+const times = async (id) => one(`select end_time >= start_time as ok, end_time = start_time as zero,
+  end_time from public.detection_sessions where session_id = '${id}'`);
+const sT = (await as(A, `insert into public.detection_sessions (user_id) values ($1) returning session_id`, [A])).rows[0].session_id;
+await as(A, `update public.detection_sessions set end_time = now() - interval '1 hour', status = 'completed' where session_id = $1`, [sT]);
+check((await times(sT)).ok, "an end time before the start is corrected when saved");
+await as(A, `update public.detection_sessions set end_time = start_time + interval '5 minutes' where session_id = $1`, [sT]);
+check((await times(sT)).zero === false && (await times(sT)).ok, "a normal end time is kept as sent");
+// A row stored before the fix: write it with the trigger off, then run the file.
+await db.exec(`alter table public.detection_sessions disable trigger sessions_fix_end_time;
+  update public.detection_sessions set end_time = start_time - interval '1 hour' where session_id = '${sT}';
+  alter table public.detection_sessions enable trigger sessions_fix_end_time;`);
+await db.exec(readFileSync(`${APP}/supabase_setup_session_times.sql`, "utf8"));
+check((await times(sT)).zero, "an already stored bad row is repaired");
 
 console.log("\nALL CHECKS PASSED");
