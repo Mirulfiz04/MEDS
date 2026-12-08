@@ -103,7 +103,7 @@ create policy "profiles_update" on public.profiles for update
 create policy "profiles_delete" on public.profiles for delete
   using (id = (select auth.uid()) or (select public.is_admin()));
 
--- detection_sessions (admins read + update all; delete stays own-only)
+-- detection_sessions (admins read, update and delete all)
 drop policy if exists "sessions_select_own"   on public.detection_sessions;
 drop policy if exists "sessions_admin_select" on public.detection_sessions;
 drop policy if exists "sessions_insert_own"   on public.detection_sessions;
@@ -123,9 +123,9 @@ create policy "sessions_update" on public.detection_sessions for update
   using      (user_id = (select auth.uid()) or (select public.is_admin()))
   with check (user_id = (select auth.uid()) or (select public.is_admin()));
 create policy "sessions_delete" on public.detection_sessions for delete
-  using (user_id = (select auth.uid()));
+  using (user_id = (select auth.uid()) or (select public.is_admin()));
 
--- emotion_readings (admins read all; write / delete own only)
+-- emotion_readings (admins read + delete all; write own only)
 drop policy if exists "readings_select_own"   on public.emotion_readings;
 drop policy if exists "readings_admin_select" on public.emotion_readings;
 drop policy if exists "readings_insert_own"   on public.emotion_readings;
@@ -133,6 +133,10 @@ drop policy if exists "readings_delete_own"   on public.emotion_readings;
 drop policy if exists "readings_select" on public.emotion_readings;
 drop policy if exists "readings_insert" on public.emotion_readings;
 drop policy if exists "readings_delete" on public.emotion_readings;
+-- made by hand in the dashboard, so no setup file creates them
+drop policy if exists "allow_all" on public.emotion_readings;
+drop policy if exists "Allow public insert emotion readings" on public.emotion_readings;
+drop policy if exists "Allow public read emotion readings" on public.emotion_readings;
 
 create policy "readings_select" on public.emotion_readings for select
   using (user_id = (select auth.uid()) or (select public.is_admin()));
@@ -145,7 +149,7 @@ create policy "readings_insert" on public.emotion_readings for insert
         and s.user_id = (select auth.uid())))
   );
 create policy "readings_delete" on public.emotion_readings for delete
-  using (user_id = (select auth.uid()));
+  using (user_id = (select auth.uid()) or (select public.is_admin()));
 
 -- notifications (own only)
 drop policy if exists "notifications_select_own" on public.notifications;
@@ -187,6 +191,26 @@ create policy "avatars_update_own" on storage.objects for update
 create policy "avatars_delete_own" on storage.objects for delete
   using (bucket_id = 'avatars'
     and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+
+-- review_note is written by admins only; other saves keep the stored value.
+create or replace function public.guard_session_fields()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+  if auth.uid() is not null and not public.is_admin() then
+    new.review_note := case when tg_op = 'UPDATE' then old.review_note end;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists sessions_guard_fields on public.detection_sessions;
+create trigger sessions_guard_fields
+  before insert or update on public.detection_sessions
+  for each row execute function public.guard_session_fields();
 
 
 -- 4. INDEXES FOR THE APP'S REAL QUERIES -----------------------
@@ -244,9 +268,11 @@ declare
   uid  uuid := auth.uid();
   used int;
 begin
-  if uid is null then
+  if uid is null or kind is null or kind not in ('ai', 'email') then
     return false;
   end if;
+  -- Callers may ask for less, never more (same numbers as the Edge Functions).
+  max_per_hour := least(max_per_hour, case kind when 'ai' then 30 else 10 end);
   -- One user's calls run one at a time, so the count can't be raced.
   perform pg_advisory_xact_lock(hashtext(uid::text || ':' || kind));
   -- Keep the table small: drop this user's entries older than a day.

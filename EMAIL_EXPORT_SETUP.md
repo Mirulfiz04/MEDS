@@ -1,6 +1,6 @@
 # MEDS — Email / Export Data setup
 
-This feature lets a user **send their MEDS data to any email address** as a
+This feature lets a user **email their MEDS data to their own account address** as a
 **PDF report** and/or a **CSV spreadsheet**. The email is sent from the MEDS
 server (a Supabase Edge Function), so no email password ever lives in the app.
 

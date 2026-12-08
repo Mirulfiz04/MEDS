@@ -30,6 +30,10 @@ await db.exec(`
     created_at timestamptz default now(), emotion text not null,
     confidence real not null, hr int default 0, spo2 int default 0,
     sensor_quality text default 'WAITING');
+  -- policies made by hand in the dashboard; hardening must remove them
+  create policy "allow_all" on public.emotion_readings using (true) with check (true);
+  create policy "Allow public insert emotion readings" on public.emotion_readings for insert with check (true);
+  create policy "Allow public read emotion readings" on public.emotion_readings for select using (true);
   -- Supabase's default grants
   grant usage on schema public, auth, storage to anon, authenticated;
   grant all on all tables in schema public, storage to anon, authenticated;
@@ -118,6 +122,13 @@ let n = (await as(A, `select count(*)::int c from public.emotion_readings`)).row
 check(n === 2, "user reads only own readings");
 n = (await as(B, `select count(*)::int c from public.emotion_readings`)).rows[0].c;
 check(n === 3, "admin reads all readings");
+const extra = (await db.query(`select policyname from pg_policies where tablename = 'emotion_readings'
+  and policyname not in ('readings_select', 'readings_insert', 'readings_delete')`)).rows;
+check(extra.length === 0, "no other policies remain on readings");
+await db.exec(`set role anon`);
+const seen = await db.query(`select * from public.emotion_readings`).then((x) => x.rows.length, () => 0);
+await db.exec(`reset role`);
+check(seen === 0, "signed-out callers read no readings");
 n = (await as(A, `select count(*)::int c from public.profiles`)).rows[0].c;
 check(n === 1, "user reads only own profile");
 n = (await as(B, `select count(*)::int c from public.profiles`)).rows[0].c;
@@ -129,8 +140,13 @@ r = await as(B, `update public.detection_sessions set status = 'completed' where
 check(r.affectedRows === 1, "admin can heal another user's session");
 await rejects(A, `update public.detection_sessions set user_id = '${B}' where session_id = '${sA}'`,
   "user cannot hand a session to someone else");
+r = await as(A, `delete from public.detection_sessions where session_id = $1`, [sB]);
+let r2 = await as(A, `delete from public.emotion_readings where session_id = $1`, [sB]);
+check(r.affectedRows === 0 && r2.affectedRows === 0, "user cannot delete someone else's session or readings");
+// Same order as the app: readings first, then the session.
+r2 = await as(B, `delete from public.emotion_readings where session_id = $1`, [sA]);
 r = await as(B, `delete from public.detection_sessions where session_id = $1`, [sA]);
-check(r.affectedRows === 0, "session delete stays owner-only");
+check(r2.affectedRows === 1 && r.affectedRows === 1, "admin can delete a user's session and its readings");
 
 // --- 4. storage -------------------------------------------------------------
 await as(A, `insert into storage.objects (bucket_id, name) values ('avatars', '${A}/avatar.png')`);
@@ -151,6 +167,25 @@ await db.exec(`set role anon`);
 await assert.rejects(() => db.query(`select public.take_rate_limit('ai', 5)`));
 await db.exec(`reset role`);
 console.log("ok  signed-out (anon) callers cannot use the limiter");
+
+check(await take(A, "other", 5) === false, "rate limit refuses unknown kinds");
+n = (await db.query(`select count(*)::int c from public.rate_limit_events where kind = 'other'`)).rows[0].c;
+check(n === 0, "refused kinds store nothing");
+const many = [];
+for (let i = 0; i < 12; i++) many.push(await take(C, "email", 1000000));
+check(many.filter(Boolean).length === 10, "rate limit maximum is capped on the server");
+
+// --- review note ------------------------------------------------------------
+const sN = (await as(A, `insert into public.detection_sessions (user_id, review_note) values ($1, 'mine') returning session_id`, [A])).rows[0].session_id;
+const note = () => one(`select review_note, flagged_for_review, ai_summary_status, notes from public.detection_sessions where session_id = '${sN}'`);
+check((await note()).review_note === null, "user cannot set a review note on insert");
+await as(B, `update public.detection_sessions set review_note = 'follow up' where session_id = $1`, [sN]);
+await as(A, `update public.detection_sessions set review_note = '', flagged_for_review = true,
+  ai_summary_status = 'completed', notes = 'n' where session_id = $1`, [sN]);
+const s = await note();
+check(s.review_note === "follow up", "user cannot change the admin's review note");
+check(s.flagged_for_review === true && s.ai_summary_status === "completed" && s.notes === "n",
+  "the user's normal session saves still work");
 
 // --- 6. admin delete still works, only for admins ---------------------------
 await rejects(A, `select public.admin_delete_user('${C}')`, "non-admin cannot delete users");
