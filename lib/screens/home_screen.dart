@@ -3,7 +3,6 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../models/body_state.dart';
 import '../models/detection_session.dart';
 import '../models/emotion_reading.dart';
 import '../services/auth_service.dart';
@@ -554,7 +553,7 @@ class _StatusCard extends StatelessWidget {
     final state = r == null
         ? '—'
         : !r.hasEmotion
-            ? bodyState(r.hr, null)
+            ? '—' // no baseline here, so the pulse gets no word
             : (emotion == 'Neutral'
                 ? 'Calm'
                 : (emotion == 'Happy' || emotion == 'Surprise'

@@ -10,6 +10,7 @@ import 'package:meds_flutter_no_python/models/session_summary.dart';
 import 'package:meds_flutter_no_python/services/baseline_emotion_probe.dart';
 import 'package:meds_flutter_no_python/services/baseline_measurement_service.dart';
 import 'package:meds_flutter_no_python/services/device_check_service.dart';
+import 'package:meds_flutter_no_python/services/emotion_fusion.dart';
 import 'package:meds_flutter_no_python/viewmodels/live_session_controller.dart';
 import 'package:meds_flutter_no_python/viewmodels/session_readiness_controller.dart';
 
@@ -56,15 +57,56 @@ LiveSessionController live(FakeStore store,
       store: store,
     )..beginForTest();
 
-EmotionReading row({String? emotion, double? confidence, int hr = 0}) =>
+EmotionReading row(
+        {String? emotion, double? confidence, int hr = 0, int second = 0}) =>
     EmotionReading.fromJson({
       'id': 1,
-      'created_at': '2026-01-01T10:00:00Z',
+      'created_at':
+          DateTime.utc(2026, 1, 1, 10, 0, second).toIso8601String(),
       'emotion': emotion,
       'confidence': confidence,
       'hr': hr,
       'sensor_quality': 'GOOD',
     });
+
+EmotionResult heard(String label) =>
+    EmotionResult(label: label, confidence: 80, probabilities: const [1.0]);
+
+void ticks(LiveSessionController c, int seconds) {
+  for (var i = 0; i < seconds; i++) {
+    c.tick();
+  }
+}
+
+DetectionSession session({int? baseline = 70}) => DetectionSession(
+      sessionId: 's',
+      userId: 'u',
+      startTime: DateTime.utc(2026, 1, 1, 10),
+      status: 'completed',
+      baselineBpm: baseline,
+    );
+
+class _HrStore extends FakeStore {
+  final List<int> hrs = [];
+  @override
+  Future<void> saveReading({
+    required String sessionId,
+    required String emotion,
+    required double confidence,
+    required int hr,
+    required int spo2,
+    required String sensorQuality,
+  }) {
+    hrs.add(hr);
+    return super.saveReading(
+        sessionId: sessionId,
+        emotion: emotion,
+        confidence: confidence,
+        hr: hr,
+        spo2: spo2,
+        sensorQuality: sensorQuality);
+  }
+}
 
 class _Probe implements BaselineEmotionProbe {
   @override
@@ -142,7 +184,7 @@ void main() {
 
       final a = c.buildAggregates();
       expect(a.dominantEmotion, EmotionReading.noEmotion);
-      expect(a.finalState, 'Calm'); // body state, not an emotion
+      expect(a.finalState, 'Alert'); // body state, not an emotion
       expect(a.cameraQuality, '—');
     });
 
@@ -180,13 +222,188 @@ void main() {
     });
   });
 
-  test('body state compares heart rate with the baseline', () {
-    expect(bodyState(68, 70), 'Relaxed');
-    expect(bodyState(78, 70), 'Calm');
-    expect(bodyState(85, 70), 'Alert');
-    expect(bodyState(60, null), 'Relaxed');
-    expect(bodyState(95, null), 'Alert');
+  test('body state uses the arousal thresholds, and needs a baseline', () {
+    expect(bodyState(75, 70), 'Alert');
+    expect(bodyState(74, 70), 'Calm');
+    expect(bodyState(67, 70), 'Calm');
+    expect(bodyState(66, 70), 'Relaxed');
+    expect(bodyState(60, null), '—');
+    expect(bodyState(95, 0), '—');
     expect(bodyState(0, 70), '—');
+  });
+
+  test('a held heart rate stops giving a body word', () {
+    final c = live(FakeStore(), hr: true)..onSensor(sr(78, 'GOOD'));
+    ticks(c, 5);
+    c.onSensor(sr(78, 'HOLDING HR'));
+    expect(c.currentState, 'Alert');
+    ticks(c, 6);
+    c.onSensor(sr(78, 'HOLDING HR'));
+    expect(c.currentState, '—');
+  });
+
+  group('voice check-in without a face', () {
+    test('prompts every 60 s and Skip records nothing', () {
+      final store = FakeStore();
+      final c = live(store, voice: true);
+      ticks(c, 59);
+      expect(c.voicePrompt, isFalse);
+      c.tick();
+      expect(c.voicePrompt, isTrue);
+      c.skipVoicePrompt();
+      expect(c.voicePrompt, isFalse);
+      expect(store.readings, isEmpty);
+      ticks(c, 60);
+      expect(c.voicePrompt, isTrue);
+    });
+
+    test('an ignored prompt goes away', () {
+      final c = live(FakeStore(), voice: true);
+      ticks(c, 75);
+      expect(c.voicePrompt, isFalse);
+    });
+
+    test('there is no prompt with the camera or without voice', () {
+      final face = live(FakeStore(), face: true, voice: true);
+      final heart = live(FakeStore(), hr: true);
+      ticks(face, 60);
+      ticks(heart, 60);
+      expect(face.voicePrompt, isFalse);
+      expect(heart.voicePrompt, isFalse);
+    });
+
+    test('one answer is saved once, with its emotion', () async {
+      final store = FakeStore();
+      final c = live(store, voice: true)..onVoice(heard('Sad'));
+      await c.saveForTest(); // the 5 s timer must not repeat it
+      expect(store.readings, ['Sad']);
+
+      final a = c.buildAggregates();
+      expect(a.dominantEmotion, 'Sad');
+      expect(a.averageConfidence, 80);
+      expect(a.finalState, 'Low Mood');
+      expect(a.readingsSaved, 1);
+    });
+
+    test('with the camera, the answer is only blended into the face', () {
+      final store = FakeStore();
+      live(store, face: true, voice: true).onVoice(heard('Sad'));
+      expect(store.readings, isEmpty);
+    });
+
+    test('heart rate is ignored from the prompt until 30 s after', () {
+      final c = live(FakeStore(), hr: true, voice: true);
+      c.onSensor(sr(70, 'GOOD'));
+      ticks(c, 60);
+      c.onSensor(sr(100, 'GOOD'));
+      expect(c.currentState, '—');
+      c.onVoice(heard('Neutral'));
+      ticks(c, 29);
+      c.onSensor(sr(100, 'GOOD'));
+      expect(c.currentState, '—');
+      c.tick();
+      c.onSensor(sr(70, 'GOOD'));
+      expect(c.currentState, 'Calm');
+      expect(c.buildAggregates().finalState, 'Calm'); // talking HR left out
+      expect(c.buildAggregates().maximumBpm, 100); // but still recorded
+    });
+
+    test('Skip does not pause the heart rate', () {
+      final c = live(FakeStore(), hr: true, voice: true);
+      ticks(c, 60);
+      c.skipVoicePrompt();
+      c.onSensor(sr(70, 'GOOD'));
+      expect(c.currentState, 'Calm');
+    });
+
+    test('history keeps the body state apart from the voice emotion', () {
+      final rows = [
+        row(hr: 70, second: 0),
+        row(emotion: 'Sad', confidence: 80, hr: 100, second: 40),
+        row(hr: 100, second: 45), // still talking
+      ];
+      final s = SessionSummary.fromSession(session(), rows);
+      expect(s.dominantEmotion, 'Sad');
+      expect(s.finalState, 'Calm');
+      expect(s.stateLabel, 'Body: Calm');
+
+      final noBaseline =
+          SessionSummary.fromSession(session(baseline: null), rows);
+      expect(noBaseline.stateLabel, 'Low Mood');
+    });
+  });
+
+  test('no face is not a calm face: no mismatch message (#91)', () {
+    final c = live(FakeStore(), face: true, voice: true)
+      ..onVoice(heard('Sad'));
+    expect(c.voiceMismatch, isNull);
+  });
+
+  test('a lost face takes its state with it', () {
+    const labels = ['Happy', 'Sad'];
+    const happy = EmotionResult(
+        label: 'Happy', confidence: 90, probabilities: [0.9, 0.1]);
+    final c = live(FakeStore(), face: true);
+    final fused = EmotionFusion().process(happy, labels, sr(0, 'WAITING'));
+    c.onEmotion(fused.emotion, faceVisible: true, fused: fused);
+    expect(c.currentState, 'Content');
+    c.onEmotion(EmotionResult.empty, faceVisible: false);
+    expect(c.currentState, '—');
+  });
+
+  test('old face frames are not averaged into a new one', () {
+    const labels = ['Happy', 'Sad'];
+    final f = EmotionFusion();
+    final t = DateTime(2026);
+    for (var i = 0; i < 4; i++) {
+      f.process(
+          const EmotionResult(
+              label: 'Happy', confidence: 90, probabilities: [0.9, 0.1]),
+          labels,
+          sr(0, 'WAITING'),
+          now: t);
+    }
+    final r = f.process(
+        const EmotionResult(
+            label: 'Sad', confidence: 80, probabilities: [0.2, 0.8]),
+        labels,
+        sr(0, 'WAITING'),
+        now: t.add(const Duration(seconds: 10)));
+    expect(r.emotion.label, 'Sad');
+  });
+
+  test('all 7 combinations record only what they measured', () async {
+    for (var mask = 1; mask < 8; mask++) {
+      final face = mask & 1 != 0, hr = mask & 2 != 0, voice = mask & 4 != 0;
+      final why = 'face $face, heart $hr, voice $voice';
+      final store = _HrStore();
+      final c = live(store, face: face, hr: hr, voice: voice);
+      if (hr) c.onSensor(sr(78, 'GOOD'));
+      if (face) {
+        c.onEmotion(heard('Happy'), faceVisible: true);
+      }
+      if (voice) c.onVoice(heard('Sad'));
+      await c.saveForTest();
+      final a = c.buildAggregates();
+
+      expect(store.readings.any((e) => e != EmotionReading.noEmotion),
+          face || voice,
+          reason: why);
+      expect(store.hrs.any((v) => v > 0), hr, reason: why);
+      expect(
+          a.dominantEmotion,
+          face
+              ? 'Happy'
+              : voice
+                  ? 'Sad'
+                  : EmotionReading.noEmotion,
+          reason: why);
+      expect(a.cameraQuality == '—', !face, reason: why);
+      expect(a.sensorQuality == '—', !hr, reason: why);
+      expect(a.finalState, isNot(anyOf('Neutral', '')), reason: why);
+      if (!face && !voice) expect(a.finalState, 'Alert', reason: why);
+      expect(await c.stop(), isTrue, reason: why);
+    }
   });
 
   group('results without an emotion', () {

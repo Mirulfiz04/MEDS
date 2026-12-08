@@ -59,6 +59,9 @@ class SessionSummary {
   final int minimumBpm;
   final int maximumBpm;
   final String finalState;
+
+  /// [finalState] came from the pulse alone, not from an emotion.
+  final bool isBodyState;
   final AiSummaryStatus aiSummaryStatus;
   final AiInsight? aiSummary;
   final String status; // session status: active | completed | cancelled
@@ -76,11 +79,15 @@ class SessionSummary {
     required this.minimumBpm,
     required this.maximumBpm,
     required this.finalState,
+    this.isBodyState = false,
     required this.aiSummaryStatus,
     required this.aiSummary,
     required this.status,
     required this.createdAt,
   });
+
+  /// "Body: Calm" is the pulse, plain "Calm" is an emotion.
+  String get stateLabel => isBodyState ? 'Body: $finalState' : finalState;
 
   static const _stressful = {'Angry', 'Fear', 'Disgust'};
 
@@ -125,6 +132,29 @@ class SessionSummary {
         : domReadings.map((r) => r.confidence).reduce((a, b) => a + b) /
             domReadings.length;
 
+    // Rows without an emotion are only saved when the camera was off. The pulse
+    // around a spoken answer is raised by talking, so it is left out.
+    final spoken = [
+      for (final r in readings)
+        if (r.hasEmotion) r.createdAt
+    ];
+    final quiet = [
+      for (final r in readings)
+        if (!r.hasEmotion &&
+            r.hr > 0 &&
+            !spoken.any((t) {
+              final after = r.createdAt.difference(t).inSeconds;
+              return after >= -10 && after <= 30;
+            }))
+          r.hr
+    ];
+    final body = bodyState(
+        quiet.isEmpty
+            ? 0
+            : (quiet.reduce((a, b) => a + b) / quiet.length).round(),
+        s.baselineBpm);
+    final cameraOff = readings.any((r) => !r.hasEmotion);
+
     return SessionSummary(
       sessionId: s.sessionId,
       userId: s.userId,
@@ -141,9 +171,12 @@ class SessionSummary {
       averageBpm: avg,
       minimumBpm: min,
       maximumBpm: max,
-      finalState: counts.isEmpty
-          ? bodyState(avg, s.baselineBpm)
-          : deriveFinalState(dominant, avg),
+      finalState: body != '—'
+          ? body
+          : counts.isEmpty
+              ? '—'
+              : deriveFinalState(dominant, cameraOff ? 0 : avg),
+      isBodyState: body != '—',
       aiSummaryStatus:
           AiSummaryStatus.fromRaw(s.aiSummaryStatus, hasSummary: s.aiSummary != null),
       aiSummary: s.aiSummary,

@@ -104,6 +104,20 @@ class LiveSessionController extends ChangeNotifier {
   /// not ("says OK, sounds sad"); null when they agree.
   String? voiceMismatch;
 
+  // Without a face, voice is the only emotion source, so the app asks.
+  static const int _promptEvery = 60, _promptFor = 15, _quietAfter = 30;
+  bool voicePrompt = false;
+  Duration _promptAt = Duration.zero;
+  Duration _quietUntil = Duration.zero;
+
+  /// Session time of the last answer.
+  Duration? lastVoiceElapsed;
+
+  // A held heart rate gives no body word after this long without a good one.
+  static const Duration _hrHold = Duration(seconds: 10);
+  Duration? _lastGoodHr;
+  final List<int> _bodySamples = [];
+
   final List<int> hrHistory = []; // last samples for the waveform
   final Map<String, int> _emotionTally = {};
   double _confidenceSum = 0;
@@ -121,6 +135,22 @@ class LiveSessionController extends ChangeNotifier {
       sensor.hr > 0 && _validQualities.contains(sensor.sensorQuality);
   int? get displayBpm => validBpm ? sensor.hr : null;
 
+  /// Talking raises the pulse, so without a face it is not read as a body state
+  /// from a prompt until shortly after the answer.
+  bool get bodyPaused =>
+      !useCamera &&
+      useVoice &&
+      (voicePrompt || listening || elapsed < _quietUntil);
+
+  /// The heart rate a body state may be read from, else 0.
+  int get _bodyHr =>
+      validBpm &&
+              !bodyPaused &&
+              _lastGoodHr != null &&
+              elapsed - _lastGoodHr! <= _hrHold
+          ? sensor.hr
+          : 0;
+
   /// False when no voice model is bundled — the check-in button is disabled.
   bool get voiceAvailable => _voiceReady;
 
@@ -132,7 +162,7 @@ class LiveSessionController extends ChangeNotifier {
   }
 
   String get currentState {
-    if (!useCamera) return bodyState(validBpm ? sensor.hr : 0, baselineBpm);
+    if (!useCamera) return bodyState(_bodyHr, baselineBpm);
     if (multi != null) return multi!.wellbeing;
     return switch (emotion.label) {
       'Happy' || 'Surprise' => 'Content',
@@ -300,7 +330,7 @@ class LiveSessionController extends ChangeNotifier {
           : _fusion.process(result, _classifier.labels, sensor, body: _body);
       onEmotion(fused?.emotion ?? result, faceVisible: faceVisible, fused: fused);
     } catch (_) {
-      if (!_disposed) onEmotion(emotion, faceVisible: false);
+      if (!_disposed) onEmotion(EmotionResult.empty, faceVisible: false);
     } finally {
       _classifying = false;
     }
@@ -312,6 +342,8 @@ class LiveSessionController extends ChangeNotifier {
   Future<EmotionResult?> voiceCheckIn() async {
     if (!_voiceReady || listening || !recording) return null;
     listening = true;
+    voicePrompt = false;
+    _promptAt = elapsed;
     notifyListeners();
     try {
       final audio = await _voice.record(onLevel: (level) {
@@ -329,6 +361,7 @@ class LiveSessionController extends ChangeNotifier {
     } finally {
       listening = false;
       voiceLevel = 0;
+      _quietUntil = elapsed + const Duration(seconds: _quietAfter);
       if (!_disposed) notifyListeners();
     }
   }
@@ -358,6 +391,7 @@ class LiveSessionController extends ChangeNotifier {
       {required bool faceVisible, MultimodalResult? fused}) {
     emotion = display;
     if (fused != null) multi = fused;
+    if (display.label == 'Detecting...') multi = null; // the face is gone
     _faceVisible = faceVisible;
     alerts.onFrame(faceVisible: faceVisible);
 
@@ -377,6 +411,7 @@ class LiveSessionController extends ChangeNotifier {
   void onSensor(ProcessedSensorReading reading) {
     sensor = reading;
     alerts.onSensorQuality(reading.sensorQuality);
+    if (reading.sensorQuality == 'GOOD') _lastGoodHr = elapsed;
     if (validBpm) {
       hrHistory.add(reading.hr);
       if (hrHistory.length > 40) hrHistory.removeAt(0);
@@ -386,6 +421,7 @@ class LiveSessionController extends ChangeNotifier {
       if (validBpm) {
         _validSensorFrames++;
         _hrSamples.add(reading.hr);
+        if (_bodyHr > 0) _bodySamples.add(_bodyHr);
       }
     }
     _recomputeInsight();
@@ -397,9 +433,17 @@ class LiveSessionController extends ChangeNotifier {
     _lastVoiceAt = at ?? DateTime.now();
     _fusion.addVoice(voice.probabilities, _voice.labels, _classifier.labels,
         at: _lastVoiceAt);
+    lastVoiceElapsed = elapsed;
     // "You look fine but sound sad" needs a face to compare with.
-    voiceMismatch =
-        useCamera ? EmotionFusion.voiceMismatch(emotion.label, voice) : null;
+    voiceMismatch = useCamera && emotion.label != 'Detecting...'
+        ? EmotionFusion.voiceMismatch(emotion.label, voice)
+        : null;
+    if (!useCamera) {
+      voicePrompt = false;
+      _promptAt = elapsed;
+      _quietUntil = elapsed + const Duration(seconds: _quietAfter);
+      if (recording) unawaited(_saveVoice(voice));
+    }
     _recomputeInsight();
     notifyListeners();
   }
@@ -407,7 +451,42 @@ class LiveSessionController extends ChangeNotifier {
   void tick() {
     if (_paused || _ending || loading) return;
     elapsed += const Duration(seconds: 1);
+    if (!useCamera && useVoice && _voiceReady && !listening) {
+      final waited = (elapsed - _promptAt).inSeconds;
+      if (!voicePrompt && waited >= _promptEvery) {
+        voicePrompt = true;
+        _promptAt = elapsed;
+      } else if (voicePrompt && waited >= _promptFor) {
+        voicePrompt = false; // ignored counts as Skip
+      }
+    }
     notifyListeners();
+  }
+
+  void skipVoicePrompt() {
+    voicePrompt = false;
+    notifyListeners();
+  }
+
+  /// A voice answer is its own reading, saved and counted once.
+  // shortcut: no `source` column yet, add it once
+  // supabase_setup_session_modules.sql has run.
+  Future<void> _saveVoice(EmotionResult voice) async {
+    _emotionTally[voice.label] = (_emotionTally[voice.label] ?? 0) + 1;
+    _confidenceSum += voice.confidence;
+    _confidenceCount++;
+    try {
+      await store.saveReading(
+        sessionId: sessionId,
+        emotion: voice.label,
+        confidence: voice.confidence,
+        hr: sensor.hr,
+        spo2: sensor.spo2,
+        sensorQuality: sensor.sensorQuality,
+      );
+      savedCount++;
+      notifyListeners();
+    } catch (_) {/* best-effort, like the other readings */}
   }
 
   /// Test hook: marks the session "running" without starting the camera, so the
@@ -415,6 +494,7 @@ class LiveSessionController extends ChangeNotifier {
   @visibleForTesting
   void beginForTest() {
     loading = false;
+    _voiceReady = useVoice; // as if the model had loaded
     notifyListeners();
   }
 
@@ -496,10 +576,7 @@ class LiveSessionController extends ChangeNotifier {
       averageBpm: avg,
       minimumBpm: min,
       maximumBpm: max,
-      // No face emotion: the pulse gives a body state at most ('—' without it).
-      finalState: _emotionTally.isEmpty
-          ? bodyState(avg, baselineBpm)
-          : SessionSummary.deriveFinalState(dominant, avg),
+      finalState: _finalState(dominant, avg),
       // '—' for a signal this session did not use.
       cameraQuality:
           useCamera ? _ratioQuality(_faceFrames, _totalFrames) : '—',
@@ -508,6 +585,19 @@ class LiveSessionController extends ChangeNotifier {
           : '—',
       readingsSaved: savedCount,
     );
+  }
+
+  String _finalState(String dominant, int avg) {
+    if (useCamera && _emotionTally.isNotEmpty) {
+      return SessionSummary.deriveFinalState(dominant, avg);
+    }
+    // No face: the pulse gives a body state, else the voice a state, else none.
+    final calm = _bodySamples.isEmpty
+        ? 0
+        : (_bodySamples.reduce((a, b) => a + b) / _bodySamples.length).round();
+    final body = bodyState(calm, baselineBpm);
+    if (body != '—' || _emotionTally.isEmpty) return body;
+    return SessionSummary.deriveFinalState(dominant, 0);
   }
 
   String _ratioQuality(int good, int total) {

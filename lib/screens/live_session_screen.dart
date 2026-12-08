@@ -178,6 +178,7 @@ class _LiveSessionScreenState extends State<LiveSessionScreen>
     final voice = await _c.voiceCheckIn();
     if (!mounted) return;
     final mismatch = _c.voiceMismatch;
+    final experimental = widget.useCamera ? '' : ' (experimental)';
     messenger.showSnackBar(SnackBar(
       content: Text(voice == null
           ? "Didn't catch that. Check the microphone permission and speak a "
@@ -186,7 +187,7 @@ class _LiveSessionScreenState extends State<LiveSessionScreen>
               ? 'Your voice sounds ${mismatch.toLowerCase()}. Take a moment if '
                   'you need it.'
               : 'Voice check-in: you sound ${voice.label.toLowerCase()} '
-                  '(${voice.confidence.round()}%).'),
+                  '(${voice.confidence.round()}%)$experimental.'),
     ));
   }
 
@@ -194,20 +195,57 @@ class _LiveSessionScreenState extends State<LiveSessionScreen>
 
   /// Stands in for the preview and emotion cards when the camera is off.
   Widget _noCameraCard() {
+    final state = _c.currentState;
+    final voice = _c.lastVoice;
+    final at = _c.lastVoiceElapsed;
     return AppCard(
       child: Column(
         children: [
-          Text(widget.useSensor ? 'Body state' : 'Voice session',
-              style: const TextStyle(color: MedsColors.muted, fontSize: 12.5)),
-          const SizedBox(height: 6),
-          Text(
-              widget.useSensor
-                  ? _c.currentState
-                  : 'Tap the microphone and say how you feel.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                  fontSize: widget.useSensor ? 28 : 15,
-                  fontWeight: FontWeight.bold)),
+          if (widget.useSensor)
+            // No word without a baseline and a good signal, just the number.
+            Text(
+                state != '—'
+                    ? 'Body: $state'
+                    : _c.displayBpm != null
+                        ? '${_c.displayBpm} BPM'
+                        : '—',
+                style:
+                    const TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
+          if (widget.useVoice) ...[
+            const SizedBox(height: 8),
+            Text(
+                voice == null || at == null
+                    ? 'Voice check-in every minute (experimental)'
+                    : 'At ${at.inMinutes}:'
+                        '${(at.inSeconds % 60).toString().padLeft(2, '0')} your '
+                        'voice sounded ${voice.label.toLowerCase()} '
+                        '(experimental)',
+                textAlign: TextAlign.center,
+                style:
+                    const TextStyle(color: MedsColors.muted, fontSize: 13)),
+          ],
+          if (_c.voicePrompt) ...[
+            const SizedBox(height: 12),
+            const Text('How are you feeling? Answer out loud.',
+                style: TextStyle(fontWeight: FontWeight.w600)),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Semantics(
+                  identifier: 'voice_skip',
+                  child: TextButton(
+                      onPressed: _c.skipVoicePrompt, child: const Text('Skip')),
+                ),
+                const SizedBox(width: 12),
+                Semantics(
+                  identifier: 'voice_check_now',
+                  child: FilledButton(
+                      onPressed: _c.recording ? _voiceCheckIn : null,
+                      child: const Text('Check now')),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );

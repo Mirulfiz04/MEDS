@@ -4,7 +4,16 @@ import '../theme/app_theme.dart';
 import '../viewmodels/history_view_model.dart';
 
 const _emotions = ['Happy', 'Sad', 'Angry', 'Fear', 'Surprise', 'Disgust', 'Neutral'];
-const _states = ['Calm', 'Content', 'Stressed', 'Excited', 'Low Mood', 'Neutral'];
+const _states = [
+  'Calm',
+  'Content',
+  'Stressed',
+  'Excited',
+  'Low Mood',
+  'Neutral',
+  'Alert',
+  'Relaxed',
+];
 const _statuses = ['completed', 'active', 'cancelled'];
 
 /// Opens the advanced-filter sheet and resolves to the chosen [HistoryFilters],
