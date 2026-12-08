@@ -123,9 +123,9 @@ create policy "sessions_update" on public.detection_sessions for update
   using      (user_id = (select auth.uid()) or (select public.is_admin()))
   with check (user_id = (select auth.uid()) or (select public.is_admin()));
 create policy "sessions_delete" on public.detection_sessions for delete
-  using (user_id = (select auth.uid()));
+  using (user_id = (select auth.uid()) or (select public.is_admin()));
 
--- emotion_readings (admins read all; write / delete own only)
+-- emotion_readings (admins read + delete all; write own only)
 drop policy if exists "readings_select_own"   on public.emotion_readings;
 drop policy if exists "readings_admin_select" on public.emotion_readings;
 drop policy if exists "readings_insert_own"   on public.emotion_readings;
@@ -145,7 +145,7 @@ create policy "readings_insert" on public.emotion_readings for insert
         and s.user_id = (select auth.uid())))
   );
 create policy "readings_delete" on public.emotion_readings for delete
-  using (user_id = (select auth.uid()));
+  using (user_id = (select auth.uid()) or (select public.is_admin()));
 
 -- notifications (own only)
 drop policy if exists "notifications_select_own" on public.notifications;
