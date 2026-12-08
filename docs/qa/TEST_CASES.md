@@ -3,8 +3,9 @@
 Plan and status rules: [TEST_PLAN.md](TEST_PLAN.md). Baseline `main` at `23ad605`.
 
 - **Automated by:** `flutter` = `flutter test`, `Maestro` = [meds-e2e](https://github.com/Mirulfiz04/meds-e2e) flow, `manual`.
-- `Pass` / `Partial` here mean the named automated check passed in CI at `23ad605`. Nothing was
-  re-run by hand for this document, so manual cases are `Not run`.
+- `Pass` / `Partial` without a note mean the named automated check passed in CI at `23ad605`.
+  `phone` means checked by hand on a Xiaomi Mi 11 (Android 13), read-only pass: no session,
+  log-out or edit. HI-04 was blocked because a session existed that day.
 - Preconditions: **U** = signed in as the normal test user, **A** = signed in as the test admin,
   **P** = Android phone, **E** = ESP32 sensor, **W** = web build.
 
@@ -27,9 +28,9 @@ Plan and status rules: [TEST_PLAN.md](TEST_PLAN.md). Baseline `main` at `23ad605
 | LI-02 | Signed out | Login with empty fields, then a malformed email | Field errors; stays on Login | P1 | Maestro `login_negative` | Pass (`23ad605`) | |
 | LI-03 | Signed out | Login with an email that has no account | Stays on Login; no crash | P1 | Maestro `login_negative` | Pass (`23ad605`) | |
 | LI-04 | Existing account | Login with a wrong password | Clear error; stays on Login | P1 | manual | Not run | |
-| LI-05 | U | Kill the app and reopen | Still signed in, opens Home | P1 | manual | Not run | |
+| LI-05 | U | Kill the app and reopen | Still signed in, opens Home | P1 | manual | Pass (`23ad605`, phone) | |
 | LI-06 | U | Profile, scroll to the end, Log Out, confirm | Login screen; app tabs gone | P1 | Maestro `logout`; flutter `profile` 9-11 | Pass (`23ad605`) | |
-| LI-07 | U | Profile, Log Out, Cancel | Stays signed in | P2 | manual | Not run | |
+| LI-07 | U | Profile, Log Out, Cancel | Stays signed in | P2 | manual | Pass (`23ad605`, phone) | |
 | LI-08 | Phone offline, signed out | Login | Friendly offline message; no crash | P2 | manual | Not run | |
 | LI-09 | Signed out | Forgot Password?, enter email, Send Link | "Reset link sent" confirmation | P2 | manual | Not run | |
 
@@ -71,11 +72,11 @@ Plan and status rules: [TEST_PLAN.md](TEST_PLAN.md). Baseline `main` at `23ad605
 | HI-01 | U with 3+ sessions | Open History | Newest first; only own sessions | P1 | flutter `history` 1 | Partial (`23ad605`) | |
 | HI-02 | U with sessions | Use Today / week / month filters | List and summary match the filter | P2 | flutter `history` 2, 5 | Pass (`23ad605`) | |
 | HI-03 | U with sessions | Search, and filter by emotion and state | Matching sessions only | P2 | flutter `history` 3, 4 | Pass (`23ad605`) | |
-| HI-04 | U, no session today, older ones exist | On the empty Today view tap Clear filters | Older sessions are shown, or the button is not offered | P2 | manual | Not run | #81 |
+| HI-04 | U, no session today, older ones exist | On the empty Today view tap Clear filters | Older sessions are shown, or the button is not offered | P2 | manual | Blocked (`23ad605`, phone) | #81 |
 | HI-05 | U, no sessions | Open History | Empty state with Start New Session | P2 | flutter `history` 7 | Pass (`23ad605`) | |
 | HI-06 | U, offline | Open History, then reconnect and Try Again | Error with retry; retry recovers | P2 | flutter `history` 8 | Pass (`23ad605`) | |
-| HI-07 | U with a session | Open View Summary | The matching session: timeline, valid heart-rate values only, summary | P1 | flutter `history` 6; `session_details` 2, 3 | Partial (`23ad605`) | #39 |
-| HI-08 | U with a session | Open a finished session after a minute | AI summary goes from pending to ready, or shows a readable failure | P1 | flutter `session_details` 11 | Partial (`23ad605`) | |
+| HI-07 | U with a session | Open View Summary | The matching session: timeline, valid heart-rate values only, summary | P1 | flutter `history` 6; `session_details` 2, 3 | Partial (`23ad605`) | #39, #98 |
+| HI-08 | U with a session | Open a finished session after a minute | AI summary goes from pending to ready, or shows a readable failure | P1 | flutter `session_details` 11 | Pass (`23ad605`, phone) | #89 |
 | HI-09 | U with sessions | Select sessions and export | A file with the selected sessions | P2 | manual | Not run | |
 | HI-10 | U with more than 1,000 readings | Open History and details | Nothing is cut off | P3 | flutter `paged_fetch` | Partial (`23ad605`) | #50 (closed) |
 
@@ -83,13 +84,13 @@ Plan and status rules: [TEST_PLAN.md](TEST_PLAN.md). Baseline `main` at `23ad605
 
 | ID | Preconditions | Steps | Expected result | Pri | Automated by | Status | Issue |
 |---|---|---|---|---|---|---|---|
-| IN-01 | U | Open the Insights tab | Header, period selector and content, or an empty state | P1 | Maestro `tabs` | Partial (`23ad605`) | |
+| IN-01 | U | Open the Insights tab | Header, period selector and content, or an empty state | P1 | Maestro `tabs` | Pass (`23ad605`, phone) | |
 | IN-02 | U with sessions | Change the period, including a custom range | Numbers follow the period | P2 | flutter `insights` 1, 10 | Pass (`23ad605`) | |
 | IN-03 | U with valid and invalid readings | Compare averages | Invalid sessions excluded; average heart rate and dominant emotion correct | P1 | flutter `insights` 2-5 | Pass (`23ad605`) | #39 |
 | IN-04 | U with one session | Open Insights | Says there is not enough data | P3 | flutter `insights` 6, 7 | Pass (`23ad605`) | |
 | IN-05 | AI summary failed | Tap retry | Generation runs again | P2 | flutter `insights` 8 | Pass (`23ad605`) | |
 | IN-06 | U with 2+ weeks of data | Open Trends | Weekly trend covers the older week too | P2 | flutter `notifications` (trend) | Partial (`23ad605`) | #41 |
-| IN-07 | U, small phone | Open Insights | No overflow or cut-off labels | P2 | manual | Not run | #82 |
+| IN-07 | U, small phone | Open Insights | No overflow or cut-off labels | P2 | manual | Fail (`23ad605`, phone) | #82 |
 | IN-08 | U with a known session | Compare stress wording on user and admin screens | Same level for the same data | P2 | manual | Not run | #64, #69 |
 
 ## 7. Profile and settings
@@ -100,15 +101,15 @@ Plan and status rules: [TEST_PLAN.md](TEST_PLAN.md). Baseline `main` at `23ad605
 | PR-02 | U | Personal Information, edit and save | New values shown after reopening | P1 | flutter `profile` 3, 4 | Partial (`23ad605`) | |
 | PR-03 | U | Enter an invalid email in the profile | Rejected with a message | P2 | flutter `profile` 5 | Pass (`23ad605`) | |
 | PR-04 | U, P | Add a photo, then remove it | Avatar changes; initials return after removal | P2 | flutter `profile` 2 | Partial (`23ad605`) | |
-| PR-05 | U | Open each Profile card | Each opens its screen | P2 | flutter `profile` 6-8 | Partial (`23ad605`) | |
+| PR-05 | U | Open each Profile card | Each opens its screen | P2 | flutter `profile` 6-8 | Pass (`23ad605`, phone) | #99 |
 | PR-06 | U | Appearance: Light, Dark, System | Applied and kept after restart | P2 | manual | Not run | |
-| PR-07 | U | Help & Support | Contact details are real | P2 | manual | Not run | #55 |
+| PR-07 | U | Help & Support | Contact details are real | P2 | manual | Fail (`23ad605`, phone) | #55 |
 | PR-08 | U | Turn notification preferences off, finish a session | No notification or in-app entry for the disabled types | P2 | flutter `notifications` (off switches) | Partial (`23ad605`) | |
 | PR-09 | U, P, Android 13+ | First launch, deny notifications | App works without OS notifications | P2 | manual | Not run | |
 | PR-10 | U | Finish a session, tap the notification | Opens that session | P2 | flutter `notifications` (deep link) | Partial (`23ad605`) | |
 | PR-11 | U | Privacy & Security, Export & email my data | Report arrives, or a share-as-file fallback with a readable message | P1 | manual | Not run | |
 | PR-12 | Dedicated test account | Privacy & Security, Delete session history | History empty; profile kept | P2 | Maestro `common/delete_history` (off in CI) | Not run | |
-| PR-13 | U, TalkBack and large font | Walk through the main screens | Controls announced; text readable; no overflow | P2 | flutter `a11y_labels` | Partial (`23ad605`) | #66, #67, #68 |
+| PR-13 | U, TalkBack and large font | Walk through the main screens | Controls announced; text readable; no overflow | P2 | flutter `a11y_labels` | Partial (`23ad605`) | #66, #67, #68, #99 |
 
 ## 8. Admin
 
@@ -132,7 +133,7 @@ Plan and status rules: [TEST_PLAN.md](TEST_PLAN.md). Baseline `main` at `23ad605
 |---|---|---|---|---|---|---|---|
 | SEN-01 | P, E on its Wi-Fi hotspot, mobile data on | Connected Devices, connect | Connects and shows readings | P1 | manual | Not run | #53 |
 | SEN-02 | P, E, Bluetooth | Pair and start a session | Heart rate and SpO2 within about 10 s | P1 | manual | Not run | #43 |
-| SEN-03 | U | Find the control to choose Wi-Fi, Bluetooth or Simulated | A normal user can reach it | P2 | manual | Not run | #54 |
+| SEN-03 | U | Find the control to choose Wi-Fi, Bluetooth or Simulated | A normal user can reach it | P2 | manual | Fail (`23ad605`, phone) | #54 |
 | SEN-04 | Session with sensor | Lift the finger | NO FINGER shown; no stale number | P1 | manual | Not run | #51, #52 |
 | SEN-05 | Session with sensor | Power the ESP32 off, then on | DISCONNECTED warning, then recovery | P1 | flutter `notifications` (disconnect) | Partial (`23ad605`) | #37 |
 | SEN-06 | After SEN-05 | Check averages and trends | Disconnected period not counted | P2 | manual | Not run | #39 |
