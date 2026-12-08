@@ -133,6 +133,10 @@ drop policy if exists "readings_delete_own"   on public.emotion_readings;
 drop policy if exists "readings_select" on public.emotion_readings;
 drop policy if exists "readings_insert" on public.emotion_readings;
 drop policy if exists "readings_delete" on public.emotion_readings;
+-- made by hand in the dashboard, so no setup file creates them
+drop policy if exists "allow_all" on public.emotion_readings;
+drop policy if exists "Allow public insert emotion readings" on public.emotion_readings;
+drop policy if exists "Allow public read emotion readings" on public.emotion_readings;
 
 create policy "readings_select" on public.emotion_readings for select
   using (user_id = (select auth.uid()) or (select public.is_admin()));

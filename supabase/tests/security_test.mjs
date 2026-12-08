@@ -30,6 +30,10 @@ await db.exec(`
     created_at timestamptz default now(), emotion text not null,
     confidence real not null, hr int default 0, spo2 int default 0,
     sensor_quality text default 'WAITING');
+  -- policies made by hand in the dashboard; hardening must remove them
+  create policy "allow_all" on public.emotion_readings using (true) with check (true);
+  create policy "Allow public insert emotion readings" on public.emotion_readings for insert with check (true);
+  create policy "Allow public read emotion readings" on public.emotion_readings for select using (true);
   -- Supabase's default grants
   grant usage on schema public, auth, storage to anon, authenticated;
   grant all on all tables in schema public, storage to anon, authenticated;
@@ -117,6 +121,13 @@ let n = (await as(A, `select count(*)::int c from public.emotion_readings`)).row
 check(n === 2, "user reads only own readings");
 n = (await as(B, `select count(*)::int c from public.emotion_readings`)).rows[0].c;
 check(n === 3, "admin reads all readings");
+const extra = (await db.query(`select policyname from pg_policies where tablename = 'emotion_readings'
+  and policyname not in ('readings_select', 'readings_insert', 'readings_delete')`)).rows;
+check(extra.length === 0, "no other policies remain on readings");
+await db.exec(`set role anon`);
+const seen = await db.query(`select * from public.emotion_readings`).then((x) => x.rows.length, () => 0);
+await db.exec(`reset role`);
+check(seen === 0, "signed-out callers read no readings");
 n = (await as(A, `select count(*)::int c from public.profiles`)).rows[0].c;
 check(n === 1, "user reads only own profile");
 n = (await as(B, `select count(*)::int c from public.profiles`)).rows[0].c;
