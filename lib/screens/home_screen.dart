@@ -31,6 +31,12 @@ const Color _accent = Color(0xFF6A5AE0);
 /// Emotions that count toward the stress indicator.
 const _stressful = {'Angry', 'Fear', 'Sad', 'Disgust'};
 
+String greetingFor(int hour) => switch (hour) {
+      >= 5 && < 12 => 'Good morning',
+      >= 12 && < 18 => 'Good afternoon',
+      _ => 'Good evening',
+    };
+
 class HomeScreen extends StatefulWidget {
   final List<CameraDescription> cameras;
   final ValueChanged<int> onOpenTab;
@@ -373,9 +379,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
               const SizedBox(height: 2),
-              const Text(
-                "Good morning! Let's check your wellbeing.",
-                style: TextStyle(color: MedsColors.muted, fontSize: 12.5),
+              Text(
+                "${greetingFor(DateTime.now().hour)}! Let's check your wellbeing.",
+                style:
+                    const TextStyle(color: MedsColors.muted, fontSize: 12.5),
               ),
             ],
           ),
