@@ -176,8 +176,9 @@ void processHeartRate(uint32_t irValue) {
         }
       }
     }
-    // Every detected beat, or one rejected beat stretches every later interval.
-    lastBeat = now;
+    // Move on even when the beat is rejected, or every later interval is stretched.
+    // Not for one too soon to be real (a double detection): keep the last beat then.
+    if (lastBeat == 0 || now - lastBeat >= 60000 / HR_MAX) lastBeat = now;
   }
 }
 
