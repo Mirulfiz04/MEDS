@@ -842,8 +842,8 @@ class _BleDebugPanelState extends State<_BleDebugPanel> {
         children: [
           Row(
             children: [
-              const Icon(Icons.bug_report_outlined,
-                  size: 16, color: MedsColors.muted),
+              Icon(Icons.bug_report_outlined,
+                  size: 16, color: MedsColors.mutedOf(context)),
               const SizedBox(width: 6),
               const Text('BLE debug',
                   style:
@@ -854,7 +854,7 @@ class _BleDebugPanelState extends State<_BleDebugPanel> {
                 height: 9,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: connected ? MedsColors.green : MedsColors.muted,
+                  color: connected ? MedsColors.green : MedsColors.mutedOf(context),
                 ),
               ),
               const SizedBox(width: 6),
@@ -868,8 +868,8 @@ class _BleDebugPanelState extends State<_BleDebugPanel> {
           _line('Frames', '${_ble.framesReceived}'),
           _line('Last frame', ageSecs == null ? '—' : '${ageSecs}s ago'),
           const SizedBox(height: 8),
-          const Text('Raw frame',
-              style: TextStyle(fontSize: 11, color: MedsColors.muted)),
+          Text('Raw frame',
+              style: TextStyle(fontSize: 11, color: MedsColors.mutedOf(context))),
           const SizedBox(height: 2),
           SelectableText(
             raw ?? '(no notifications yet)',
@@ -910,7 +910,7 @@ class _BleDebugPanelState extends State<_BleDebugPanel> {
             width: 90,
             child: Text(label,
                 style:
-                    const TextStyle(fontSize: 12, color: MedsColors.muted)),
+                    TextStyle(fontSize: 12, color: MedsColors.mutedOf(context))),
           ),
           Expanded(
             child: Text(value, style: const TextStyle(fontSize: 12)),

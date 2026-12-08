@@ -57,14 +57,14 @@ class ProfileMenuItem extends StatelessWidget {
                     if (subtitle != null) ...[
                       const SizedBox(height: 2),
                       Text(subtitle!,
-                          style: const TextStyle(
-                              color: MedsColors.muted, fontSize: 12)),
+                          style: TextStyle(
+                              color: MedsColors.mutedOf(context), fontSize: 12)),
                     ],
                   ],
                 ),
               ),
               trailing ??
-                  const Icon(Icons.chevron_right, color: MedsColors.muted),
+                  Icon(Icons.chevron_right, color: MedsColors.mutedOf(context)),
             ],
           ),
         ),

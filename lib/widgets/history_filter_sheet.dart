@@ -87,7 +87,7 @@ class _HistoryFilterSheetState extends State<_HistoryFilterSheet> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: MedsColors.muted.withValues(alpha: 0.4),
+                color: MedsColors.mutedOf(context).withValues(alpha: 0.4),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),

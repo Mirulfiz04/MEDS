@@ -44,7 +44,7 @@ class _ConnectedDevicesScreenState extends State<ConnectedDevicesScreen> {
       DeviceConnState.failed =>
         (color: MedsColors.red, icon: Icons.error, label: 'Connection Failed'),
       DeviceConnState.disconnected =>
-        (color: MedsColors.muted, icon: Icons.bluetooth_disabled, label: 'Disconnected'),
+        (color: MedsColors.mutedOf(context), icon: Icons.bluetooth_disabled, label: 'Disconnected'),
     };
   }
 
@@ -87,8 +87,8 @@ class _ConnectedDevicesScreenState extends State<ConnectedDevicesScreen> {
                                       fontSize: 15)),
                               const SizedBox(height: 2),
                               Text(_ctrl.connectionMethod,
-                                  style: const TextStyle(
-                                      color: MedsColors.muted, fontSize: 12)),
+                                  style: TextStyle(
+                                      color: MedsColors.mutedOf(context), fontSize: 12)),
                             ],
                           ),
                         ),
@@ -172,10 +172,10 @@ class _ConnectedDevicesScreenState extends State<ConnectedDevicesScreen> {
                 ],
               ),
               const SizedBox(height: 12),
-              const Text(
+              Text(
                 'Live heart-rate readings appear during an active session, not '
                 'here.',
-                style: TextStyle(color: MedsColors.muted, fontSize: 12),
+                style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12),
               ),
               const SizedBox(height: 8),
               TextButton.icon(
@@ -200,7 +200,7 @@ class _ConnectedDevicesScreenState extends State<ConnectedDevicesScreen> {
           SizedBox(
             width: 130,
             child: Text(label,
-                style: const TextStyle(color: MedsColors.muted, fontSize: 13)),
+                style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13)),
           ),
           const SizedBox(width: 8),
           Expanded(

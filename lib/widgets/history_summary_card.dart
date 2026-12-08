@@ -22,7 +22,7 @@ class HistorySummaryCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Expanded(
-            child: _cell(
+            child: _cell(context, 
               icon: Icons.event_note,
               color: MedsColors.purple,
               label: 'Total Sessions',
@@ -32,7 +32,7 @@ class HistorySummaryCard extends StatelessWidget {
           ),
           _divider(context),
           Expanded(
-            child: _cell(
+            child: _cell(context, 
               icon: Icons.favorite,
               color: MedsColors.pink,
               label: 'Avg. BPM',
@@ -42,7 +42,7 @@ class HistorySummaryCard extends StatelessWidget {
           ),
           _divider(context),
           Expanded(
-            child: _cell(
+            child: _cell(context, 
               icon: Icons.mood,
               color: MedsColors.greenDark,
               label: 'Most Frequent',
@@ -65,7 +65,7 @@ class HistorySummaryCard extends StatelessWidget {
         margin: const EdgeInsets.symmetric(horizontal: 6),
       );
 
-  Widget _cell({
+  Widget _cell(BuildContext context, {
     required IconData icon,
     required Color color,
     required String label,
@@ -90,7 +90,7 @@ class HistorySummaryCard extends StatelessWidget {
             textAlign: TextAlign.center,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 10.5, color: MedsColors.muted)),
+            style: TextStyle(fontSize: 10.5, color: MedsColors.mutedOf(context))),
         const SizedBox(height: 2),
         Text(value,
             textAlign: TextAlign.center,
@@ -103,7 +103,7 @@ class HistorySummaryCard extends StatelessWidget {
             textAlign: TextAlign.center,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 10, color: MedsColors.muted)),
+            style: TextStyle(fontSize: 10, color: MedsColors.mutedOf(context))),
       ],
     );
   }
