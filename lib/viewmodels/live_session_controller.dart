@@ -21,6 +21,17 @@ import '../services/voice_classifier.dart';
 
 enum LiveStatus { active, paused, sensorWarning, ending }
 
+/// A camera frame is a picture of the user's face: never leave it in the cache.
+Future<T> useThenDelete<T>(String path, Future<T> Function() use) async {
+  try {
+    return await use();
+  } finally {
+    try {
+      await File(path).delete();
+    } catch (_) {/* already gone */}
+  }
+}
+
 /// Drives a live monitoring session: owns the camera + sensor loops, the
 /// elapsed timer, pause/resume, the running aggregates and the local live
 /// insight. A [ChangeNotifier] (the app's state approach). All hardware / ML /
@@ -269,12 +280,17 @@ class LiveSessionController extends ChangeNotifier {
     }
     _classifying = true;
     try {
+      final shot = controller.takePicture();
       final file =
-          await controller.takePicture().timeout(const Duration(seconds: 5));
-      if (_disposed) return;
-      await File(file.path).length();
-      final result = await _classifier.classifyImageFile(file.path);
-      if (_disposed) return;
+          await shot.timeout(const Duration(seconds: 5), onTimeout: () {
+        // A capture that finishes late still writes a file.
+        shot.then((f) => useThenDelete(f.path, () async {})).ignore();
+        throw TimeoutException('capture');
+      });
+      final result = await useThenDelete(file.path, () async {
+        return _disposed ? null : _classifier.classifyImageFile(file.path);
+      });
+      if (_disposed || result == null) return;
       final face = _classifier.lastFace;
       if (face != null) _body.add(face);
       final faceVisible = result.probabilities.isNotEmpty &&
