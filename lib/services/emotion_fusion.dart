@@ -1,4 +1,5 @@
 import 'dart:collection';
+import '../models/body_state.dart';
 import '../models/emotion_result.dart';
 import '../models/multimodal_result.dart';
 import '../models/sensor_reading.dart';
@@ -48,6 +49,10 @@ class EmotionFusion {
   // moves at most [_cueMaxWeight] of the probability mass onto one emotion —
   // the same cap idea as [_voiceMaxWeight], but smaller.
   static const double _cueMaxWeight = 0.1;
+
+  // Frames older than this say nothing about the face now.
+  static const Duration _faceHold = Duration(seconds: 5);
+  DateTime? _faceAt;
 
   final Queue<List<double>> _probHistory = Queue<List<double>>();
   final List<int> _initialSamples = []; // warm-up median when not seeded
@@ -106,11 +111,18 @@ class EmotionFusion {
   }) {
     // 1. Smooth the facial probabilities over the recent window, then blend in
     //    a recent voice check-in (if any).
+    final at = now ?? DateTime.now();
+    if (_faceAt != null && at.difference(_faceAt!) > _faceHold) {
+      _probHistory.clear();
+      _committedLabel = _candidateLabel = null;
+      _candidateCount = 0;
+    }
+    _faceAt = at;
     _probHistory.addLast(List<double>.from(facial.probabilities));
     while (_probHistory.length > _smoothWindow) {
       _probHistory.removeFirst();
     }
-    final smoothed = _blendVoice(_averaged(), now ?? DateTime.now());
+    final smoothed = _blendVoice(_averaged(), at);
 
     // 2. How much do we trust the HR this frame? (from the sensor quality)
     final hrReliability = _hrReliability(sensor.sensorQuality);
@@ -284,8 +296,8 @@ class EmotionFusion {
     }
     final delta = s.hr - base;
     if (delta >= 12) return _ArousalInfo(Arousal.high, delta);
-    if (delta >= 5) return _ArousalInfo(Arousal.elevated, delta);
-    if (delta <= -4) return _ArousalInfo(Arousal.low, delta);
+    if (delta >= alertDelta) return _ArousalInfo(Arousal.elevated, delta);
+    if (delta <= relaxedDelta) return _ArousalInfo(Arousal.low, delta);
     return _ArousalInfo(Arousal.normal, delta);
   }
 

@@ -12,6 +12,8 @@ Color historyStateColor(String state) => switch (state) {
       'Stressed' => MedsColors.amber,
       'Excited' => MedsColors.purple,
       'Low Mood' => MedsColors.blue,
+      'Alert' => MedsColors.amber,
+      'Relaxed' => MedsColors.teal,
       _ => MedsColors.muted,
     };
 
@@ -172,7 +174,7 @@ class SessionHistoryCard extends StatelessWidget {
                 Expanded(
                   child: _metric(
                     'State',
-                    Pill(text: s.finalState, color: stateColor),
+                    Pill(text: s.stateLabel, color: stateColor),
                     alignEnd: true,
                   ),
                 ),

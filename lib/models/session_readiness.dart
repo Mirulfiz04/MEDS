@@ -82,6 +82,9 @@ class SessionReadiness {
   NetStatus internet;
   AiStatus aiService;
 
+  /// When false, no camera: its checks are skipped and don't block starting.
+  bool useCamera;
+
   /// When false, the user opted out of the heart-rate sensor (camera-only
   /// session): sensor + baseline checks are skipped and don't block starting.
   bool useSensor;
@@ -101,6 +104,7 @@ class SessionReadiness {
   Set<String> prepConfirmed;
 
   SessionReadiness({
+    this.useCamera = true,
     this.useSensor = true,
     this.useVoice = false,
     this.micPermission = MicPermission.checking,
@@ -202,6 +206,7 @@ class SessionReadiness {
   /// dropped in camera-only mode).
   List<({String key, String label})> get requiredPrepItems => kPrepItems
       .where((i) =>
+          (useCamera || i.key != 'face') &&
           (useSensor || (i.key != 'finger' && i.key != 'still')) &&
           (useVoice || (i.key != 'voice' && i.key != 'mic')))
       .toList();
@@ -222,23 +227,25 @@ class SessionReadiness {
       micPermission == MicPermission.granted &&
       voiceModel == VoiceModelStatus.ready;
 
-  /// True only when every mandatory check passes and the checklist is complete.
-  /// Internet and AI availability are intentionally excluded; the heart-rate
-  /// sensor + baseline are only required when [useSensor] is on.
-  bool get canStartSession =>
-      cameraPermissionReady &&
-      cameraConnected &&
-      faceVisible &&
+  /// Every device check of the chosen signals; at least one must be chosen.
+  bool get _devicesReady =>
+      (useCamera || useSensor || useVoice) &&
+      (!useCamera ||
+          (cameraPermissionReady && cameraConnected && faceVisible)) &&
       (!useSensor || _sensorReady) &&
       (!useVoice || voiceReady) &&
-      storageReady &&
-      preparationConfirmed;
+      storageReady;
+
+  /// True only when every mandatory check passes and the checklist is complete.
+  /// Internet and AI availability are intentionally excluded.
+  bool get canStartSession => _devicesReady && preparationConfirmed;
 
   bool get _anyChecking {
-    if (cameraPermission == CameraPermission.checking ||
-        cameraConnection == CameraConnection.checking ||
-        faceVisibility == FaceVisibility.checking ||
-        storage == StorageStatus.checking) {
+    if (storage == StorageStatus.checking) return true;
+    if (useCamera &&
+        (cameraPermission == CameraPermission.checking ||
+            cameraConnection == CameraConnection.checking ||
+            faceVisibility == FaceVisibility.checking)) {
       return true;
     }
     if (useSensor &&
@@ -260,13 +267,7 @@ class SessionReadiness {
   OverallStatus get overall {
     if (_anyChecking) return OverallStatus.checking;
     // Ignoring the (optional) checklist, are all the device checks green?
-    final devicesReady = cameraPermissionReady &&
-        cameraConnected &&
-        faceVisible &&
-        (!useSensor || _sensorReady) &&
-        (!useVoice || voiceReady) &&
-        storageReady;
-    return devicesReady ? OverallStatus.ready : OverallStatus.actionRequired;
+    return _devicesReady ? OverallStatus.ready : OverallStatus.actionRequired;
   }
 
   void togglePrep(String key, bool value) {

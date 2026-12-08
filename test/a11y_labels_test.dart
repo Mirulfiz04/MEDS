@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:meds_flutter_no_python/screens/auth/login_screen.dart';
+import 'package:meds_flutter_no_python/screens/session_readiness_screen.dart';
 import 'package:meds_flutter_no_python/widgets/meds_bottom_bar.dart';
 import 'package:meds_flutter_no_python/widgets/session_control_buttons.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -52,6 +53,32 @@ void main() {
       expect(_id(id), findsOneWidget);
     }
     expect(find.byTooltip('Show password'), findsOneWidget);
+    handle.dispose();
+  });
+
+  testWidgets('each readiness switch id is a node of its own row',
+      (tester) async {
+    final handle = tester.ensureSemantics();
+    tester.view.devicePixelRatio = 1; // tall enough to build every card
+    tester.view.physicalSize = const Size(800, 3000);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+        home: SessionReadinessScreen(cameras: const [], onOpenTab: (_) {})));
+    await tester.pump(const Duration(seconds: 1));
+
+    for (final (id, title) in [
+      ('face_switch', 'Face recognition'),
+      ('heart_sensor_switch', 'Heart-rate sensor'),
+    ]) {
+      final node = tester.getSemantics(_id(id));
+      expect(node.identifier, id, reason: node.toStringDeep());
+      expect(node.rect.size,
+          tester.getSize(find.widgetWithText(SwitchListTile, title)),
+          reason: id);
+    }
+
+    await tester.pumpWidget(const SizedBox()); // stops the live sensor timers
+    await tester.pump(const Duration(seconds: 30));
     handle.dispose();
   });
 

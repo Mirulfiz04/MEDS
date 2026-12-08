@@ -9,6 +9,12 @@ class EmotionReading {
   final String? userId;
   final String? sessionId;
 
+  /// Saved and shown when no emotion was measured (heart rate only).
+  static const noEmotion = '—';
+
+  /// False for such readings: leave them out of every emotion share.
+  bool get hasEmotion => emotion != noEmotion;
+
   const EmotionReading({
     required this.id,
     required this.createdAt,
@@ -36,8 +42,8 @@ class EmotionReading {
     return EmotionReading(
       id: json['id'] as int,
       createdAt: DateTime.parse(json['created_at'] as String),
-      emotion: json['emotion'] as String,
-      confidence: (json['confidence'] as num).toDouble(),
+      emotion: json['emotion'] as String? ?? noEmotion,
+      confidence: (json['confidence'] as num?)?.toDouble() ?? 0,
       hr: json['hr'] as int? ?? 0,
       spo2: json['spo2'] as int? ?? 0,
       sensorQuality: json['sensor_quality'] as String? ?? 'WAITING',

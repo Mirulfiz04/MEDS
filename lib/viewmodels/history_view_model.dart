@@ -131,7 +131,7 @@ class HistoryViewModel extends ChangeNotifier {
       }
       if (q.isNotEmpty && !s.matches(q)) return false;
       if (f.emotion != null && s.dominantEmotion != f.emotion) return false;
-      if (f.state != null && s.finalState != f.state) return false;
+      if (f.state != null && s.stateLabel != f.state) return false;
       if (f.minBpm != null && s.averageBpm < f.minBpm!) return false;
       if (f.maxBpm != null && s.averageBpm > f.maxBpm!) return false;
       if (f.aiAvailableOnly && !s.aiSummaryStatus.isAvailable) return false;

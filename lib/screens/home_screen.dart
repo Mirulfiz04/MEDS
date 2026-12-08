@@ -234,7 +234,8 @@ class _HomeScreenState extends State<HomeScreen> {
     return (hr.reduce((a, b) => a + b) / hr.length).round();
   }
 
-  String? _modeEmotion(List<EmotionReading> rs) {
+  String? _modeEmotion(List<EmotionReading> all) {
+    final rs = all.where((r) => r.hasEmotion).toList();
     if (rs.isEmpty) return null;
     final c = <String, int>{};
     for (final r in rs) {
@@ -244,7 +245,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   /// A 1–5 stress index from the share of stressful emotions.
-  double? _stressIndex(List<EmotionReading> rs) {
+  double? _stressIndex(List<EmotionReading> all) {
+    final rs = all.where((r) => r.hasEmotion).toList();
     if (rs.isEmpty) return null;
     final frac = rs.where((r) => _stressful.contains(r.emotion)).length / rs.length;
     return 1 + frac * 4;
@@ -559,9 +561,13 @@ class _StatusCard extends StatelessWidget {
     final emotion = r?.emotion ?? '—';
     final state = r == null
         ? '—'
-        : (emotion == 'Neutral'
-            ? 'Calm'
-            : (emotion == 'Happy' || emotion == 'Surprise' ? 'Content' : 'Low Mood'));
+        : !r.hasEmotion
+            ? '—' // no baseline here, so the pulse gets no word
+            : (emotion == 'Neutral'
+                ? 'Calm'
+                : (emotion == 'Happy' || emotion == 'Surprise'
+                    ? 'Content'
+                    : 'Low Mood'));
 
     return Container(
       padding: const EdgeInsets.all(18),

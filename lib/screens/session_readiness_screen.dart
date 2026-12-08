@@ -162,6 +162,7 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
           session: session,
           onOpenTab: widget.onOpenTab,
           baselineBpm: _c.state.baselineBpm,
+          useCamera: _c.state.useCamera,
           useSensor: _c.state.useSensor,
           useVoice: _c.state.useVoice,
         ),
@@ -191,8 +192,8 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
             '(poor signal, an elevated or not-calm baseline, AI or internet '
             'offline) are warnings only — they won\'t stop you, and your AI '
             'summary is generated later.\n\nUnder Session options, choose what '
-            'this session uses. Face recognition is always on; the heart-rate '
-            'sensor and voice recognition are optional. If you turn on voice '
+            'this session uses: face, heart rate, voice or any mix (at least '
+            'one). Only what you choose is checked. If you turn on voice '
             'recognition we also check the microphone and the voice model, '
             'and you can test the microphone by saying a few words.'),
         actions: [
@@ -220,7 +221,7 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
                 _overallBanner(s.overall),
                 const SizedBox(height: 18),
                 _optionsCard(s),
-                _cameraCard(s),
+                if (s.useCamera) _cameraCard(s),
                 if (s.useSensor) ...[
                   _sensorCard(s),
                   _baselineCard(s),
@@ -365,12 +366,19 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
               padding: EdgeInsets.fromLTRB(8, 2, 8, 4),
               child: Text(
                   'Please choose what to use for this session. '
-                  'Face recognition is always on.',
+                  'Keep at least one on.',
                   style: TextStyle(fontSize: 12, color: MedsColors.muted)),
             ),
-            option(Icons.face_retouching_natural, 'Face recognition',
-                'Camera reads your facial emotion', true, null),
+            // container: without it the id lands on the whole card.
             Semantics(
+              container: true,
+              identifier: 'face_switch',
+              child: option(Icons.face_retouching_natural, 'Face recognition',
+                  'Camera reads your facial emotion', s.useCamera,
+                  _c.setUseCamera),
+            ),
+            Semantics(
+              container: true,
               identifier: 'heart_sensor_switch',
               child: option(Icons.favorite, 'Heart-rate sensor',
                   'ESP32 sensor + baseline reading', s.useSensor,
