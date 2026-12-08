@@ -39,9 +39,11 @@ class SessionPerformanceCard extends StatelessWidget {
                     size: 16, color: MedsColors.purple),
               ),
               const SizedBox(width: 9),
-              const Text('Session Performance',
-                  style:
-                      TextStyle(fontWeight: FontWeight.bold, fontSize: 15.5)),
+              const Flexible(
+                child: Text('Session Performance',
+                    style: TextStyle(
+                        fontWeight: FontWeight.bold, fontSize: 15.5)),
+              ),
             ],
           ),
           const SizedBox(height: 16),
@@ -182,11 +184,11 @@ class _MetricRow extends StatelessWidget {
                         style: TextStyle(
                             color: deltaColor,
                             fontWeight: FontWeight.bold,
-                            fontSize: 11)),
+                            fontSize: 12)),
                     const SizedBox(width: 5),
                     Text(comparison,
-                        style: const TextStyle(
-                            color: MedsColors.muted, fontSize: 11)),
+                        style: TextStyle(
+                            color: MedsColors.mutedOf(context), fontSize: 12)),
                   ],
                 ),
               ],

@@ -32,11 +32,11 @@ class AdminEmotionDetailScreen extends StatelessWidget {
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                const Text(
+                Text(
                   'How detected emotions are distributed across sessions for the '
                   'selected period.',
                   style: TextStyle(
-                      color: MedsColors.muted, fontSize: 13, height: 1.4),
+                      color: MedsColors.mutedOf(context), fontSize: 13, height: 1.4),
                 ),
                 const SizedBox(height: 16),
                 EmotionDistributionCard(
@@ -53,11 +53,11 @@ class AdminEmotionDetailScreen extends StatelessWidget {
                           style: TextStyle(
                               fontWeight: FontWeight.bold, fontSize: 15.5)),
                       const SizedBox(height: 14),
-                      ...emotions.map(_row),
+                      ...emotions.map((x) => _row(context, x)),
                       const SizedBox(height: 6),
                       Text('Based on $detections detections',
-                          style: const TextStyle(
-                              color: MedsColors.muted, fontSize: 11.5)),
+                          style: TextStyle(
+                              color: MedsColors.mutedOf(context), fontSize: 12)),
                     ],
                   ),
                 ),
@@ -66,7 +66,7 @@ class AdminEmotionDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _row(EmotionSlice s) {
+  Widget _row(BuildContext context, EmotionSlice s) {
     final color = MedsColors.emotion(s.emotion);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 7),
@@ -95,7 +95,7 @@ class AdminEmotionDetailScreen extends StatelessWidget {
               const SizedBox(width: 6),
               Text('(${s.count})',
                   style:
-                      const TextStyle(color: MedsColors.muted, fontSize: 11.5)),
+                      TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
             ],
           ),
           const SizedBox(height: 6),

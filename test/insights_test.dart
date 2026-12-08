@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:meds_flutter_no_python/theme/app_theme.dart';
 import 'package:meds_flutter_no_python/models/ai_insight.dart';
 import 'package:meds_flutter_no_python/models/detection_session.dart';
 import 'package:meds_flutter_no_python/models/emotion_reading.dart';
@@ -208,7 +209,7 @@ void main() {
     final insights = tester.widget<Text>(find.text('Insights'));
     final home = tester.widget<Text>(find.text('Home'));
     expect(insights.style?.color, medsNavAccent);
-    expect(home.style?.color, medsNavMuted);
+    expect(home.style?.color, MedsColors.mutedOnLight);
   });
 
   test('10. custom date range filters sessions correctly', () async {

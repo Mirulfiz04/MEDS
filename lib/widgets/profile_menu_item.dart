@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import 'ui_kit.dart';
 
-const Color _accent = Color(0xFF6A5AE0);
+const Color _accent = MedsColors.accent;
 
 /// A rounded list card for a Profile menu option: tinted leading icon, title,
 /// optional subtitle/trailing, and a chevron. Large touch target + semantics.

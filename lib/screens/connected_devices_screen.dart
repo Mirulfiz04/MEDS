@@ -7,7 +7,7 @@ import '../widgets/ui_kit.dart';
 import '../widgets/meds_loader.dart';
 import 'settings_screen.dart';
 
-const Color _accent = Color(0xFF6A5AE0);
+const Color _accent = MedsColors.accent;
 
 /// Shows + manages the ESP32 heart-rate sensor connection. No live HR values
 /// here — connectivity status only.

@@ -5,7 +5,7 @@ import '../models/emotion_reading.dart';
 import '../theme/app_theme.dart';
 import 'ui_kit.dart';
 
-const Color _accent = Color(0xFF6A5AE0);
+const Color _accent = MedsColors.accent;
 
 /// Shows the latest few readings (not the full log). [readings] should already
 /// be newest-first.
@@ -50,19 +50,19 @@ class RecentReadingsCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           if (readings.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 16),
               child: Text('No readings recorded for this session.',
-                  style: TextStyle(color: MedsColors.muted, fontSize: 13)),
+                  style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13)),
             )
           else
-            ...readings.map(_row),
+            ...readings.map((x) => _row(context, x)),
         ],
       ),
     );
   }
 
-  Widget _row(EmotionReading r) {
+  Widget _row(BuildContext context, EmotionReading r) {
     final color = MedsColors.emotion(r.emotion);
     final validHr = r.hr > 0 && _validHr.contains(r.sensorQuality);
     return Padding(
@@ -72,7 +72,7 @@ class RecentReadingsCard extends StatelessWidget {
           SizedBox(
             width: 64,
             child: Text(DateFormat('HH:mm:ss').format(r.createdAt.toLocal()),
-                style: const TextStyle(color: MedsColors.muted, fontSize: 11.5)),
+                style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
           ),
           Text(MedsColors.emoji(r.emotion), style: const TextStyle(fontSize: 15)),
           const SizedBox(width: 6),
@@ -89,7 +89,7 @@ class RecentReadingsCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('${r.confidence.round()}%',
-                    style: const TextStyle(fontSize: 11.5)),
+                    style: const TextStyle(fontSize: 12)),
                 const SizedBox(height: 3),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(4),
@@ -108,12 +108,12 @@ class RecentReadingsCard extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(Icons.favorite,
-                  size: 13, color: validHr ? MedsColors.pink : MedsColors.muted),
+                  size: 13, color: validHr ? MedsColors.pink : MedsColors.mutedOf(context)),
               const SizedBox(width: 4),
               Text(validHr ? '${r.hr} BPM' : 'Not available',
                   style: TextStyle(
-                      fontSize: 11.5,
-                      color: validHr ? null : MedsColors.muted)),
+                      fontSize: 12,
+                      color: validHr ? null : MedsColors.mutedOf(context))),
             ],
           ),
         ],

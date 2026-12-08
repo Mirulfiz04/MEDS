@@ -34,16 +34,16 @@ class ConnectionStatusCards extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Expanded(child: _card(camera)),
+        Expanded(child: _card(context, camera)),
         const SizedBox(width: 10),
-        Expanded(child: _card(sensor)),
+        Expanded(child: _card(context, sensor)),
         const SizedBox(width: 10),
-        Expanded(child: _card(signal)),
+        Expanded(child: _card(context, signal)),
       ],
     );
   }
 
-  Widget _card(ConnStatus s) {
+  Widget _card(BuildContext context, ConnStatus s) {
     return AppCard(
       padding: const EdgeInsets.all(12),
       child: Column(
@@ -71,7 +71,7 @@ class ConnectionStatusCards extends StatelessWidget {
           Text(s.label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: MedsColors.muted, fontSize: 11.5)),
+              style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
           const SizedBox(height: 2),
           Text(s.status,
               maxLines: 1,

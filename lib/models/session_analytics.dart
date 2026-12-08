@@ -1,3 +1,4 @@
+import 'stress_level.dart';
 import 'emotion_reading.dart';
 
 /// One emotion's share of the session.
@@ -61,6 +62,9 @@ class SessionAnalytics {
   bool get hasReadings => totalReadings > 0;
   bool get hasValidHr => validHrCount > 0;
 
+  /// Readings that carry an emotion: what [dominantCount] is a share of.
+  int get emotionReadings => distribution.fold(0, (n, s) => n + s.count);
+
   static const _acceptableHr = {'GOOD', 'HOLDING HR'};
   static const _stressful = {'Angry', 'Fear', 'Sad', 'Disgust'};
 
@@ -114,17 +118,11 @@ class SessionAnalytics {
                 emotional.length)
             .round();
 
-    final stressFrac = emotional.isEmpty
-        ? null
-        : emotional.where((r) => _stressful.contains(r.emotion)).length /
-            emotional.length;
-    final stress = stressFrac == null
+    final stress = emotional.isEmpty
         ? '—'
-        : stressFrac < 0.25
-            ? 'Low'
-            : stressFrac < 0.5
-                ? 'Moderate'
-                : 'Elevated';
+        : stressLevelOf(
+            emotional.where((r) => _stressful.contains(r.emotion)).length /
+                emotional.length);
 
     final goodSensor =
         readings.where((r) => _acceptableHr.contains(r.sensorQuality)).length;

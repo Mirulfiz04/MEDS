@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:record/record.dart';
 import 'package:tflite_flutter/tflite_flutter.dart'
@@ -29,8 +30,16 @@ class VoiceClassifier {
   /// How long the user gets to answer.
   static const Duration answerTime = Duration(seconds: 3);
 
+  VoiceClassifier();
+
+  /// For tests: stands in for the native model, which cannot load there.
+  @visibleForTesting
+  VoiceClassifier.withModel(this._labels, this._run);
+
   Interpreter? _interpreter;
   IsolateInterpreter? _isolate; // runs inference off the UI thread
+  /// Runs the model on one clip, filling the output. Null until loaded.
+  Future<void> Function(Float32List clip, List<List<double>> output)? _run;
   Future<void>? _running;
   List<String> _labels = const [];
   AudioRecorder? _recorder; // created on first use: unit tests have no microphone
@@ -42,7 +51,9 @@ class VoiceClassifier {
 
   Future<void> load() async {
     _interpreter = await Interpreter.fromAsset('assets/voice_model.tflite');
-    _isolate = await IsolateInterpreter.create(address: _interpreter!.address);
+    final isolate = _isolate =
+        await IsolateInterpreter.create(address: _interpreter!.address);
+    _run = (clip, output) => isolate.run([clip], output);
     final raw = await rootBundle.loadString('assets/voice_labels.txt');
     _labels = raw
         .split('\n')
@@ -75,17 +86,17 @@ class VoiceClassifier {
   }
 
   /// Classifies a recorded answer. Returns [EmotionResult.empty] when nothing
-  /// loud enough to be speech was recorded.
+  /// loud enough to be speech was recorded, or it does not sound like speech.
   Future<EmotionResult> classify(Float32List samples) async {
-    final isolate = _isolate;
-    if (isolate == null || _labels.isEmpty) return EmotionResult.empty;
+    final run = _run;
+    if (run == null || _labels.isEmpty) return EmotionResult.empty;
     final speech = trimSilence(samples, minRms: minSpeechRms);
-    if (speech.isEmpty) return EmotionResult.empty;
+    if (speech.isEmpty || !soundsLikeSpeech(samples)) return EmotionResult.empty;
 
     final output = [List<double>.filled(_labels.length, 0.0)];
     // IsolateInterpreter silently skips a run while busy; callers must not
     // overlap (the live session's `listening` flag does that).
-    await (_running = isolate.run([fitToClip(speech)], output));
+    await (_running = run(fitToClip(speech), output));
     final probs = output.first;
     var best = 0;
     for (var i = 1; i < probs.length; i++) {
@@ -101,6 +112,7 @@ class VoiceClassifier {
   void close() {
     final isolate = _isolate;
     final interpreter = _interpreter;
+    _run = null;
     _isolate = null;
     _interpreter = null;
     // Free the native model only after a run still in flight has read it.

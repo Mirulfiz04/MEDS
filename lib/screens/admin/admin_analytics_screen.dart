@@ -74,7 +74,8 @@ class _AdminAnalyticsScreenState extends State<AdminAnalyticsScreen> {
                         crossAxisCount: 2,
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
-                        childAspectRatio: 1.55,
+                        childAspectRatio:
+                            1.55 / MediaQuery.textScalerOf(context).scale(1),
                         mainAxisSpacing: 12,
                         crossAxisSpacing: 12,
                         children: [
@@ -234,7 +235,7 @@ class _AdminAnalyticsScreenState extends State<AdminAnalyticsScreen> {
                           ? '${(pct * 100).toStringAsFixed(0)}%'
                           : '',
                       titleStyle: const TextStyle(
-                          fontSize: 11, fontWeight: FontWeight.bold),
+                          fontSize: 12, fontWeight: FontWeight.bold),
                     );
                   }).toList(),
                 )),
@@ -271,7 +272,7 @@ class _AdminAnalyticsScreenState extends State<AdminAnalyticsScreen> {
         ),
         const SizedBox(height: 8),
         Text('Based on the latest ${s.emotionSampleSize} readings',
-            style: const TextStyle(color: Colors.grey, fontSize: 11)),
+            style: const TextStyle(color: Colors.grey, fontSize: 12)),
       ],
     );
   }
@@ -296,7 +297,7 @@ class _AdminAnalyticsScreenState extends State<AdminAnalyticsScreen> {
               style:
                   const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
           Text(label,
-              style: const TextStyle(color: MedsColors.muted, fontSize: 12)),
+              style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
         ],
       ),
     );

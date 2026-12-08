@@ -503,7 +503,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         ),
                         const Text(
                           'Face + heart rate combined',
-                          style: TextStyle(color: Colors.grey, fontSize: 11),
+                          style: TextStyle(color: Colors.grey, fontSize: 12),
                         ),
                       ],
                     ),
@@ -800,7 +800,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     'Disclaimer: MEDS is for educational and wellbeing awareness '
                     'only and is not a medical diagnosis.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.grey, fontSize: 11),
+                    style: TextStyle(color: Colors.grey, fontSize: 12),
                   ),
                 ],
               ),

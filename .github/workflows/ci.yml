@@ -96,9 +96,10 @@ jobs:
           channel: stable
           flutter-version: '3.38.3' # pinned to the version the app is built with; bump on purpose
           cache: true
-      # shortcut: the repo has no ios/ folder, so one is generated here only to prove the Dart code and plugins compile (no camera/mic permission strings, no signing); commit a real ios/ folder before shipping to an iPhone.
+      # shortcut: the repo has no ios/ folder, so one is generated here only to prove the Dart code and plugins compile (no signing); commit a real ios/ folder before shipping to an iPhone.
       - run: flutter create --platforms=ios --project-name meds_flutter_no_python .
       - run: sh tool/ios_icon.sh
+      - run: sh tool/ios_permissions.sh
       # google_mlkit_face_detection needs iOS 15.5+.
       - run: sed -i '' "s/^# platform :ios, .*/platform :ios, '15.5'/" ios/Podfile
       - run: flutter build ios --release --no-codesign

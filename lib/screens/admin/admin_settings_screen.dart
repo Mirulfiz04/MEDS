@@ -181,7 +181,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Expanded(
+        Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -193,7 +193,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                       color: MedsColors.lightText)),
               SizedBox(height: 4),
               Text('Manage your account and system preferences',
-                  style: TextStyle(color: MedsColors.muted, fontSize: 12.5)),
+                  style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12.5)),
             ],
           ),
         ),
@@ -248,7 +248,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
           subtitle: 'Manage additional account security',
           trailing: SettingBadge(
             text: _twoFa ? 'Enabled' : 'Disabled',
-            color: _twoFa ? MedsColors.greenDark : MedsColors.muted,
+            color: _twoFa ? MedsColors.greenDark : MedsColors.mutedOf(context),
           ),
           onTap: () => _push(const AdminInfoScreen(
             title: 'Two-Factor Authentication',

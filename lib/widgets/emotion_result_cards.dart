@@ -24,7 +24,7 @@ class EmotionResultCards extends StatelessWidget {
     final stateColor = historyStateColor(state);
     return Column(
       children: [
-        _card(
+        _card(context, 
           label: 'Detected Emotion',
           value: emotion == 'Detecting...' ? 'Detecting…' : emotion,
           color: emoColor,
@@ -39,14 +39,14 @@ class EmotionResultCards extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 10),
-        _card(
+        _card(context, 
           label: 'Confidence',
           value: '${confidence.round()}%',
           color: MedsColors.purple,
           leading: _iconCircle(Icons.verified_user, MedsColors.purple),
         ),
         const SizedBox(height: 10),
-        _card(
+        _card(context, 
           label: 'Current State',
           value: state,
           color: stateColor,
@@ -64,7 +64,7 @@ class EmotionResultCards extends StatelessWidget {
         child: Icon(icon, color: color, size: 20),
       );
 
-  Widget _card({
+  Widget _card(BuildContext context, {
     required String label,
     required String value,
     required Color color,
@@ -83,8 +83,8 @@ class EmotionResultCards extends StatelessWidget {
                 Text(label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        color: MedsColors.muted, fontSize: 11.5)),
+                    style: TextStyle(
+                        color: MedsColors.mutedOf(context), fontSize: 12)),
                 const SizedBox(height: 2),
                 Text(value,
                     maxLines: 1,
