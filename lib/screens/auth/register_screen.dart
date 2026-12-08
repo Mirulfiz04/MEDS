@@ -64,7 +64,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   Future<void> _register() async {
-    if (!_formKey.currentState!.validate()) return;
+    final invalid = _formKey.currentState!.validateGranularly();
+    if (invalid.isNotEmpty) {
+      // The fields are usually above the screen, so the button looks dead.
+      Scrollable.ensureVisible(invalid.first.context,
+          alignment: 0.1, duration: const Duration(milliseconds: 300));
+      return;
+    }
     if (!_privacyConsent) {
       _showError('Please accept the privacy consent to create an account.');
       return;
