@@ -24,7 +24,7 @@ jobs:
   maestro:
     # A same-repo PR already ran on push; don't run twice.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
-    uses: Mirulfiz04/meds-e2e/.github/workflows/e2e.yml@main
+    uses: Mirulfiz04/meds-e2e/.github/workflows/e2e.yml@qa/signals-97
     secrets: # only these two; never `inherit`
       MAESTRO_TEST_EMAIL: ${{ secrets.MAESTRO_TEST_EMAIL }}
       MAESTRO_TEST_PASSWORD: ${{ secrets.MAESTRO_TEST_PASSWORD }}

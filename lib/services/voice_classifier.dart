@@ -53,6 +53,13 @@ class VoiceClassifier {
   /// the microphone permission is denied.
   /// [onLevel] gets the loudness (0..1) of each chunk, for a level meter.
   Future<Float32List?> record({void Function(double level)? onLevel}) async {
+    // QA TEMP, never merge: CI has no microphone, so answer with a generated tone.
+    if (answerTime > Duration.zero) {
+      await Future<void>.delayed(answerTime);
+      return Float32List.fromList([
+        for (var i = 0; i < sampleRate * 3; i++) (i % 80 < 40 ? 0.3 : -0.3)
+      ]);
+    }
     final recorder = _recorder ??= AudioRecorder();
     if (!await recorder.hasPermission()) return null;
     final bytes = BytesBuilder(copy: false);

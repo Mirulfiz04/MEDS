@@ -13,7 +13,9 @@ import '../widgets/ui_kit.dart';
 import 'notification_settings_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key});
+  /// Only the sensor card, for users coming from Connected Devices.
+  final bool sensorOnly;
+  const SettingsScreen({super.key, this.sensorOnly = false});
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -52,7 +54,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   void initState() {
     super.initState();
-    _load();
+    if (!widget.sensorOnly) _load();
   }
 
   @override
@@ -340,6 +342,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.sensorOnly) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Sensor connection')),
+        body: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [_buildSensorCard()]),
+      );
+    }
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
       body: _loading
