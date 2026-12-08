@@ -56,6 +56,7 @@ void main() {
       // For the Mac: there is no ios/ folder yet. Apple rejects transparency.
       _save('docs/design/brand/ios-icon-1024.png',
           (await _icon(1024, rounded: false)).convert(numChannels: 3));
+      _save('docs/design/brand/ios-launch-tile.png', await _icon(264));
     });
   });
 
