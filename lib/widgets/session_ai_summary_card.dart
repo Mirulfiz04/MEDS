@@ -127,12 +127,13 @@ class _SessionAiSummaryCardState extends State<SessionAiSummaryCard> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            // Only the known reason is shown; other stored errors are raw
-            // exception text.
+            // Older rows may hold raw exception text; never show that.
             _error == 'No readings to analyze.'
                 ? 'This session has no readings, so there is nothing to '
                     'analyse.'
-                : 'AI insight could not be generated. Please try again.',
+                : _error == null || _error!.contains('Exception')
+                    ? 'AI insight could not be generated. Please try again.'
+                    : _error!,
             style: const TextStyle(color: MedsColors.red, fontSize: 13),
           ),
           const SizedBox(height: 12),

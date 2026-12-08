@@ -115,6 +115,9 @@ class HistoryViewModel extends ChangeNotifier {
   DateFilter get dateFilter => _dateFilter;
   String get search => _search;
   HistoryFilters get filters => _filters;
+
+  /// Whether [clearFilters] has anything to undo (it keeps the date range).
+  bool get canClearFilters => _search.trim().isNotEmpty || !_filters.isEmpty;
   bool get hasAnySessions => _all.isNotEmpty;
 
   List<SessionSummary> get filtered {

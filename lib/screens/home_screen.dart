@@ -1056,9 +1056,11 @@ class _RecentSessionCard extends StatelessWidget {
                   'Emotion',
                   Row(
                     children: [
-                      Text(MedsColors.emoji(emotion ?? 'Neutral'),
-                          style: const TextStyle(fontSize: 16)),
-                      const SizedBox(width: 6),
+                      if (emotion != null) ...[
+                        Text(MedsColors.emoji(emotion!),
+                            style: const TextStyle(fontSize: 16)),
+                        const SizedBox(width: 6),
+                      ],
                       Flexible(
                         child: Text(emotion ?? '—',
                             overflow: TextOverflow.ellipsis,
@@ -1086,7 +1088,11 @@ class _RecentSessionCard extends StatelessWidget {
               Expanded(
                 child: _miniStat(
                   'State',
-                  Pill(text: state ?? '—', color: MedsColors.greenDark),
+                  Pill(
+                      text: state ?? '—',
+                      color: state == null
+                          ? MedsColors.muted
+                          : MedsColors.greenDark),
                   alignEnd: true,
                 ),
               ),
