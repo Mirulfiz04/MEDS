@@ -433,6 +433,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
         suffixIcon: _searchCtrl.text.isEmpty
             ? null
             : IconButton(
+                tooltip: 'Clear search',
                 icon: const Icon(Icons.close, size: 18),
                 onPressed: () {
                   _searchCtrl.clear();
@@ -494,6 +495,19 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
     final items = _vm.visible;
     if (items.isEmpty) {
+      if (!_vm.canClearFilters) {
+        // Only the date range hides them, which "Clear filters" would not change.
+        return _stateScroll(
+          EmptyState(
+            icon: Icons.event_busy,
+            title: _vm.dateFilter == DateFilter.today
+                ? 'No sessions today'
+                : 'No sessions in this period',
+            message: 'Pick another date range above to see older sessions.',
+            color: MedsColors.blue,
+          ),
+        );
+      }
       return _stateScroll(
         EmptyState(
           icon: Icons.filter_alt_off,

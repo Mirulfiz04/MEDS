@@ -1,4 +1,5 @@
 import 'package:camera/camera.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../models/session_readiness.dart';
@@ -10,6 +11,7 @@ import '../services/supabase_service.dart';
 import '../theme/app_theme.dart';
 import '../viewmodels/session_readiness_controller.dart';
 import '../widgets/meds_bottom_bar.dart';
+import '../widgets/mobile_only_screen.dart';
 import '../widgets/readiness_check_card.dart';
 import '../widgets/readiness_status_row.dart';
 import '../widgets/ui_kit.dart';
@@ -47,6 +49,7 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
   @override
   void initState() {
     super.initState();
+    if (kIsWeb) return; // live detection is app-only; build() shows why
     _c.runChecks();
     // Learn the user's personal resting rate so the elevated-baseline check
     // adapts to them instead of a fixed number.
@@ -58,7 +61,7 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
 
   @override
   void dispose() {
-    _c.dispose();
+    if (!kIsWeb) _c.dispose(); // on web the controller was never created
     super.dispose();
   }
 
@@ -201,6 +204,7 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (kIsWeb) return MobileOnlyScreen(onOpenTab: widget.onOpenTab);
     return Scaffold(
       body: SafeArea(
         child: ListenableBuilder(
@@ -236,25 +240,29 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
                   label: const Text('Check Again'),
                 ),
                 const SizedBox(height: 10),
-                FilledButton.icon(
-                  onPressed:
-                      (_c.canStart && !_starting) ? _onStartPressed : null,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: _accent,
-                    disabledBackgroundColor:
-                        _accent.withValues(alpha: 0.35),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
+                Semantics(
+                  identifier: 'session_start',
+                  child: FilledButton.icon(
+                    onPressed:
+                        (_c.canStart && !_starting) ? _onStartPressed : null,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: _accent,
+                      disabledBackgroundColor:
+                          _accent.withValues(alpha: 0.35),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                    ),
+                    icon: _starting
+                        ? const SizedBox(
+                            height: 18,
+                            width: 18,
+                            child: CircularProgressIndicator(
+                                strokeWidth: 2, color: Colors.white))
+                        : const Icon(Icons.play_arrow),
+                    label: const Text('Start Session',
+                        style: TextStyle(
+                            fontWeight: FontWeight.bold, fontSize: 15)),
                   ),
-                  icon: _starting
-                      ? const SizedBox(
-                          height: 18,
-                          width: 18,
-                          child: CircularProgressIndicator(
-                              strokeWidth: 2, color: Colors.white))
-                      : const Icon(Icons.play_arrow),
-                  label: const Text('Start Session',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
                 ),
               ],
             );
@@ -361,9 +369,12 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
             ),
             option(Icons.face_retouching_natural, 'Face recognition',
                 'Camera reads your facial emotion', true, null),
-            option(Icons.favorite, 'Heart-rate sensor',
-                'ESP32 sensor + baseline reading', s.useSensor,
-                _c.setUseSensor),
+            Semantics(
+              identifier: 'heart_sensor_switch',
+              child: option(Icons.favorite, 'Heart-rate sensor',
+                  'ESP32 sensor + baseline reading', s.useSensor,
+                  _c.setUseSensor),
+            ),
             option(Icons.mic, 'Voice recognition',
                 '"Are you OK?" voice check-in during the session', s.useVoice,
                 _c.setUseVoice),

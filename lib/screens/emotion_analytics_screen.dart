@@ -57,7 +57,7 @@ class _EmotionAnalyticsScreenState extends State<EmotionAnalyticsScreen> {
   Future<void> _load() async {
     setState(() => _loading = true);
     try {
-      final data = await _svc.fetchReadingsForUser(widget.userId, limit: 2000);
+      final data = await _svc.fetchReadingsForUser(widget.userId);
       if (!mounted) return;
       _all = data;
       _recompute();

@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../models/user_profile.dart';
@@ -235,7 +235,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       );
       if (picked == null) return;
       setState(() => _avatarBusy = true);
-      final url = await _auth.uploadAvatar(File(picked.path));
+      final url = await _auth.uploadAvatar(picked);
       if (!mounted) return;
       setState(() => _profile = _profile?.copyWith(avatarUrl: url));
       _snack('Profile picture updated');
@@ -492,6 +492,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Widget _buildSensorCard() {
+    // The ESP32 (Wi-Fi hotspot / Bluetooth) is only reachable from the phone app.
+    if (kIsWeb) {
+      return const _Card(
+        child: ListTile(
+          leading: Icon(Icons.phone_android),
+          title: Text('Sensor setup is in the Android app'),
+          subtitle: Text('Pair the MEDS sensor or a smartwatch from your phone.'),
+        ),
+      );
+    }
     return _Card(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

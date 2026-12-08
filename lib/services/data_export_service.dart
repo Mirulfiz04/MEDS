@@ -209,8 +209,8 @@ class DataExportService {
     if (uid == null) {
       throw StateError('You must be signed in to export your data.');
     }
-    final sessions = await _svc.fetchSessions(limit: 500);
-    final readings = await _svc.fetchReadingsForUser(uid, limit: 20000);
+    final sessions = await _svc.fetchSessions();
+    final readings = await _svc.fetchReadingsForUser(uid);
 
     final bySession = <String, List<EmotionReading>>{};
     for (final r in readings) {
@@ -256,10 +256,10 @@ class DataExportService {
       throw StateError('You must be signed in to export your data.');
     }
 
-    final allSessions = await _svc.fetchSessions(limit: 500);
+    final allSessions = await _svc.fetchSessions();
     final sessions =
         allSessions.where((s) => sessionIds.contains(s.sessionId)).toList();
-    final allReadings = await _svc.fetchReadingsForUser(uid, limit: 20000);
+    final allReadings = await _svc.fetchReadingsForUser(uid);
     final readings = allReadings
         .where((r) => r.sessionId != null && sessionIds.contains(r.sessionId))
         .toList();

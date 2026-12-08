@@ -1,11 +1,11 @@
 {
-    "name": "meds_app",
-    "short_name": "meds_app",
+    "name": "MEDS",
+    "short_name": "MEDS",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#F4F6FB",
+    "theme_color": "#6A5AE0",
+    "description": "MEDS: track your emotions with your camera, voice and heart rate, with AI insights.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
