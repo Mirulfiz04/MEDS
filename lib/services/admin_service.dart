@@ -297,7 +297,7 @@ class AdminService implements AdminUsersSource {
       final dominant = counts.entries
           .reduce((a, b) => a.value >= b.value ? a : b)
           .key;
-      final hrValues = rows.where((r) => r.hr > 0).map((r) => r.hr).toList();
+      final hrValues = rows.where((r) => r.hasUsableHr).map((r) => r.hr).toList();
       final avgHr = hrValues.isEmpty
           ? 0
           : (hrValues.reduce((a, b) => a + b) / hrValues.length).round();

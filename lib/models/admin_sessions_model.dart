@@ -115,7 +115,7 @@ class MonitorSessionsData {
                 ..sort((a, b) => b.value.compareTo(a.value)))
               .first
               .key;
-      final hr = rs.where((r) => r.hr > 0).map((r) => r.hr).toList();
+      final hr = rs.where((r) => r.hasUsableHr).map((r) => r.hr).toList();
       final avgBpm =
           hr.isEmpty ? 0 : (hr.reduce((a, b) => a + b) / hr.length).round();
       final lastReadingAt = lastReadingTime(rs);

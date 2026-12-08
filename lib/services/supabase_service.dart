@@ -41,11 +41,12 @@ class SupabaseService implements NotificationRepo {
     required String sensorQuality,
     String? sessionId,
   }) async {
+    final stored = EmotionReading.storable(hr, spo2, sensorQuality);
     await _db.from('emotion_readings').insert({
       'emotion': emotion,
       'confidence': confidence,
-      'hr': hr,
-      'spo2': spo2,
+      'hr': stored.hr,
+      'spo2': stored.spo2,
       'sensor_quality': sensorQuality,
       if (sessionId != null) 'session_id': sessionId,
       'user_id': _db.auth.currentUser?.id,
