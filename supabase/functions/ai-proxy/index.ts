@@ -98,7 +98,7 @@ Deno.serve(async (req: Request) => {
     if (e instanceof Anthropic.APIError) {
       return json({ error: friendlyClaudeError(e.status) }, e.status === 429 ? 429 : 502);
     }
-    return json({ error: (e as Error)?.message ?? "Unexpected error." }, 500);
+    return json({ error: "Unexpected error. Please try again." }, 500);
   }
 });
 
