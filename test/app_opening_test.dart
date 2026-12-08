@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:meds_flutter_no_python/screens/app_opening.dart';
+import 'package:meds_flutter_no_python/widgets/meds_loader.dart';
 
 const _home =
     Directionality(textDirection: TextDirection.ltr, child: Text('home'));
@@ -20,8 +21,10 @@ void main() {
       (tester) async {
     final ready = Completer<Widget>();
     await tester.pumpWidget(AppOpening(ready: ready.future));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump();
     expect(find.text('home'), findsNothing);
+    expect(find.byType(MedsLoader), findsOneWidget);
     ready.complete(_home);
     await tester.pump();
     await tester.pump();
@@ -42,7 +45,8 @@ void main() {
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     final ready = Completer<Widget>();
     await tester.pumpWidget(AppOpening(ready: ready.future));
-    expect(find.bySemanticsLabel('MEDS'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('MEDS.*Loading', dotAll: true)), findsOneWidget);
+    expect(find.byType(MedsLoader), findsOneWidget);
     expect(tester.hasRunningAnimations, isFalse);
     ready.complete(_home);
     await tester.pump();

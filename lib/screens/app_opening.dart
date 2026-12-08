@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../widgets/meds_loader.dart';
 import '../widgets/meds_logo.dart';
 
 /// Plays the MEDS opening animation while [ready] loads, then shows the app.
@@ -120,6 +121,16 @@ class _AppOpeningState extends State<AppOpening>
             ),
           ),
         ),
+        // Startup slower than the animation: keep something moving.
+        if (_played)
+          const Center(
+            child: Padding(
+              padding: EdgeInsets.only(top: 260),
+              child: SizedBox.square(
+                  dimension: 48,
+                  child: MedsLoader(color: Color(0xFF6A5AE0))),
+            ),
+          ),
         // The six steps of a MEDS session, filling in order.
         Positioned(
           left: 0,
