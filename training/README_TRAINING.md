@@ -98,11 +98,7 @@ python train_meds.py
 | `--fine-tune-layers 60` | Unfreeze more of the backbone during phase 2 (default 40). More capacity to adapt; watch for overfitting. |
 | `--epochs-head` / `--epochs-fine` | Train longer. Early-stopping restores the best epoch, so higher is usually safe. |
 | `--dropout 0.4` | More regularization if train ≫ test accuracy. |
-| `--no-tta` | Turn off test-time flip averaging in the reports (it's on by default — matches what the app does at inference). |
-
-Evaluation uses **test-time augmentation** (averages the image with its mirror),
-the same trick `emotion_classifier.dart` uses, so the reported numbers reflect
-the real app.
+| `--tta` | Average each test image with its mirror in the reports. Off by default, because the app does not do this (`ttaEnabled = false` in `emotion_classifier.dart`), so the default numbers match what users get. |
 
 ### Proof-of-training reports (great for your paper)
 

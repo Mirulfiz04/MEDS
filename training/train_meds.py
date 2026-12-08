@@ -501,7 +501,7 @@ def plot_before_after(class_names, old_vals, new_vals, acc_old, acc_new, out_pat
 
 
 def compare_baseline_testset(baseline_bytes, old_labels, val_ds, new_recall, acc_new,
-                             class_order, out_dir):
+                             class_order, out_dir, tta=False):
     """Run the OLD model on the same test set and chart old-vs-new per emotion."""
     indexer = _old_to_class_indexer(old_labels, class_order)
     if len(indexer) != len(class_order) or (indexer < 0).any():
@@ -513,7 +513,8 @@ def compare_baseline_testset(baseline_bytes, old_labels, val_ds, new_recall, acc
     for x, y in val_ds:
         xb = x.numpy()
         probs = runner.predict(xb)
-        probs = (probs + runner.predict(xb[:, :, ::-1, :])) / 2.0   # flip TTA, like the app
+        if tta:
+            probs = (probs + runner.predict(xb[:, :, ::-1, :])) / 2.0   # flip TTA
         y_old.extend(indexer[np.argmax(probs, axis=1)].tolist())
         y_true.extend(np.argmax(np.asarray(y), axis=1).tolist()
                       if np.asarray(y).ndim > 1 else np.asarray(y).tolist())
@@ -543,7 +544,7 @@ def compare_baseline_testset(baseline_bytes, old_labels, val_ds, new_recall, acc
 
 
 def evaluate_myface(model, data_dir, class_names, out_dir,
-                    baseline_bytes=None, old_labels=None):
+                    baseline_bytes=None, old_labels=None, tta=False):
     """If your own face images (myface_*) are in the test set, score them
     separately so you can see how well the model learned YOUR face per emotion.
     If a baseline model is given, also chart old-vs-new for your face."""
@@ -561,7 +562,9 @@ def evaluate_myface(model, data_dir, class_names, out_dir,
     ])
     y = np.array(labels)
     Xf = X[:, :, ::-1, :]   # horizontally-flipped copy for TTA
-    p_new = (model.predict(X, verbose=0) + model.predict(Xf, verbose=0)) / 2.0
+    p_new = model.predict(X, verbose=0)
+    if tta:
+        p_new = (p_new + model.predict(Xf, verbose=0)) / 2.0
     pred = np.argmax(p_new, axis=1)
     overall = float((pred == y).mean())
 
@@ -570,7 +573,9 @@ def evaluate_myface(model, data_dir, class_names, out_dir,
     indexer = _old_to_class_indexer(old_labels, class_names)
     if baseline_bytes is not None and len(indexer) == len(class_names) and not (indexer < 0).any():
         r = TFLiteRunner(baseline_bytes)
-        p_old = (r.predict(X) + r.predict(Xf)) / 2.0
+        p_old = r.predict(X)
+        if tta:
+            p_old = (p_old + r.predict(Xf)) / 2.0
         old_pred = indexer[np.argmax(p_old, axis=1)]
 
     tag = f"{overall * 100:.2f}%"
@@ -621,8 +626,10 @@ def main():
     ap.add_argument("--label-smoothing", type=float, default=0.1,
                     help="0 to disable; helps with FER2013's noisy labels")
     ap.add_argument("--dropout", type=float, default=0.3)
-    ap.add_argument("--no-tta", action="store_true",
-                    help="disable test-time augmentation in the evaluation reports")
+    ap.add_argument("--tta", action="store_true",
+                    help="average each test image with its mirror in the reports. OFF by "
+                         "default because the app does not do this (ttaEnabled=false in "
+                         "emotion_classifier.dart), so the reports match what users get")
     ap.add_argument("--baseline", default=None,
                     help="old .tflite to compare against (default: the model.tflite "
                          "currently in --out, captured before it is overwritten)")
@@ -712,7 +719,7 @@ def main():
           {c: int(n) for c, n in zip(CLASS_ORDER, counts)})
 
     print(f"      Backbone: {args.base} | label-smoothing: {args.label_smoothing} | "
-          f"TTA: {not args.no_tta}")
+          f"TTA in reports: {args.tta}")
     model, base = build_model(len(CLASS_ORDER), base_name=args.base, dropout=args.dropout)
     loss = make_loss(args.label_smoothing, len(CLASS_ORDER))
     metric = keras.metrics.SparseCategoricalAccuracy(name="accuracy")
@@ -750,7 +757,7 @@ def main():
     # ---- Evaluate best + generate proof-of-training reports ----
     print("\n[4/5] Evaluating best checkpoint on the test set...")
     model.load_weights(ckpt)   # global-best weights captured during training
-    tta = not args.no_tta
+    tta = args.tta
 
     reports = os.path.join(LOCAL_OUT, "reports")
     os.makedirs(reports, exist_ok=True)
@@ -785,13 +792,14 @@ def main():
     ba = None
     if baseline_bytes:
         ba_res = compare_baseline_testset(baseline_bytes, baseline_labels, test_ds, recall, acc,
-                                          CLASS_ORDER, reports)
+                                          CLASS_ORDER, reports, tta=tta)
         if ba_res is not None:
             recall_old, acc_old = ba_res
             ba = (recall_old, recall, acc_old, acc)
 
     # 5) how well did it learn YOUR face specifically (new, and old-vs-new)?
-    evaluate_myface(model, args.data, CLASS_ORDER, reports, baseline_bytes, baseline_labels)
+    evaluate_myface(model, args.data, CLASS_ORDER, reports, baseline_bytes, baseline_labels,
+                    tta=tta)
 
     # 6) one combined paper-ready summary page
     plot_summary(history, split, cm, CLASS_ORDER, f1,
