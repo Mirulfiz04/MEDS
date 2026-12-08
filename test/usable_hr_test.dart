@@ -1,8 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:meds_flutter_no_python/models/emotion_reading.dart';
-import 'package:meds_flutter_no_python/models/session_summary.dart';
-import 'package:meds_flutter_no_python/models/detection_session.dart';
 
 EmotionReading reading(int hr, String quality) => EmotionReading.fromJson({
       'id': 1,
