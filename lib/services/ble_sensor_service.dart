@@ -15,7 +15,7 @@ import 'sensor_service.dart';
 /// Why this exists: with the Wi-Fi SoftAP transport the phone has to JOIN the
 /// ESP32 hotspot, which knocks it off the internet — hence the "mobile data on +
 /// Wi-Fi-pinned fetch" workaround. BLE runs alongside normal Wi-Fi, so the phone
-/// keeps its internet (Supabase + Gemini) AND reads the sensor at the same time.
+/// keeps its internet (Supabase + AI features) AND reads the sensor at the same time.
 ///
 /// It is a singleton because a BLE connection is stateful and long-lived: we
 /// scan + connect once, subscribe to the data characteristic, and cache the most
