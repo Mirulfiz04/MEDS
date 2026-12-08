@@ -20,7 +20,7 @@ class SessionAiSummaryCard extends StatefulWidget {
 }
 
 class _SessionAiSummaryCardState extends State<SessionAiSummaryCard> {
-  static const _green = Color(0xFF00DC64);
+  static const _accent = MedsColors.accent;
 
   late String _status = widget.session.aiSummaryStatus;
   late AiInsight? _insight = widget.session.aiSummary;
@@ -79,7 +79,7 @@ class _SessionAiSummaryCardState extends State<SessionAiSummaryCard> {
         children: [
           Row(
             children: [
-              Icon(Icons.auto_awesome, size: 16, color: _green),
+              Icon(Icons.auto_awesome, size: 16, color: _accent),
               SizedBox(width: 6),
               Text('AI SESSION INSIGHT',
                   style: TextStyle(
@@ -111,7 +111,7 @@ class _SessionAiSummaryCardState extends State<SessionAiSummaryCard> {
             SizedBox(
                 height: 18,
                 width: 18,
-                child: MedsLoader(strokeWidth: 2, color: _green)),
+                child: MedsLoader(strokeWidth: 2, color: _accent)),
             SizedBox(width: 12),
             Expanded(child: Text('Generating your AI insight…')),
           ],
@@ -167,8 +167,8 @@ class _SessionAiSummaryCardState extends State<SessionAiSummaryCard> {
             icon: const Icon(Icons.auto_awesome, size: 18),
             label: const Text('Generate AI insight'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: _green,
-              foregroundColor: Colors.black,
+              backgroundColor: _accent,
+              foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 12),
             ),
           ),
