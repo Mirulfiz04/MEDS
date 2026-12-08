@@ -456,7 +456,7 @@ class LiveSessionController extends ChangeNotifier {
 
   SessionAggregates buildAggregates() {
     final dominant = _emotionTally.isEmpty
-        ? 'Neutral'
+        ? '—'
         : _emotionTally.entries.reduce((a, b) => a.value >= b.value ? a : b).key;
     final avgConf = _confidenceCount == 0 ? 0.0 : _confidenceSum / _confidenceCount;
     final avg = _hrSamples.isEmpty
@@ -471,7 +471,9 @@ class LiveSessionController extends ChangeNotifier {
       averageBpm: avg,
       minimumBpm: min,
       maximumBpm: max,
-      finalState: SessionSummary.deriveFinalState(dominant, avg),
+      finalState: _emotionTally.isEmpty
+          ? '—'
+          : SessionSummary.deriveFinalState(dominant, avg),
       cameraQuality: _ratioQuality(_faceFrames, _totalFrames),
       sensorQuality: _ratioQuality(_validSensorFrames, _totalSensorFrames),
       readingsSaved: savedCount,
