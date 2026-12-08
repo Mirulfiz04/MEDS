@@ -123,6 +123,7 @@ check(n === 2, "user reads only own readings");
 n = (await as(B, `select count(*)::int c from public.emotion_readings`)).rows[0].c;
 check(n === 3, "admin reads all readings");
 const extra = (await db.query(`select policyname from pg_policies where tablename = 'emotion_readings'
+  and permissive = 'PERMISSIVE'
   and policyname not in ('readings_select', 'readings_insert', 'readings_delete')`)).rows;
 check(extra.length === 0, "no other policies remain on readings");
 await db.exec(`set role anon`);
@@ -207,5 +208,24 @@ await db.exec(`alter table public.detection_sessions disable trigger sessions_fi
   alter table public.detection_sessions enable trigger sessions_fix_end_time;`);
 await db.exec(readFileSync(`${APP}/supabase_setup_session_times.sql`, "utf8"));
 check((await times(sT)).zero, "an already stored bad row is repaired");
+
+// --- limits and consent date ------------------------------------------------
+await as(A, `update public.profiles set name = repeat('n', 5000), consent_at = '2000-01-01' where id = $1`, [A]);
+p = await one(`select length(name) len, consent_at > now() - interval '1 hour' fresh from public.profiles where id = '${A}'`);
+check(p.len === 100 && p.fresh === true, "long names are cut and consent cannot be back-dated");
+await rejects(A, `insert into public.emotion_readings (emotion, confidence, user_id) values (repeat('e', 33), 0.5, '${A}')`,
+  "oversized emotion text is refused");
+
+// --- blocked users with a still-valid token ---------------------------------
+await db.exec(`update public.profiles set status = 'blocked' where id = '${A}'`);
+await rejects(A, `insert into public.detection_sessions (user_id) values ('${A}')`,
+  "blocked user cannot add data");
+r = await as(A, `delete from public.profiles where id = $1`, [A]);
+r2 = await as(A, `update public.detection_sessions set notes = 'x' where user_id = $1`, [A]);
+check(r.affectedRows === 0 && r2.affectedRows === 0, "blocked user cannot delete the profile or edit rows");
+check(await take(A, "email", 10) === false, "blocked user gets no email or AI allowance");
+await db.exec(`update public.profiles set status = 'blocked' where id = '${B}'`);
+n = (await as(B, `select count(*)::int c from public.profiles`)).rows[0].c;
+check(n === 1, "blocked admin sees only own profile");
 
 console.log("\nALL CHECKS PASSED");

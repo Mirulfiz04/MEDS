@@ -103,7 +103,8 @@ Deno.serve(async (req: Request) => {
 
     return json({ ok: true, sentTo: to }, 200);
   } catch (e) {
-    return json({ error: (e as Error)?.message ?? "Unexpected error." }, 500);
+    console.error(e); // may quote the mail provider; keep it out of the reply
+    return json({ error: "Could not send the email. Please try again later." }, 500);
   }
 });
 

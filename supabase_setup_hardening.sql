@@ -20,15 +20,21 @@ security definer
 set search_path = public
 as $$
 begin
+  -- Cut, not rejected: a rejected name would make sign-up fail.
+  new.name := left(new.name, 100);
   if auth.uid() is null or public.is_admin() then
     return new;
   end if;
   if tg_op = 'INSERT' then
     new.role   := 'user';
     new.status := 'active';
+    new.consent_at := case when new.consent_at is not null then now() end;
   else
     new.role   := old.role;
     new.status := old.status;
+    -- the server records when consent was first given; it cannot be re-dated
+    new.consent_at := coalesce(old.consent_at,
+      case when new.consent_at is not null then now() end);
   end if;
   return new;
 end;
@@ -74,6 +80,36 @@ create trigger profiles_sync_ban
   for each row
   when (old.status is distinct from new.status)
   execute function public.sync_profile_ban();
+
+-- A login token stays valid for up to an hour after a block, so check here too.
+create or replace function public.is_active()
+returns boolean language sql security definer stable set search_path = public as $$
+  select not exists (select 1 from public.profiles
+    where id = auth.uid() and status = 'blocked');
+$$;
+
+create or replace function public.is_admin()
+returns boolean language sql security definer stable set search_path = public as $$
+  select exists (select 1 from public.profiles
+    where id = auth.uid() and role = 'admin' and status is distinct from 'blocked');
+$$;
+
+-- Restrictive policies only narrow access: blocked users keep reading their own
+-- rows but cannot change anything.
+do $$
+declare t text;
+begin
+  foreach t in array array['public.profiles', 'public.detection_sessions',
+    'public.emotion_readings', 'public.notifications', 'storage.objects']
+  loop
+    execute format('drop policy if exists active_insert on %s', t);
+    execute format('drop policy if exists active_update on %s', t);
+    execute format('drop policy if exists active_delete on %s', t);
+    execute format('create policy active_insert on %s as restrictive for insert with check ((select public.is_active()))', t);
+    execute format('create policy active_update on %s as restrictive for update using ((select public.is_active()))', t);
+    execute format('create policy active_delete on %s as restrictive for delete using ((select public.is_active()))', t);
+  end loop;
+end $$;
 
 
 -- 3. FASTER ROW-LEVEL SECURITY --------------------------------
@@ -200,6 +236,7 @@ language plpgsql
 set search_path = public
 as $$
 begin
+  new.notes := left(new.notes, 5000);
   if auth.uid() is not null and not public.is_admin() then
     new.review_note := case when tg_op = 'UPDATE' then old.review_note end;
   end if;
@@ -211,6 +248,12 @@ drop trigger if exists sessions_guard_fields on public.detection_sessions;
 create trigger sessions_guard_fields
   before insert or update on public.detection_sessions
   for each row execute function public.guard_session_fields();
+
+
+-- App labels are a few letters; the API must not accept megabytes.
+alter table public.emotion_readings drop constraint if exists emotion_readings_text_check;
+alter table public.emotion_readings add constraint emotion_readings_text_check
+  check (length(emotion) <= 32 and length(sensor_quality) <= 32) not valid;
 
 
 -- 4. INDEXES FOR THE APP'S REAL QUERIES -----------------------
@@ -268,7 +311,7 @@ declare
   uid  uuid := auth.uid();
   used int;
 begin
-  if uid is null or kind is null or kind not in ('ai', 'email') then
+  if uid is null or not public.is_active() or kind is null or kind not in ('ai', 'email') then
     return false;
   end if;
   -- Callers may ask for less, never more (same numbers as the Edge Functions).
