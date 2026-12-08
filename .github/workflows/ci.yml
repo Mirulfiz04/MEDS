@@ -124,6 +124,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17' # matches android/app/build.gradle.kts
+          cache: gradle # reuse downloaded dependencies; Maven Central rate-limits fresh runners (HTTP 429)
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
