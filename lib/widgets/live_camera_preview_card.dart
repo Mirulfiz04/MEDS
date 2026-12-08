@@ -2,6 +2,7 @@ import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import 'meds_loader.dart';
 
 const Color _accent = MedsColors.accent;
 
@@ -47,7 +48,7 @@ class LiveCameraPreviewCard extends StatelessWidget {
                 color: _accent.withValues(alpha: 0.08),
                 child: Center(
                   child: loading
-                      ? const CircularProgressIndicator(color: _accent)
+                      ? const MedsLoader(color: _accent)
                       : Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [

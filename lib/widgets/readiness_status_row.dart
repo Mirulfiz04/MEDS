@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/session_readiness.dart';
 import '../theme/app_theme.dart';
+import 'meds_loader.dart';
 
 Color _levelColor(BuildContext context, CheckLevel l) => switch (l) {
       CheckLevel.ok => MedsColors.greenDark,
@@ -97,7 +98,7 @@ class ReadinessStatusRow extends StatelessWidget {
       CheckLevel.checking => const SizedBox(
           width: 20,
           height: 20,
-          child: CircularProgressIndicator(strokeWidth: 2)),
+          child: MedsLoader(strokeWidth: 2)),
       CheckLevel.ok => _badge(Icons.check, MedsColors.greenDark),
       CheckLevel.warn => Icon(Icons.warning_amber_rounded, color: color, size: 22),
       CheckLevel.error => _badge(Icons.priority_high, MedsColors.red),

@@ -17,6 +17,7 @@ import 'admin_ai_report_screen.dart';
 import 'admin_emotion_detail_screen.dart';
 import 'admin_performance_detail_screen.dart';
 import 'admin_session_detail_screen.dart';
+import '../../widgets/meds_loader.dart';
 
 /// Admin Insights — platform-wide emotional trends, AI findings and session
 /// performance. State lives in [AdminInsightsViewModel]; data is loaded through
@@ -571,7 +572,7 @@ class _LoadingView extends StatelessWidget {
                       height: 150,
                       child: Center(
                         child:
-                            CircularProgressIndicator(color: MedsColors.purple),
+                            MedsLoader(color: MedsColors.purple),
                       ),
                     ),
                   ),

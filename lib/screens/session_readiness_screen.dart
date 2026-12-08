@@ -16,6 +16,7 @@ import '../widgets/readiness_check_card.dart';
 import '../widgets/readiness_status_row.dart';
 import '../widgets/ui_kit.dart';
 import 'live_session_screen.dart';
+import '../widgets/meds_loader.dart';
 
 const Color _accent = MedsColors.accent;
 
@@ -256,7 +257,7 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
                         ? const SizedBox(
                             height: 18,
                             width: 18,
-                            child: CircularProgressIndicator(
+                            child: MedsLoader(
                                 strokeWidth: 2, color: Colors.white))
                         : const Icon(Icons.play_arrow),
                     label: const Text('Start Session',
@@ -654,7 +655,7 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
                   const SizedBox(
                       width: 20,
                       height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2))
+                      child: MedsLoader(strokeWidth: 2))
                 else if (level == CheckLevel.ok)
                   const Icon(Icons.check_circle, color: MedsColors.greenDark)
                 else if (level == CheckLevel.warn)

@@ -4,6 +4,7 @@ import '../../services/admin_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/ui_kit.dart';
 import '../emotion_analytics_screen.dart';
+import '../../widgets/meds_loader.dart';
 
 class AdminAnalyticsScreen extends StatefulWidget {
   const AdminAnalyticsScreen({super.key});
@@ -55,7 +56,7 @@ class _AdminAnalyticsScreenState extends State<AdminAnalyticsScreen> {
       ),
       body: _loading
           ? const Center(
-              child: CircularProgressIndicator(color: Color(0xFF00DC64)))
+              child: MedsLoader(color: Color(0xFF00DC64)))
           : s == null
               ? const Center(
                   child: Text('Could not load analytics',

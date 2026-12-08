@@ -8,6 +8,7 @@ import '../../services/admin_service.dart';
 import '../../services/supabase_service.dart';
 import '../../widgets/ai_insight_card.dart';
 import '../../widgets/ui_kit.dart';
+import '../../widgets/meds_loader.dart';
 
 /// Admin "AI Session Summary": pick any user's detection session and get an
 /// AI-generated per-session analysis (summary, stress level, trend, tips).
@@ -99,7 +100,7 @@ class _AdminAiSessionScreenState extends State<AdminAiSessionScreen> {
         ],
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: _green))
+          ? const Center(child: MedsLoader(color: _green))
           : _sessions.isEmpty
               ? const Center(
                   child: Text('No sessions yet',
@@ -114,7 +115,7 @@ class _AdminAiSessionScreenState extends State<AdminAiSessionScreen> {
                         const Padding(
                           padding: EdgeInsets.symmetric(vertical: 30),
                           child:
-                              Center(child: CircularProgressIndicator(color: _green)),
+                              Center(child: MedsLoader(color: _green)),
                         )
                       else if (_readings.isEmpty)
                         _infoBanner(

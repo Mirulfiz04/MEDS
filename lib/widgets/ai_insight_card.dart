@@ -6,6 +6,7 @@ import '../services/ai_service.dart';
 import '../services/insight_cache.dart';
 import '../theme/app_theme.dart';
 import 'ui_kit.dart';
+import 'meds_loader.dart';
 
 /// A self-contained card that generates and shows an AI wellness insight
 /// (summary, stress level, trend analysis, recommendations).
@@ -193,7 +194,7 @@ class _AiInsightCardState extends State<AiInsightCard> {
               child: Center(
                 child: Column(
                   children: [
-                    CircularProgressIndicator(color: _green),
+                    MedsLoader(color: _green),
                     SizedBox(height: 12),
                     Text('Analyzing your emotional patterns…',
                         style: TextStyle(color: Colors.grey, fontSize: 13)),

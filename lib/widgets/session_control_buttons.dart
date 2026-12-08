@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import 'meds_loader.dart';
 
 const Color _accent = MedsColors.accent;
 
@@ -53,7 +54,7 @@ class SessionControlButtons extends StatelessWidget {
                   ? const SizedBox(
                       height: 18,
                       width: 18,
-                      child: CircularProgressIndicator(
+                      child: MedsLoader(
                           strokeWidth: 2, color: Colors.white))
                   : const Icon(Icons.stop, size: 20),
               label: const Text('Stop Session'),

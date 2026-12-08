@@ -20,6 +20,7 @@ import 'emotion_analytics_screen.dart';
 import 'session_details_page.dart';
 import 'session_readiness_screen.dart';
 import 'notifications_screen.dart';
+import '../widgets/meds_loader.dart';
 
 /// Purple gradient used by the status hero, matching the dashboard mockup.
 const LinearGradient _statusGradient = LinearGradient(
@@ -975,7 +976,7 @@ class _RecentSessionCard extends StatelessWidget {
             ? const Center(
                 child: Padding(
                   padding: EdgeInsets.all(8),
-                  child: CircularProgressIndicator(color: _accent),
+                  child: MedsLoader(color: _accent),
                 ),
               )
             : const Padding(

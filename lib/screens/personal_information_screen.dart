@@ -4,6 +4,7 @@ import '../theme/app_theme.dart';
 import '../viewmodels/profile_view_model.dart';
 import '../widgets/ui_kit.dart';
 import 'edit_profile_screen.dart';
+import '../widgets/meds_loader.dart';
 
 const Color _accent = MedsColors.accent;
 
@@ -31,7 +32,7 @@ class PersonalInformationScreen extends StatelessWidget {
         builder: (context, _) {
           final p = vm.profile;
           if (p == null) {
-            return const Center(child: CircularProgressIndicator(color: _accent));
+            return const Center(child: MedsLoader(color: _accent));
           }
           return ListView(
             padding: const EdgeInsets.all(16),

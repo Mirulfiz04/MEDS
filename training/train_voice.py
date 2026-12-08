@@ -57,7 +57,7 @@ TOP_DB = 30.0                              # trim(): frames this far below the l
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_DATA = os.path.normpath(os.path.join(HERE, "..", "voice_data"))
-DEFAULT_OUT = os.path.normpath(os.path.join(HERE, "..", "meds_app", "assets"))
+DEFAULT_OUT = os.path.normpath(os.path.join(HERE, "..", "assets"))
 LOCAL_OUT = os.path.join(HERE, "output_voice")
 
 RAVDESS_EMO = {"01": "neutral", "02": "neutral", "03": "happy", "04": "sad",   # 02 = calm
@@ -276,6 +276,11 @@ def tflite_predict(tfl_bytes, X):
 #  Main                                                                        #
 # --------------------------------------------------------------------------- #
 
+def safe_out(out, subset):
+    """A trial (--subset) model must not replace the app's one."""
+    return LOCAL_OUT if subset < 1.0 and out == DEFAULT_OUT else out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default=DEFAULT_DATA)
@@ -285,6 +290,7 @@ def main():
     ap.add_argument("--subset", type=float, default=1.0, help="fraction of TRAIN clips (quick trials)")
     ap.add_argument("--dropout", type=float, default=0.3)
     args = ap.parse_args()
+    args.out = safe_out(args.out, args.subset)
 
     os.makedirs(LOCAL_OUT, exist_ok=True)
     reports = os.path.join(LOCAL_OUT, "reports")

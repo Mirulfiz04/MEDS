@@ -3,6 +3,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../viewmodels/profile_view_model.dart';
 import '../theme/app_theme.dart';
+import '../widgets/meds_loader.dart';
 
 const Color _accent = MedsColors.accent;
 
@@ -203,7 +204,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         ? const SizedBox(
                             height: 20,
                             width: 20,
-                            child: CircularProgressIndicator(
+                            child: MedsLoader(
                                 strokeWidth: 2, color: Colors.white))
                         : const Text('Save Changes'),
                   ),
@@ -232,7 +233,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           backgroundColor: _accent.withValues(alpha: 0.15),
           backgroundImage: hasAvatar ? NetworkImage(url!) : null,
           child: _avatarBusy
-              ? const CircularProgressIndicator(color: _accent)
+              ? const MedsLoader(color: _accent)
               : (hasAvatar
                   ? null
                   : Text(widget.vm.profile?.initials ?? '?',

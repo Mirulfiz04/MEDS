@@ -7,6 +7,7 @@ import '../../services/admin_service.dart';
 import '../../services/ai_service.dart';
 import '../../widgets/insight_bullets.dart';
 import '../../widgets/ui_kit.dart';
+import '../../widgets/meds_loader.dart';
 
 /// Admin "AI Trend Analysis Dashboard": buckets recent readings into weekly or
 /// monthly periods, visualizes positivity per period, and generates an
@@ -157,7 +158,7 @@ class _AdminAiTrendsScreenState extends State<AdminAiTrendsScreen> {
         ],
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: _green))
+          ? const Center(child: MedsLoader(color: _green))
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
@@ -277,7 +278,7 @@ class _AdminAiTrendsScreenState extends State<AdminAiTrendsScreen> {
               padding: EdgeInsets.symmetric(vertical: 20),
               child: Center(
                 child: Column(children: [
-                  CircularProgressIndicator(color: _green),
+                  MedsLoader(color: _green),
                   SizedBox(height: 12),
                   Text('Analyzing the trend…',
                       style: TextStyle(color: Colors.grey, fontSize: 13)),

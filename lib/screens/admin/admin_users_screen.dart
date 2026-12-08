@@ -12,6 +12,7 @@ import '../../widgets/ui_kit.dart';
 import '../emotion_analytics_screen.dart';
 import 'admin_add_user_screen.dart';
 import 'admin_user_detail_screen.dart';
+import '../../widgets/meds_loader.dart';
 
 enum _UserTab { all, active, inactive, blocked }
 
@@ -434,7 +435,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                             const SliverFillRemaining(
                               hasScrollBody: false,
                               child: Center(
-                                  child: CircularProgressIndicator(
+                                  child: MedsLoader(
                                       color: MedsColors.purple)),
                             )
                           else

@@ -5,6 +5,7 @@ import '../../services/admin_service.dart';
 import '../../services/sensor_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/ui_kit.dart';
+import '../../widgets/meds_loader.dart';
 
 enum _Health { checking, ok, warn, fail }
 
@@ -222,7 +223,7 @@ class _CheckRow extends StatelessWidget {
         return const SizedBox(
             height: 18,
             width: 18,
-            child: CircularProgressIndicator(strokeWidth: 2));
+            child: MedsLoader(strokeWidth: 2));
       case _Health.ok:
         return const Icon(Icons.check_circle, color: MedsColors.green);
       case _Health.warn:
