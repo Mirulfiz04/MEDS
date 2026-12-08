@@ -163,16 +163,15 @@ class BleSensorService implements SensorService {
         final adv = r.advertisementData;
         final matches = r.device.platformName == deviceName ||
             adv.advName == deviceName ||
-            (savedId != null && r.device.remoteId.str == savedId) ||
-            adv.serviceUuids.contains(serviceUuid);
+            (savedId != null && r.device.remoteId.str == savedId);
         if (matches && !completer.isCompleted) {
           completer.complete(r.device);
         }
       }
     });
 
-    // Scan unfiltered and match in the callback: more robust than a
-    // service-UUID filter if the ESP32 puts the UUID in the scan response.
+    // Scan unfiltered and match by name or saved id: FFF0 is a vendor default
+    // on many cheap devices, so it doesn't identify ours.
     await FlutterBluePlus.startScan(timeout: _scanTimeout);
 
     return completer.future
