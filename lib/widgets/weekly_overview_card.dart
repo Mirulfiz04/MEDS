@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../models/stress_level.dart';
 import '../models/insights_data.dart';
 import '../theme/app_theme.dart';
 import 'ui_kit.dart';
@@ -45,7 +46,7 @@ class WeeklyOverviewCard extends StatelessWidget {
                     label: 'Best Day',
                     value: data.bestDay ?? '—',
                     sub: data.bestDayStress != null
-                        ? 'Lowest stress · ${data.bestDayStress} / 5'
+                        ? 'Lowest stress · ${stressLevelOfIndex(data.bestDayStress!)}'
                         : '',
                   ),
                 ),

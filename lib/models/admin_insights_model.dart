@@ -4,6 +4,7 @@ import 'admin_sessions_model.dart';
 import 'detection_session.dart';
 import 'emotion_reading.dart';
 import 'insights_data.dart';
+import 'stress_level.dart';
 import 'user_profile.dart';
 
 /// Period selector for the admin Insights screen.
@@ -28,18 +29,18 @@ extension AdminInsightsPeriodInfo on AdminInsightsPeriod {
 }
 
 /// Risk level for an at-risk user.
-enum RiskLevel { high, elevated, low }
+enum RiskLevel { elevated, moderate, low }
 
 extension RiskLevelInfo on RiskLevel {
   String get label => switch (this) {
-        RiskLevel.high => 'High',
         RiskLevel.elevated => 'Elevated',
+        RiskLevel.moderate => 'Moderate',
         RiskLevel.low => 'Low',
       };
 
   int get priority => switch (this) {
-        RiskLevel.high => 2,
-        RiskLevel.elevated => 1,
+        RiskLevel.elevated => 2,
+        RiskLevel.moderate => 1,
         RiskLevel.low => 0,
       };
 }
@@ -304,7 +305,6 @@ class _SessAgg {
 
   String get status => session.status;
   String get aiStatus => session.aiSummaryStatus;
-  String? get aiStress => session.aiSummary?.stressLevel;
 
   /// Same meaning as "Flagged" in the session list.
   bool get isFlagged => activityStatusOf(session) == ActivityStatus.flagged;
@@ -453,27 +453,21 @@ List<RiskUser> _atRiskUsers(List<_SessAgg> valid, List<UserProfile> users) {
     xs.sort((a, b) => b.date.compareTo(a.date));
     final maxStress = xs.map((a) => a.stress100).reduce((a, b) => a > b ? a : b);
     final avgBpm = _mean(xs.map((a) => a.avgBpm));
-    final hasHigh = xs.any((a) => a.aiStress == 'High');
-    final hasElev = xs.any((a) => a.aiStress == 'Elevated');
+    final stress = stressLevelOf(maxStress / 100);
 
     final RiskLevel risk;
-    if (hasHigh || maxStress >= 70 || avgBpm >= 105) {
-      risk = RiskLevel.high;
-    } else if (hasElev || maxStress >= 45 || avgBpm >= 95) {
+    if (stress == 'Elevated' || avgBpm >= 105) {
       risk = RiskLevel.elevated;
+    } else if (stress == 'Moderate' || avgBpm >= 95) {
+      risk = RiskLevel.moderate;
     } else {
       risk = RiskLevel.low;
     }
     if (risk == RiskLevel.low) return;
 
-    final String indicator;
-    if (avgBpm >= 100) {
-      indicator = 'High Heart Rate';
-    } else if (risk == RiskLevel.high) {
-      indicator = 'High Stress';
-    } else {
-      indicator = 'Elevated Stress';
-    }
+    final indicator = avgBpm >= 100 || stress == 'Low'
+        ? 'High Heart Rate'
+        : '$stress Stress';
 
     final profile = byId[userId];
     out.add(RiskUser(

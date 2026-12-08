@@ -20,8 +20,8 @@ class TopAtRiskUsersCard extends StatelessWidget {
   });
 
   static Color riskColor(RiskLevel r) => switch (r) {
-        RiskLevel.high => MedsColors.red,
-        RiskLevel.elevated => MedsColors.amber,
+        RiskLevel.elevated => MedsColors.red,
+        RiskLevel.moderate => MedsColors.amber,
         RiskLevel.low => MedsColors.greenDark,
       };
 

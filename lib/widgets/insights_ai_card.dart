@@ -208,7 +208,7 @@ class _FullInsightSheet extends StatelessWidget {
                 decoration: BoxDecoration(
                     color: color.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(20)),
-                child: Text('Stress level: ${insight.stressLevel}',
+                child: Text('AI estimate: ${insight.stressLevel} stress',
                     style: TextStyle(
                         color: color,
                         fontWeight: FontWeight.bold,

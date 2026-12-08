@@ -199,7 +199,7 @@ class _InsightView extends StatelessWidget {
             children: [
               Icon(Icons.monitor_heart, size: 14, color: color),
               const SizedBox(width: 6),
-              Text('Stress level: ${insight.stressLevel}',
+              Text('AI estimate: ${insight.stressLevel} stress',
                   style: TextStyle(
                       color: color,
                       fontWeight: FontWeight.bold,

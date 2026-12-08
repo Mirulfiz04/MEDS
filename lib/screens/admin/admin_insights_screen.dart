@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../models/stress_level.dart';
 import '../../models/admin_insights_model.dart';
 import '../../theme/app_theme.dart';
 import '../../viewmodels/admin_insights_view_model.dart';
@@ -274,8 +275,8 @@ class _AdminInsightsScreenState extends State<AdminInsightsScreen> {
         icon: Icons.graphic_eq,
         color: MedsColors.purple,
         label: 'Avg Stress Level',
-        value: '${d.avgStress}',
-        unit: '/100',
+        value: stressLevelOf(d.avgStress / 100),
+        unit: '${d.avgStress}%',
         footer: MetricTrendPill(
           percent: d.avgStressDeltaPct,
           hasBaseline: true,

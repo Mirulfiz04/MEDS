@@ -153,12 +153,13 @@ void main() {
     test('3. at-risk users are ranked high-first and filtered', () {
       final d = _populated();
       expect(d.atRiskUsers.length, 3);
-      expect(d.atRiskUsers.first.risk, RiskLevel.high);
-      expect(d.atRiskUsers.first.name, 'Rahul Verma');
+      expect(d.atRiskUsers.first.risk, RiskLevel.elevated);
+      // Rahul (100%) and Priya (50%) are both Elevated: the newest comes first.
+      expect(d.atRiskUsers.first.name, 'Priya Sharma');
       // Aman's elevated heart rate is surfaced as the indicator.
       final aman = d.atRiskUsers.firstWhere((u) => u.userId == 'u3');
       expect(aman.indicator, 'High Heart Rate');
-      expect(aman.risk, RiskLevel.elevated);
+      expect(aman.risk, RiskLevel.moderate);
     });
 
     test('4. session performance reflects real ratios', () {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../models/stress_level.dart';
 import '../models/insights_data.dart';
 import '../theme/app_theme.dart';
 
@@ -30,9 +31,9 @@ class InsightsSummaryCards extends StatelessWidget {
             color: MedsColors.amber,
             label: 'Stress Level',
             value: data.validSessions > 0
-                ? data.stressIndicator.toStringAsFixed(1)
+                ? stressLevelOfIndex(data.stressIndicator)
                 : '--',
-            unit: '/ 5',
+            small: true,
             delta: data.validSessions > 0 ? _Delta(data.stressDeltaPct) : null,
           ),
         ),

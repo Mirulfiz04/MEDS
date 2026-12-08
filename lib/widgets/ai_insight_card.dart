@@ -304,7 +304,7 @@ class _AiInsightCardState extends State<AiInsightCard> {
         children: [
           Icon(Icons.monitor_heart, size: 14, color: color),
           const SizedBox(width: 6),
-          Text('Stress level: $level',
+          Text('AI estimate: $level stress',
               style: TextStyle(
                   color: color, fontWeight: FontWeight.bold, fontSize: 12)),
         ],

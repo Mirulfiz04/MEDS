@@ -1,3 +1,4 @@
+import 'stress_level.dart';
 import 'emotion_reading.dart';
 
 /// One emotion's share of the session.
@@ -111,11 +112,7 @@ class SessionAnalytics {
 
     final stressFrac =
         readings.where((r) => _stressful.contains(r.emotion)).length / total;
-    final stress = stressFrac < 0.25
-        ? 'Low'
-        : stressFrac < 0.5
-            ? 'Moderate'
-            : 'Elevated';
+    final stress = stressLevelOf(stressFrac);
 
     final goodSensor =
         readings.where((r) => _acceptableHr.contains(r.sensorQuality)).length;

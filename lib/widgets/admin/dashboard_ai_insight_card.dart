@@ -49,7 +49,7 @@ class DashboardAiInsightCard extends StatelessWidget {
                         TextStyle(fontWeight: FontWeight.bold, fontSize: 15.5)),
               ),
               if (insight != null && !loading)
-                Pill(text: insight!.stressLevel, color: MedsColors.stress(insight!.stressLevel)),
+                Pill(text: 'AI estimate: ${insight!.stressLevel}', color: MedsColors.stress(insight!.stressLevel)),
             ],
           ),
           const SizedBox(height: 14),
