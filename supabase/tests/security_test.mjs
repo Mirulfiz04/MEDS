@@ -193,6 +193,13 @@ await as(B, `select public.admin_delete_user($1)`, [C]);
 n = (await db.query(`select count(*)::int c from auth.users where id = '${C}'`)).rows[0].c;
 check(n === 0, "admin delete removes the auth login");
 
+// --- limits and consent date ------------------------------------------------
+await as(A, `update public.profiles set name = repeat('n', 5000), consent_at = '2000-01-01' where id = $1`, [A]);
+p = await one(`select length(name) len, consent_at > now() - interval '1 hour' fresh from public.profiles where id = '${A}'`);
+check(p.len === 100 && p.fresh === true, "long names are cut and consent cannot be back-dated");
+await rejects(A, `insert into public.emotion_readings (emotion, confidence, user_id) values (repeat('e', 33), 0.5, '${A}')`,
+  "oversized emotion text is refused");
+
 // --- blocked users with a still-valid token ---------------------------------
 await db.exec(`update public.profiles set status = 'blocked' where id = '${A}'`);
 await rejects(A, `insert into public.detection_sessions (user_id) values ('${A}')`,

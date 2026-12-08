@@ -20,15 +20,21 @@ security definer
 set search_path = public
 as $$
 begin
+  -- Cut, not rejected: a rejected name would make sign-up fail.
+  new.name := left(new.name, 100);
   if auth.uid() is null or public.is_admin() then
     return new;
   end if;
   if tg_op = 'INSERT' then
     new.role   := 'user';
     new.status := 'active';
+    new.consent_at := case when new.consent_at is not null then now() end;
   else
     new.role   := old.role;
     new.status := old.status;
+    -- the server records when consent was first given; it cannot be re-dated
+    new.consent_at := coalesce(old.consent_at,
+      case when new.consent_at is not null then now() end);
   end if;
   return new;
 end;
@@ -230,6 +236,7 @@ language plpgsql
 set search_path = public
 as $$
 begin
+  new.notes := left(new.notes, 5000);
   if auth.uid() is not null and not public.is_admin() then
     new.review_note := case when tg_op = 'UPDATE' then old.review_note end;
   end if;
@@ -241,6 +248,12 @@ drop trigger if exists sessions_guard_fields on public.detection_sessions;
 create trigger sessions_guard_fields
   before insert or update on public.detection_sessions
   for each row execute function public.guard_session_fields();
+
+
+-- App labels are a few letters; the API must not accept megabytes.
+alter table public.emotion_readings drop constraint if exists emotion_readings_text_check;
+alter table public.emotion_readings add constraint emotion_readings_text_check
+  check (length(emotion) <= 32 and length(sensor_quality) <= 32) not valid;
 
 
 -- 4. INDEXES FOR THE APP'S REAL QUERIES -----------------------
