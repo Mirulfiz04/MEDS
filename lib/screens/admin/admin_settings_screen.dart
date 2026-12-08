@@ -17,6 +17,7 @@ import '../notifications_screen.dart';
 import '../privacy_security_screen.dart';
 import 'admin_info_screen.dart';
 import 'admin_status_screen.dart';
+import '../../widgets/meds_loader.dart';
 
 const String _twoFaPrefKey = 'admin_2fa_enabled';
 
@@ -151,7 +152,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                       const Padding(
                         padding: EdgeInsets.symmetric(vertical: 60),
                         child: Center(
-                            child: CircularProgressIndicator(
+                            child: MedsLoader(
                                 color: MedsColors.purple)),
                       )
                     else ...[

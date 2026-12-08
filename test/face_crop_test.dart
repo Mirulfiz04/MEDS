@@ -67,6 +67,16 @@ void main() {
     expect((rolled.width, rolled.height), (plain.width, plain.height));
   });
 
+  test('the model input is resized bilinearly, not nearest', () {
+    final img = imglib.Image(width: 2, height: 2, numChannels: 3);
+    for (var y = 0; y < 2; y++) {
+      img.setPixelRgb(1, y, 255, 255, 255); // black column, white column
+    }
+    final out = resizeFace(img, 8);
+    expect((out.width, out.height), (8, 8));
+    expect(out.any((p) => p.r > 0 && p.r < 255), isTrue);
+  });
+
   test('a crop under 8 px is rejected', () {
     expect(cropFace(_eyes(0), const Rect.fromLTWH(10, 10, 4, 4), margin: 1.4),
         isNull);
