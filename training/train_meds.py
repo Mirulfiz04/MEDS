@@ -19,7 +19,7 @@ ROC curves + AUC, top-2 accuracy, before/after vs the old model, own-face
 accuracy, and a combined summary dashboard.
 
 Run (from training/, inside the Python 3.11 venv):
-  python train_meds.py                       # full run, writes into ../meds_app/assets
+  python train_meds.py                       # full run, writes into ../assets
   python train_meds.py --safe                # laptop overheating/crashing? use this
   python train_meds.py --threads 4           # cap CPU cores (cooler) at full data
   python train_meds.py --base mobilenetv3large   # more accurate, a bit bigger
@@ -50,7 +50,7 @@ CLASS_ORDER = ["angry", "disgust", "fear", "happy", "neutral", "sad", "surprise"
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_DATA = os.path.normpath(os.path.join(HERE, "..", "fer2013_clean"))  # build_clean_dataset.py
-DEFAULT_OUT = os.path.normpath(os.path.join(HERE, "..", "meds_app", "assets"))
+DEFAULT_OUT = os.path.normpath(os.path.join(HERE, "..", "assets"))
 LOCAL_OUT = os.path.join(HERE, "output")
 
 
@@ -694,6 +694,11 @@ def main():
         base_labels = args.baseline_labels or os.path.join(args.out, "labels.txt")
         baseline_bytes, baseline_labels = capture_baseline(base_model, base_labels)
 
+    # A trial model must not replace the app's one (the baseline above is still read from it).
+    if args.subset < 1.0 and args.out == DEFAULT_OUT:
+        args.out = LOCAL_OUT
+        print(f"      Trial run (--subset): the app's model is left alone, writing to {LOCAL_OUT}")
+
     print("[1/5] Loading datasets...")
     # Validation (early stopping / best-epoch pick / LR schedule) comes out of TRAIN,
     # so the test set is used exactly once: the final report.
@@ -849,7 +854,7 @@ def main():
     print(f"\n[done] Wrote model.tflite ({size_mb:.1f} MB) + labels.txt to:")
     print(f"       {args.out}   (your Flutter app)")
     print(f"       {LOCAL_OUT} (local backup)")
-    print("\nNext: rebuild the app.  cd ../meds_app && flutter clean && flutter run")
+    print("\nNext: rebuild the app.  cd .. && flutter clean && flutter run")
 
 
 if __name__ == "__main__":
