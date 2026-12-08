@@ -5,9 +5,9 @@
   No Python, no COM13 needed at runtime.
 
   Phone connection (Access-Point mode — the ESP32 is its own hotspot):
-  1. Upload this sketch to ESP32.
+  1. Copy secrets.example.h to secrets.h, set a password, upload to ESP32.
   2. On the PHONE: keep MOBILE DATA ON (for the cloud), then connect Wi-Fi to:
-       MEDS_ESP32   (OPEN network — NO password)
+       MEDS_ESP32   (with the password from secrets.h)
      Android/iOS keeps using mobile data for the internet because this hotspot
      has none — so the sensor (Wi-Fi) and Supabase (mobile data) both work at
      once. Tap "Stay connected" / "Keep" if the phone warns of no internet.
@@ -28,9 +28,10 @@
 #include "MAX30105.h"
 #include "heartRate.h"
 #include "spo2_algorithm.h"
+#include "secrets.h"  // defines AP_PASS; see secrets.example.h
 
 const char* AP_SSID = "MEDS_ESP32";
-const char* AP_PASS = "12345678";
+static_assert(sizeof(AP_PASS) >= 9, "Set AP_PASS in secrets.h (8 or more characters)");
 
 WebServer server(80);
 MAX30105 particleSensor;
@@ -101,7 +102,6 @@ void handleData() {
   json += ",\"rate_count\":" + String(currentRateCount);
   json += ",\"millis\":" + String(millis());
   json += "}";
-  server.sendHeader("Access-Control-Allow-Origin", "*");
   server.send(200, "application/json", json);
 }
 
@@ -328,16 +328,11 @@ void setup() {
   //      the heart-rate sensor is unplugged or faulty. ----
   WiFi.mode(WIFI_AP);
 
-  // OPEN hotspot (NO password). Phones/PCs often pop "incorrect password" for
-  // MEDS_ESP32 even when the password is right -- it's really the WPA2 4-way
-  // handshake failing on this tiny SoftAP (or a brownout during it). An open
-  // AP skips that handshake entirely, so it connects on the first try.
-  // Args: ssid, password(NULL=open), channel 1, hidden=0, max 4 clients.
-  WiFi.softAP(AP_SSID, NULL, 1, 0, 4);
-
-  // --- Prefer a PASSWORD instead? Comment the line above and use this one
-  //     (only do this if open mode connects fine first): ---
-  // WiFi.softAP(AP_SSID, AP_PASS, 1, 0, 4);
+  // WPA2 hotspot. Args: ssid, password, channel 1, hidden=0, max 4 clients.
+  // If phones report "incorrect password" with the right one, it is usually the
+  // WPA2 handshake failing on a brownout: see the two settings below and try a
+  // better USB cable or port.
+  WiFi.softAP(AP_SSID, AP_PASS, 1, 0, 4);
 
   // Keep the Wi-Fi radio awake. Modem sleep is a common cause of dropped
   // connections and failed/`incorrect password` handshakes on ESP32 SoftAPs.

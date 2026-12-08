@@ -11,7 +11,7 @@ Two sketches, same sensor logic and JSON:
 | Sketch | Transport | Use when |
 |---|---|---|
 | [emotion_detection_system_ble/](emotion_detection_system_ble/) | Bluetooth LE (NimBLE), name `MEDS_ESP32` | **Recommended.** Phone keeps its normal internet. |
-| [emotion_detection_system/](emotion_detection_system/) | Open Wi-Fi hotspot `MEDS_ESP32`, `http://192.168.4.1/data` | Phone without BLE, or debugging in a browser. |
+| [emotion_detection_system/](emotion_detection_system/) | Wi-Fi hotspot `MEDS_ESP32` (WPA2), `http://192.168.4.1/data` | Phone without BLE, or debugging in a browser. |
 
 ## Parts (BOM)
 
@@ -53,16 +53,18 @@ from 5 V unless your module has its own regulator.
 5. Open **Serial Monitor** (115200 baud): it prints `BLE advertising as
    MEDS_ESP32` (or the hotspot IP) and each status change.
 
-No passwords or keys are needed. If you add any (e.g. a hotspot password), put
-them in a `secrets.h` next to the sketch — `hardware/**/secrets.h` is gitignored.
+**Wi-Fi sketch only:** before uploading, copy
+`emotion_detection_system/secrets.example.h` to `secrets.h` in the same folder
+and set `AP_PASS` (8 or more characters). `secrets.h` is gitignored — never
+commit it. The BLE sketch needs no password.
 
 ## Connecting the app
 
 - **Bluetooth (recommended):** app **Settings → Sensor → Bluetooth → Scan &
   connect**. Physical phone only (no emulator). The phone keeps its internet.
-- **Wi-Fi hotspot:** keep mobile data on, join the open `MEDS_ESP32` Wi-Fi,
-  address `192.168.4.1` (tap "Stay connected" if the phone warns of no
-  internet). The hotspot has no password: anyone nearby could read the readings.
+- **Wi-Fi hotspot:** keep mobile data on, join the `MEDS_ESP32` Wi-Fi with your
+  password, address `192.168.4.1` (tap "Stay connected" if the phone warns of no
+  internet).
 - Router (station) mode is not supported by the current sketches.
 
 ## Troubleshooting
@@ -77,5 +79,6 @@ them in a `secrets.h` next to the sketch — `hardware/**/secrets.h` is gitignor
 | **SpO2 never shows** | Valid range is 85–100 %; poor contact produces invalid values that are hidden. |
 | App can't find `MEDS_ESP32` | Turn on phone Bluetooth and allow Nearby devices; power-cycle the ESP32; close other apps connected to it. |
 | BLE connects but no data | Open the BLE debug panel in Settings. Cut-off JSON = MTU problem (PROTOCOL.md §5). |
+| "Incorrect password" with the right password | Often a brownout during the Wi-Fi handshake: use a shorter data cable or a powered USB port. |
 | Wi-Fi mode times out | Phone must be joined to the `MEDS_ESP32` hotspot; address `192.168.4.1` in Settings. |
 | Upload: compile errors in BLE callbacks | Install NimBLE-Arduino 2.x, not 1.x. |

@@ -63,12 +63,11 @@ jumps over 15 bpm (18 bpm for the first 4 readings) are rejected.
 
 ## 3. Wi-Fi transport
 
-- `GET http://192.168.4.1/data` → `200`, `Content-Type: application/json`,
-  `Access-Control-Allow-Origin: *`. Any other status is an error. `GET /` is a
-  plain status page.
+- `GET http://192.168.4.1/data` → `200`, `Content-Type: application/json`. Any
+  other status is an error. `GET /` is a plain status page. No CORS headers.
 - Plain HTTP (the app allows cleartext for this).
-- **SoftAP only:** the ESP32 makes an **open** hotspot `MEDS_ESP32` (no
-  password, channel 1, max 4 clients), always `192.168.4.1`. The phone keeps
+- **SoftAP only:** the ESP32 makes a WPA2 hotspot `MEDS_ESP32` (password from
+  `secrets.h`, channel 1, max 4 clients), always `192.168.4.1`. The phone keeps
   mobile data on for Supabase; on Android the app pins the request to Wi-Fi.
 - The app's Settings also mention a router IP (`192.168.1.50`, station mode).
   The current sketch does not support station mode; that hint is from an older
@@ -107,9 +106,6 @@ cache, and then uses the newest notification.
 4. **HR range differs.** Firmware accepts `hr` up to 150 bpm; the app accepts
    the main `hr` only up to 120 (higher values may be halved as a double count).
    Fine for resting users; exercise-level HR is filtered out.
-5. **Open hotspot.** The Wi-Fi sketch's hotspot has no password, so anyone
-   nearby can join and read the live HR/SpO2. Prefer BLE, or enable the
-   commented-out `WiFi.softAP(AP_SSID, AP_PASS, ...)` line with a real password.
 
 Checked against the sketches in this folder (copied from the user's local MEDS
 project, file dates 23 Jun). Not yet checked on a real board this round.
