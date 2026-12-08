@@ -208,4 +208,15 @@ check(Object.values(left).every((v) => v === 0), "delete_my_account removes logi
 n = (await db.query(`select count(*)::int c from auth.users where id = '${B}'`)).rows[0].c;
 check(n === 1, "delete_my_account leaves other users alone");
 
+// --- 8. re-running hardening after the fixes must not undo them --------------
+// (AI_SETUP.md tells people to run supabase_setup_hardening.sql; it says safe to re-run.)
+const D = "00000000-0000-0000-0000-00000000000d";
+await db.exec(`insert into auth.users (id, email, raw_user_meta_data) values ('${D}','d@x.io','{}')`);
+await db.exec(readFileSync(`${APP}/supabase_setup_hardening.sql`, "utf8"));
+await as(D, `update public.profiles set email = 'b@x.io' where id = $1`, [D]);
+p = await one(`select email from public.profiles where id = '${D}'`);
+check(p.email === "d@x.io", "re-running hardening keeps the profile email lock");
+n = (await as(D, `select count(*)::int c from storage.objects where bucket_id = 'avatars'`)).rows[0].c;
+check(n === 0, "re-running hardening keeps avatar listing limited to own folder");
+
 console.log("\nALL CHECKS PASSED");

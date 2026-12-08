@@ -23,6 +23,9 @@ begin
   if auth.uid() is null or public.is_admin() then
     return new;
   end if;
+  -- The profile email always equals the login email (review B2); kept here so
+  -- re-running this file never removes the lock.
+  new.email := (select u.email from auth.users u where u.id = new.id);
   if tg_op = 'INSERT' then
     new.role   := 'user';
     new.status := 'active';

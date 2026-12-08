@@ -94,10 +94,10 @@ alter table public.emotion_readings
   add column if not exists sensor_source text;
 
 alter table public.emotion_readings drop constraint if exists emotion_readings_values_check;
+-- No hr / spo2 limits: the app swallows save errors, so a rejected sensor
+-- glitch would lose the whole reading without anyone noticing.
 alter table public.emotion_readings add constraint emotion_readings_values_check check (
   confidence between 0 and 100
-  and (hr is null or hr between 0 and 300)
-  and (spo2 is null or spo2 between 0 and 100)
 ) not valid;
 
 alter table public.emotion_readings drop constraint if exists emotion_readings_source_check;
