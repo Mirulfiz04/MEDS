@@ -9,6 +9,12 @@ import 'notification_service.dart';
 import 'paged_fetch.dart';
 import 'trend_service.dart';
 
+/// An update that named a column this database doesn't have (Postgres, or
+/// PostgREST's schema cache).
+bool isMissingColumn(Object error) =>
+    error is PostgrestException &&
+    (error.code == '42703' || error.code == 'PGRST204');
+
 class SupabaseService implements NotificationRepo {
   static const _url = 'https://vcgbfnuopsiraxhgwtgb.supabase.co';
   static const _anonKey = 'sb_publishable_jVLJSCTp5pCBb6J8vCkROg_dvHLGV5B';
@@ -146,7 +152,8 @@ class SupabaseService implements NotificationRepo {
         ...base,
         ...aggregates.toUpdateJson(),
       }).eq('session_id', sessionId);
-    } catch (_) {
+    } catch (e) {
+      if (!isMissingColumn(e)) rethrow;
       // The summary columns may not exist yet (supabase_setup_session_summary.sql
       // not run). Fall back to marking the session completed so data isn't lost.
       await _db
@@ -250,13 +257,18 @@ class SupabaseService implements NotificationRepo {
     }
   }
 
-  /// Deletes a session and its readings (own row via RLS; admins via the admin
-  /// policy). Returns true on success.
+  /// Deletes a session and its readings. Returns true only if the session row
+  /// really went: a delete that row-level security filters out still "succeeds"
+  /// with no rows (today only the owner may delete).
   Future<bool> deleteSessionAndReadings(String sessionId) async {
     try {
       await _db.from('emotion_readings').delete().eq('session_id', sessionId);
-      await _db.from('detection_sessions').delete().eq('session_id', sessionId);
-      return true;
+      final deleted = await _db
+          .from('detection_sessions')
+          .delete()
+          .eq('session_id', sessionId)
+          .select('session_id');
+      return deleted.isNotEmpty;
     } catch (_) {
       return false;
     }
