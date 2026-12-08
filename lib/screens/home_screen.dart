@@ -248,7 +248,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (elevated) return positive ? 'Excited' : 'Stressed';
     if (emotion == 'Neutral') return 'Calm';
     if (positive) return 'Content';
-    return 'Low';
+    return 'Low Mood';
   }
 
   @override
@@ -552,7 +552,7 @@ class _StatusCard extends StatelessWidget {
         ? '—'
         : (emotion == 'Neutral'
             ? 'Calm'
-            : (emotion == 'Happy' || emotion == 'Surprise' ? 'Content' : 'Low'));
+            : (emotion == 'Happy' || emotion == 'Surprise' ? 'Content' : 'Low Mood'));
 
     return Container(
       padding: const EdgeInsets.all(18),

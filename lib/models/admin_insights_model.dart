@@ -1,5 +1,6 @@
 import 'package:intl/intl.dart';
 
+import 'admin_sessions_model.dart';
 import 'detection_session.dart';
 import 'emotion_reading.dart';
 import 'insights_data.dart';
@@ -305,8 +306,8 @@ class _SessAgg {
   String get aiStatus => session.aiSummaryStatus;
   String? get aiStress => session.aiSummary?.stressLevel;
 
-  bool get isFlagged =>
-      aiStatus == 'failed' || aiStress == 'High' || aiStress == 'Elevated';
+  /// Same meaning as "Flagged" in the session list.
+  bool get isFlagged => activityStatusOf(session) == ActivityStatus.flagged;
 
   factory _SessAgg.of(DetectionSession s, List<EmotionReading> rs) {
     final facial =
@@ -552,9 +553,8 @@ String _aiText({
       ? ''
       : ', peaking on $highestStressDay';
   final flaggedText = flagged == 0
-      ? 'No sessions were flagged for high stress indicators or irregular '
-          'heart-rate readings.'
-      : '$flagged session${flagged == 1 ? ' was' : 's were'} flagged for high '
-          'stress indicators or irregular heart-rate readings.';
+      ? 'No sessions were flagged.'
+      : '$flagged session${flagged == 1 ? ' was' : 's were'} flagged '
+          '(cancelled, or the AI summary failed).';
   return 'Average stress levels $direction across the period$peak. $flaggedText';
 }

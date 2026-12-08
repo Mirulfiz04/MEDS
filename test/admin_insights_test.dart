@@ -75,7 +75,7 @@ DetectionSession _session(
     _session('s2', 'u2', DateTime(2026, 6, 20, 9, 58),
         aiStatus: 'completed', aiStress: 'Elevated'),
     _session('s3', 'u3', DateTime(2026, 6, 20, 9, 31)),
-    _session('s4', 'u2', DateTime(2026, 6, 18, 8)),
+    _session('s4', 'u2', DateTime(2026, 6, 18, 8), aiStatus: 'failed'),
   ];
   final readings = <EmotionReading>[
     ..._readings('s1', 'Angry', 90, 4, base: DateTime(2026, 6, 19, 10, 23)),
@@ -139,7 +139,7 @@ void main() {
       expect(d.avgBpm, 89); // mean of 90,85,102,80
       expect(d.dominantEmotion, 'Neutral');
       expect(d.dominantPercent, 50);
-      expect(d.flagged, 2); // s1 High + s2 Elevated
+      expect(d.flagged, 1); // s4: its AI summary failed
       expect(d.hasData, isTrue);
     });
 
