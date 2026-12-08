@@ -152,7 +152,7 @@ reviewer = the lead/owner, deploys only from `v*` tags). Prod secrets
 
 **Branch protection on `main` [E]:**
 - No direct pushes or force-pushes; changes go through PRs.
-- Required checks, matched by **exact job name** (a misspelled name makes PRs wait forever): `Flutter app (analyze + tests)`, `Training scripts (self-checks)`, `Supabase Edge Functions (type check)`. `web.yml` now builds on pull requests too (`Web app (build)`); add it to this list once it has passed on a PR.
+- Required checks, matched by **exact job name** (a misspelled name makes PRs wait forever): `Flutter app (analyze + tests)`, `Training scripts (self-checks)`, `Supabase Edge Functions (type check)`, `Build iOS (compile check, no signing)`. `web.yml` now builds on pull requests too (`Web app (build)`); add it to this list once it has passed on a PR.
 - Branch must be up to date before merging.
 - Required review: **1 approval if the team has 2+ people.** With a single owner,
   GitHub doesn't let you approve your own PR, so either skip required review or
