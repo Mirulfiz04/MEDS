@@ -1166,7 +1166,7 @@ class _WeeklyTrendsCard extends StatelessWidget {
             children: [
               _legend(context, const Color(0xFF7C6BF0), 'Avg. Heart Rate (BPM)'),
               const SizedBox(width: 16),
-              _legend(context, const Color(0xFF1FB57F), 'Stress Level (1-5)'),
+              _legend(context, const Color(0xFF1FB57F), 'Stress level'),
             ],
           ),
           const SizedBox(height: 14),
@@ -1234,11 +1234,11 @@ class _WeeklyTrendsCard extends StatelessWidget {
           sideTitles: SideTitles(
             showTitles: true,
             interval: (top - 40) / 4,
-            reservedSize: 18,
+            reservedSize: 28,
             getTitlesWidget: (v, _) {
               if (v < 40 || v > top) return const SizedBox.shrink();
-              final stressVal = ((v - 40) / (top - 40) * 4 + 1).round();
-              return Text('$stressVal', style: muted);
+              final index = ((v - 40) / (top - 40) * 4 + 1).round();
+              return Text(stressAxisLabel(index), style: muted);
             },
           ),
         ),
