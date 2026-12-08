@@ -104,7 +104,8 @@ class VoiceClassifier {
     _isolate = null;
     _interpreter = null;
     // Free the native model only after a run still in flight has read it.
-    (_running ?? Future<void>.value()).whenComplete(() async {
+    // A failed run was already reported by classify(); don't rethrow it here.
+    (_running ?? Future<void>.value()).catchError((_) {}).whenComplete(() async {
       await isolate?.close();
       interpreter?.close();
     });
