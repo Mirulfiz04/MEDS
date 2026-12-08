@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:meds_flutter_no_python/theme/app_theme.dart';
+import 'package:meds_flutter_no_python/models/emotion_result.dart';
 import 'package:meds_flutter_no_python/models/session_readiness.dart';
+import 'package:meds_flutter_no_python/services/baseline_emotion_probe.dart';
 import 'package:meds_flutter_no_python/services/baseline_history_service.dart';
 import 'package:meds_flutter_no_python/services/baseline_measurement_service.dart';
 import 'package:meds_flutter_no_python/services/device_check_service.dart';
@@ -289,4 +291,61 @@ void main() {
     expect(c.state.voiceTest, VoiceTest.tooQuiet);
     expect(c.canStart, isTrue);
   });
+
+  test('a face is reported only when the camera really sees one', () async {
+    for (final seen in [true, false]) {
+      final probe = _FaceProbe(seen);
+      final c = SessionReadinessController(
+        deviceService: MockDeviceCheckService(),
+        baselineService: const MockBaselineMeasurementService(),
+        emotionProbe: probe,
+      );
+      await fullyReady(c);
+      expect(c.state.faceVisible, seen);
+      expect(c.state.faceWarning, !seen);
+      expect(c.canStart, isTrue); // a warning, never a block
+      expect(probe.open, isFalse);
+    }
+  });
+
+  test('releasing the camera waits for the face check to let go', () async {
+    final probe = _FaceProbe(false, delay: const Duration(milliseconds: 20));
+    final c = SessionReadinessController(
+      deviceService: MockDeviceCheckService(),
+      baselineService: const MockBaselineMeasurementService(),
+      emotionProbe: probe,
+    );
+    final checks = c.runChecks();
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    await c.releaseCamera();
+    expect(probe.open, isFalse);
+    expect(probe.samples, 1); // it gave up instead of looking again
+    await checks;
+    expect(probe.open, isFalse);
+  });
+}
+
+class _FaceProbe implements BaselineEmotionProbe {
+  _FaceProbe(this.seesFace, {this.delay = Duration.zero});
+  final bool seesFace;
+  final Duration delay;
+  bool open = false;
+  int samples = 0;
+
+  @override
+  Future<void> start() async => open = true;
+  @override
+  Future<EmotionResult?> sample() async {
+    samples++;
+    await Future<void>.delayed(delay);
+    return seesFace
+        ? const EmotionResult(
+            label: 'Neutral', confidence: 90, probabilities: [1])
+        : null;
+  }
+
+  @override
+  Future<void> stop() async => open = false;
+  @override
+  Future<void> dispose() async => open = false;
 }

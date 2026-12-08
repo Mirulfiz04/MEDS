@@ -33,6 +33,8 @@ class SessionReadinessController extends ChangeNotifier {
   bool _sensorBusy = false; // guards against overlapping sensor reads
   bool _disposed = false;
   Future<void>? _baselineRun; // the in-flight measurement, if any
+  Future<void>? _faceLook; // the face check, while it is using the camera
+  bool _released = false; // the camera now belongs to the live session
 
   SessionReadinessController({
     required this.deviceService,
@@ -171,8 +173,43 @@ class SessionReadinessController extends ChangeNotifier {
     final c = await deviceService.checkCamera();
     state
       ..cameraPermission = c.permission
-      ..cameraConnection = c.connection
-      ..faceVisibility = c.face;
+      ..cameraConnection = c.connection;
+    final canLook = emotionProbe != null &&
+        state.cameraPermissionReady &&
+        state.cameraConnected;
+    if (!canLook) state.faceVisibility = c.face;
+    _notify();
+    if (canLook) {
+      _released = false;
+      await _checkFace();
+    }
+  }
+
+  /// Looks through the camera for a face. The baseline uses the same probe, so
+  /// the two take turns.
+  Future<void> _checkFace() async {
+    while (_baselineRun != null) {
+      await _baselineRun;
+    }
+    if (_released || _disposed || !state.useCamera) return;
+    await (_faceLook ??= _lookForFace().whenComplete(() => _faceLook = null));
+  }
+
+  Future<void> _lookForFace() async {
+    final probe = emotionProbe!;
+    var seen = false;
+    try {
+      await probe.start();
+      // A few tries: the first frames are often dark while exposure settles.
+      for (var i = 0; i < 3 && !seen && !_released && !_disposed; i++) {
+        seen = await probe.sample() != null;
+      }
+    } finally {
+      await probe.stop();
+    }
+    if (_released) return;
+    state.faceVisibility =
+        seen ? FaceVisibility.detected : FaceVisibility.notVisible;
     _notify();
   }
 
@@ -249,6 +286,7 @@ class SessionReadinessController extends ChangeNotifier {
       ..baselineCalmness = BaselineCalmness.unknown;
     _notify();
     try {
+      await _faceLook;
       final result = await baselineService.measure(
         // The probe opens the front camera: never with Face off.
         emotionProbe: state.useCamera ? emotionProbe : null,
@@ -286,6 +324,8 @@ class SessionReadinessController extends ChangeNotifier {
   /// pipe" on the emulator's single camera. Call before navigating away. The
   /// model stays loaded and is freed in [dispose]; safe to call more than once.
   Future<void> releaseCamera() async {
+    _released = true;
+    await _faceLook;
     await emotionProbe?.stop();
   }
 
@@ -300,7 +340,13 @@ class SessionReadinessController extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     stopLiveSensorDetection();
-    emotionProbe?.dispose();
+    // Not while the face check is mid-frame: it would close the model under it.
+    final look = _faceLook;
+    if (look == null) {
+      emotionProbe?.dispose();
+    } else {
+      look.whenComplete(() => emotionProbe?.dispose());
+    }
     super.dispose();
   }
 }
