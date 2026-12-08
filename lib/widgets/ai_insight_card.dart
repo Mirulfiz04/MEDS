@@ -180,8 +180,8 @@ class _AiInsightCardState extends State<AiInsightCard> {
               const Icon(Icons.auto_awesome, size: 16, color: _green),
               const SizedBox(width: 6),
               Text(widget.title,
-                  style: const TextStyle(
-                      color: Colors.grey,
+                  style: TextStyle(
+                      color: MedsColors.mutedOf(context),
                       fontWeight: FontWeight.bold,
                       fontSize: 12,
                       letterSpacing: 1)),
@@ -189,7 +189,7 @@ class _AiInsightCardState extends State<AiInsightCard> {
           ),
           const SizedBox(height: 12),
           if (_loading)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 20),
               child: Center(
                 child: Column(
@@ -197,7 +197,7 @@ class _AiInsightCardState extends State<AiInsightCard> {
                     MedsLoader(color: _green),
                     SizedBox(height: 12),
                     Text('Analyzing your emotional patterns…',
-                        style: TextStyle(color: Colors.grey, fontSize: 13)),
+                        style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13)),
                   ],
                 ),
               ),
@@ -217,7 +217,7 @@ class _AiInsightCardState extends State<AiInsightCard> {
           ] else ...[
             Text(
               widget.emptyHint,
-              style: const TextStyle(color: Colors.grey, fontSize: 13),
+              style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13),
             ),
             if (_error != null) ...[
               const SizedBox(height: 10),

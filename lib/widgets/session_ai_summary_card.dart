@@ -78,12 +78,12 @@ class _SessionAiSummaryCardState extends State<SessionAiSummaryCard> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            children: const [
+            children: [
               Icon(Icons.auto_awesome, size: 16, color: _green),
               SizedBox(width: 6),
               Text('AI SESSION INSIGHT',
                   style: TextStyle(
-                      color: Colors.grey,
+                      color: MedsColors.mutedOf(context),
                       fontWeight: FontWeight.bold,
                       fontSize: 12,
                       letterSpacing: 1)),
@@ -92,10 +92,10 @@ class _SessionAiSummaryCardState extends State<SessionAiSummaryCard> {
           const SizedBox(height: 12),
           _content(),
           const SizedBox(height: 10),
-          const Text(
+          Text(
             'This is a wellness insight to support self-awareness — not a medical '
             'diagnosis.',
-            style: TextStyle(color: Colors.grey, fontSize: 12),
+            style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12),
           ),
         ],
       ),
@@ -104,7 +104,7 @@ class _SessionAiSummaryCardState extends State<SessionAiSummaryCard> {
 
   Widget _content() {
     if (_busy || _status == 'processing') {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.symmetric(vertical: 16),
         child: Row(
           children: [
@@ -154,10 +154,10 @@ class _SessionAiSummaryCardState extends State<SessionAiSummaryCard> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Get an AI summary of how you felt during this session, with trends '
           'and a few personalized wellness tips.',
-          style: TextStyle(color: Colors.grey, fontSize: 13),
+          style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13),
         ),
         const SizedBox(height: 12),
         SizedBox(

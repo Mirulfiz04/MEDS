@@ -550,10 +550,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   List<Widget> _buildWifiSensor() {
     return [
-      const Text(
+      Text(
         'ESP32 heart-rate sensor address. Join the MEDS_ESP32 Wi-Fi '
         'on this phone, then use 192.168.4.1.',
-        style: TextStyle(color: Colors.grey, fontSize: 12),
+        style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12),
       ),
       const SizedBox(height: 12),
       Row(
@@ -601,11 +601,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   List<Widget> _buildBleSensor() {
     return [
-      const Text(
+      Text(
         'Connect to the ESP32 over Bluetooth LE. The phone keeps its normal '
         'Wi-Fi/internet, so no mobile-data workaround is needed. Requires a '
         'physical phone — Bluetooth does not work on the emulator.',
-        style: TextStyle(color: Colors.grey, fontSize: 12),
+        style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12),
       ),
       const SizedBox(height: 12),
       SizedBox(
@@ -629,7 +629,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         Text(
           'Saved device: '
           '${sensorConfig.bleDeviceName ?? sensorConfig.bleDeviceId}',
-          style: const TextStyle(color: Colors.grey, fontSize: 12),
+          style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12),
         ),
       ],
       if (_bleStatus != null) ...[
@@ -643,12 +643,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   List<Widget> _buildSimulatedSensor() {
     return [
-      const Text(
+      Text(
         'Generates realistic fake heart-rate data — no hardware needed. Use '
         'this to demo or develop the full flow on the Android emulator, where '
         'real Wi-Fi/Bluetooth sensors can\'t connect. Live sessions, baseline '
         'and AI insights all run on the simulated numbers.',
-        style: TextStyle(color: Colors.grey, fontSize: 12),
+        style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12),
       ),
       const SizedBox(height: 12),
       _statusBox(true, 'Simulated sensor active — start a session to see live '
@@ -723,7 +723,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           Text(
             _profile?.email ?? '',
-            style: const TextStyle(color: Colors.grey, fontSize: 13),
+            style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13),
           ),
         ],
       ),

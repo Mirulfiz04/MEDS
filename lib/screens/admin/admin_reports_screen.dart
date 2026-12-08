@@ -7,6 +7,7 @@ import '../../models/user_profile.dart';
 import '../../services/admin_service.dart';
 import '../../widgets/ui_kit.dart';
 import '../../widgets/meds_loader.dart';
+import '../../theme/app_theme.dart';
 
 class AdminReportsScreen extends StatefulWidget {
   const AdminReportsScreen({super.key});
@@ -181,9 +182,9 @@ ${emotionLines.isEmpty ? '  - none' : emotionLines}
                   ],
                 ),
                 const SizedBox(height: 8),
-                const Text(
+                Text(
                   'Paste the CSV into Excel or Google Sheets to save it as a file.',
-                  style: TextStyle(color: Colors.grey, fontSize: 12),
+                  style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12),
                 ),
                 const SizedBox(height: 16),
                 AppCard(

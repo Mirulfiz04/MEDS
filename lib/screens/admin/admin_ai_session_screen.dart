@@ -9,6 +9,7 @@ import '../../services/supabase_service.dart';
 import '../../widgets/ai_insight_card.dart';
 import '../../widgets/ui_kit.dart';
 import '../../widgets/meds_loader.dart';
+import '../../theme/app_theme.dart';
 
 /// Admin "AI Session Summary": pick any user's detection session and get an
 /// AI-generated per-session analysis (summary, stress level, trend, tips).
@@ -102,9 +103,9 @@ class _AdminAiSessionScreenState extends State<AdminAiSessionScreen> {
       body: _loading
           ? const Center(child: MedsLoader(color: _green))
           : _sessions.isEmpty
-              ? const Center(
+              ? Center(
                   child: Text('No sessions yet',
-                      style: TextStyle(color: Colors.grey)))
+                      style: TextStyle(color: MedsColors.mutedOf(context))))
               : ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
@@ -133,9 +134,9 @@ class _AdminAiSessionScreenState extends State<AdminAiSessionScreen> {
                         ),
                       const SizedBox(height: 24),
                     ],
-                    const Text('CHOOSE A SESSION',
+                    Text('CHOOSE A SESSION',
                         style: TextStyle(
-                            color: Colors.grey,
+                            color: MedsColors.mutedOf(context),
                             fontWeight: FontWeight.bold,
                             fontSize: 12,
                             letterSpacing: 1)),
@@ -169,7 +170,7 @@ class _AdminAiSessionScreenState extends State<AdminAiSessionScreen> {
                             fontWeight: FontWeight.bold, fontSize: 16)),
                     Text(fmt.format(s.startTime.toLocal()),
                         style:
-                            const TextStyle(color: Colors.grey, fontSize: 12)),
+                            TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
                   ],
                 ),
               ),
@@ -208,7 +209,7 @@ class _AdminAiSessionScreenState extends State<AdminAiSessionScreen> {
           Text(value,
               style:
                   const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-          Text(label, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+          Text(label, style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
         ],
       ),
     );
@@ -230,7 +231,7 @@ class _AdminAiSessionScreenState extends State<AdminAiSessionScreen> {
       child: ListTile(
         onTap: () => _select(s),
         leading: Icon(Icons.event_note_outlined,
-            color: selected ? _green : Colors.grey),
+            color: selected ? _green : MedsColors.mutedOf(context)),
         title: Text(_label(s.userId),
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontWeight: FontWeight.w600)),
@@ -239,7 +240,7 @@ class _AdminAiSessionScreenState extends State<AdminAiSessionScreen> {
             style: const TextStyle(fontSize: 12)),
         trailing: selected
             ? const Icon(Icons.check_circle, color: _green)
-            : const Icon(Icons.chevron_right, color: Colors.grey),
+            : Icon(Icons.chevron_right, color: MedsColors.mutedOf(context)),
       ),
     );
   }
@@ -248,7 +249,7 @@ class _AdminAiSessionScreenState extends State<AdminAiSessionScreen> {
     return AppCard(
       padding: const EdgeInsets.all(14),
       child: Text(text,
-          style: const TextStyle(color: Colors.grey, fontSize: 13)),
+          style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13)),
     );
   }
 }
