@@ -3,6 +3,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../services/auth_service.dart';
 import '../../theme/app_theme.dart';
 import 'register_screen.dart';
+import '../../widgets/meds_loader.dart';
+import '../../widgets/meds_logo.dart';
 
 /// Accent colour for this screen — shared with the register screen.
 /// Defined once in app_theme.dart (`authAccent`) so both stay in sync.
@@ -23,7 +25,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
   bool _loading = false;
   bool _obscure = true;
-  bool _remember = true;
 
   @override
   void dispose() {
@@ -250,25 +251,9 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                           const SizedBox(height: 6),
 
-                          // Remember me  +  Forgot password
+                          // Forgot password
                           Row(
                             children: [
-                              SizedBox(
-                                width: 24,
-                                height: 24,
-                                child: Checkbox(
-                                  value: _remember,
-                                  activeColor: _accent,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                  onChanged: (v) =>
-                                      setState(() => _remember = v ?? false),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              const Text('Remember me',
-                                  style: TextStyle(color: MedsColors.muted)),
                               const Spacer(),
                               TextButton(
                                 style: TextButton.styleFrom(
@@ -300,7 +285,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ? const SizedBox(
                                       height: 20,
                                       width: 20,
-                                      child: CircularProgressIndicator(
+                                      child: MedsLoader(
                                           strokeWidth: 2, color: Colors.white),
                                     )
                                   : const Text('Login'),
@@ -443,48 +428,9 @@ class _HeroPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      alignment: Alignment.center,
-      children: [
-        // Soft glow blob behind the disc.
-        Container(
-          width: 158,
-          height: 158,
-          decoration: BoxDecoration(
-            color: _accent.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(70),
-          ),
-        ),
-        // White disc with the face icon.
-        Container(
-          width: 122,
-          height: 122,
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            shape: BoxShape.circle,
-            boxShadow: softShadow(context),
-          ),
-          child: const Icon(Icons.face_retouching_natural,
-              size: 64, color: _accent),
-        ),
-        // Scan frame hint.
-        Icon(Icons.center_focus_weak,
-            size: 120, color: _accent.withValues(alpha: 0.35)),
-        // Heart-rate badge, bottom-left.
-        Positioned(
-          bottom: 22,
-          left: 110,
-          child: Container(
-            padding: const EdgeInsets.all(9),
-            decoration: const BoxDecoration(
-              color: _accent,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(Icons.monitor_heart_outlined,
-                size: 20, color: Colors.white),
-          ),
-        ),
-      ],
+    return const Center(
+      child: CustomPaint(
+          size: Size.square(132), painter: MedsLogoPainter()),
     );
   }
 }

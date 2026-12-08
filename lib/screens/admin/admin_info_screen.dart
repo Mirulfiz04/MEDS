@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../theme/app_theme.dart';
 import '../../widgets/ui_kit.dart';
+import '../../widgets/meds_loader.dart';
 
 /// A lightweight, reusable detail screen for admin-settings destinations that
 /// are informational or not yet backed by their own full screen. Supports an
@@ -188,7 +189,7 @@ class _AdminInfoScreenState extends State<AdminInfoScreen> {
                     ? const SizedBox(
                         width: 18,
                         height: 18,
-                        child: CircularProgressIndicator(
+                        child: MedsLoader(
                             strokeWidth: 2.4, color: Colors.white))
                     : Icon(widget.actionIcon ?? Icons.bolt),
                 label: Text(widget.actionLabel!),

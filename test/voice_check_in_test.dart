@@ -85,6 +85,43 @@ void main() {
     });
   });
 
+  group('soundsLikeSpeech', () {
+    Float32List clip(double Function(double t) f) => Float32List.fromList(
+        List.generate(VoiceClassifier.clipSamples, (i) => f(i / 16000)));
+    double tone(double hz, double t) => math.sin(2 * math.pi * hz * t);
+    bool syllable(double t) => (t * 3) % 1 < 0.6;
+
+    test('pitched bursts with pauses pass', () {
+      final x = clip(
+          (t) => syllable(t) ? 0.2 * tone(150 + 40 * tone(2, t), t) : 0.0);
+      expect(VoiceClassifier.soundsLikeSpeech(x), isTrue);
+    });
+
+    test('noise, a steady tone, hum and silence do not', () {
+      final rng = math.Random(1);
+      double noise() => 0.2 * (rng.nextDouble() * 2 - 1);
+      final sounds = {
+        'noise': clip((_) => noise()),
+        'noise bursts': clip((t) => syllable(t) ? noise() : 0.0),
+        'tone': clip((t) => 0.3 * tone(440, t)),
+        'hum': clip((t) => 0.1 * (tone(100, t) + tone(200, t) / 2)),
+        'silence': clip((_) => 0.0),
+        'too short': Float32List(100),
+      };
+      sounds.forEach((name, x) {
+        expect(VoiceClassifier.soundsLikeSpeech(x), isFalse, reason: name);
+      });
+    });
+  });
+
+  test('an unloaded classifier answers empty and closes cleanly', () async {
+    final voice = VoiceClassifier();
+    final result =
+        await voice.classify(Float32List(VoiceClassifier.clipSamples));
+    expect(result.probabilities, isEmpty);
+    voice.close();
+  });
+
   group('voice fusion', () {
     final t0 = DateTime(2026, 1, 1, 12);
 

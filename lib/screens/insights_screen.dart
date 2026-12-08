@@ -17,6 +17,7 @@ import '../widgets/weekly_trend_chart.dart';
 import 'emotion_analytics_screen.dart';
 import 'notifications_screen.dart';
 import 'session_readiness_screen.dart';
+import '../widgets/meds_loader.dart';
 
 const Color _accent = Color(0xFF6A5AE0);
 
@@ -276,7 +277,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
       return _scroll([
         const SizedBox(
             height: 320,
-            child: Center(child: CircularProgressIndicator(color: _accent))),
+            child: Center(child: MedsLoader(color: _accent))),
       ]);
     }
     if (_vm.error != null) {

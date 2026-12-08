@@ -6,6 +6,7 @@ import '../services/ai_summary_service.dart';
 import '../services/supabase_service.dart';
 import '../theme/app_theme.dart';
 import 'ui_kit.dart';
+import 'meds_loader.dart';
 
 /// Shows the AI wellness insight stored against a session, tracking its status
 /// (pending | processing | completed | failed) with a Retry action on failure.
@@ -110,7 +111,7 @@ class _SessionAiSummaryCardState extends State<SessionAiSummaryCard> {
             SizedBox(
                 height: 18,
                 width: 18,
-                child: CircularProgressIndicator(strokeWidth: 2, color: _green)),
+                child: MedsLoader(strokeWidth: 2, color: _green)),
             SizedBox(width: 12),
             Expanded(child: Text('Generating your AI insight…')),
           ],
