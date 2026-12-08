@@ -9,7 +9,7 @@ Written after ISIRA 2026. This builds on `LITERATURE.md` and `PHYSIOLOGY.md` and
 4. **Voice:** Malay emotion data is scarce. A Southeast-Asian model (MERaLiON-SER) exists but is too big for the phone. Keep voice as a weak signal for now.
 5. **New signal:** camera-based heart rate (rPPG) could give heart rate without any sensor, including on the web. Promising but less accurate in real conditions; treat it as an experiment.
 
-**What this means for MEDS:** do items 0–4 next (one sprint, mostly `meds-app-dev`), and run 5–6 in parallel (`meds-ai`). Leave the rest until pilot data exists.
+**What this means for MEDS:** do items 0 and 2–4 next (one sprint, mostly `meds-app-dev`), and run 5–6 in parallel (`meds-ai`). Leave the rest until pilot data exists.
 
 ---
 
@@ -35,7 +35,7 @@ Gain = expected effect on real-world reliability (my estimate from the sources, 
 | — | **Alternative features: MediaPipe blendshapes** (52 face-muscle-like scores) plus a tiny classifier | Low–medium; interpretable | M | ai | Blendshapes are expression coefficients, not emotions ([Google docs](https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker)); few FER results use them ([arXiv 2501.13432](https://arxiv.org/html/2501.13432v3)). Worth it mainly for explainability ("brow lowered, lips pressed") |
 
 ## Suggested order
-- **Sprint 1 (no new models):** items 0, 1, 2, 3, 4, plus the wording changes from `LITERATURE.md`. Then re-measure on the test set.
+- **Sprint 1 (no new models):** items 0, 2, 3, 4, plus the wording changes from `LITERATURE.md`. Then re-measure on the test set.
 - **Sprint 2 (models):** item 5 (an afternoon's benchmark), then item 6 if EmotiEffLib doesn't win; item 7.
 - **Sprint 3 (signals):** item 8 once the Amazfit RR test is done; item 9 as a research spike.
 - **After the pilot:** items 10 and 12.

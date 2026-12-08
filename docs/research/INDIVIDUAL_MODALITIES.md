@@ -20,6 +20,8 @@ Written 2026-12-08 against `origin/main` at `23ad605`. Web pages were read by a 
 - **[E]** HRV needs beat-to-beat (RR) intervals. In the Bluetooth Heart Rate Service they are **optional**, flagged by bit 4 of the flags byte ([HRS 1.0 spec](https://www.bluetooth.com/specifications/specs/heart-rate-service-1-0/), full text). Not confirmed for any MEDS hardware, so plan with BPM only.
 - **[J]** Words: **Alert** (clearly above resting), **Calm** (near resting), **Relaxed** (below resting). The code already uses these when valence is zero (`_wellbeing()`). Never "Stressed", "Excited", "Angry" or "Happy" from pulse alone.
 - **[J]** The current thresholds (+5, +12, −4 BPM) are hand-picked. Describe them that way.
+- **[E]** `_arousal()` returns `normal` when there is no baseline, no heart rate or a bad signal, and `_wellbeing()` turns that into "Calm". Heart-rate-only would show "Calm" with the finger off. **[J]** Change `_arousal()` to give **no value** in those cases and show no word.
+- **[E]** The session baseline only moves down, towards the 20th percentile of the last ~60 readings. **[J]** That should make "Alert" too frequent and "Relaxed" rare. For heart-rate-only, keep the rest-period baseline fixed (or drop "Relaxed"), and count how often each word appears in the pilot.
 
 ### Voice
 - **[E]** MEDS's model: 58.8% on 7 classes, 1,300 clips from speakers not used in training (`docs/AI_MODELS.md` on branch `ai/model-review`; the speaker split is in `training/train_voice.py`). Fear recall is 0.40. All training data is **acted English**.
@@ -77,7 +79,7 @@ if max(p) < 0.45: "Unclear"
 | `hr`, baseline | as now; null (not 0) when there is no reading |
 | `signals` (new) | which signals contributed, e.g. `face,hr` |
 
-- Check that the database columns accept null (not checked).
+- **[E]** `EmotionReading.fromJson` casts `emotion` and `confidence` as non-null, so a stored null would throw wherever readings are loaded. Make those fields nullable first, and check the database columns accept null (not checked).
 - `dominant_emotion` and `avg_confidence` must ignore null and "Unclear". History, session details, analytics, trends, export and admin screens read them and all need an empty state.
 - Tell the AI summary which signals existed, so it does not invent an emotion.
 - Heart-rate-only summary: time Alert / Calm / Relaxed, average and range of BPM. No emotion chart.
@@ -88,7 +90,7 @@ if max(p) < 0.45: "Unclear"
 | Mode | Outputs | Recommended wording | Limits |
 |---|---|---|---|
 | Face | 7 expressions + confidence, or Unclear | "Your face looks happy" | ~59% test; expression is not feeling; Android only |
-| Heart rate | BPM + arousal (needs baseline) | "Body: Alert / Calm / Relaxed", else "72 BPM, measuring your resting rate" | No emotion names; movement and talking confuse it |
+| Heart rate | BPM + arousal (needs baseline) | "Body: Alert / Calm / Relaxed", else "72 BPM, measuring your resting rate" | No emotion names; no word without a baseline and a good signal; movement and talking confuse it |
 | Voice | 7 classes at check-ins, or Unclear | "At 2:00 your voice sounded sad (experimental)" | Acted English training; Malay unmeasured; not continuous; Android only |
 | Face + HR | Expression + arousal | "Looks neutral · body: Alert" | Two separate claims |
 | Face + voice | Averaged expression | "Face and voice suggest happy" | Voice counts only just after a check-in |
