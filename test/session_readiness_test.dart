@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -293,8 +295,9 @@ void main() {
   });
 
   test('a face is reported only when the camera really sees one', () async {
-    for (final seen in [true, false]) {
-      final probe = _FaceProbe(seen);
+    // A clear face, no face, and a face below the live screen's confidence floor.
+    for (final (confidence, seen) in [(90.0, true), (null, false), (20.0, false)]) {
+      final probe = _FaceProbe(confidence);
       final c = SessionReadinessController(
         deviceService: MockDeviceCheckService(),
         baselineService: const MockBaselineMeasurementService(),
@@ -309,15 +312,20 @@ void main() {
   });
 
   test('releasing the camera waits for the face check to let go', () async {
-    final probe = _FaceProbe(false, delay: const Duration(milliseconds: 20));
+    final gate = Completer<void>();
+    final probe = _FaceProbe(null, gate: gate.future);
     final c = SessionReadinessController(
       deviceService: MockDeviceCheckService(),
       baselineService: const MockBaselineMeasurementService(),
       emotionProbe: probe,
     );
     final checks = c.runChecks();
-    await Future<void>.delayed(const Duration(milliseconds: 5));
-    await c.releaseCamera();
+    while (probe.samples == 0) {
+      await pumpEventQueue();
+    }
+    final release = c.releaseCamera();
+    gate.complete();
+    await release;
     expect(probe.open, isFalse);
     expect(probe.samples, 1); // it gave up instead of looking again
     await checks;
@@ -326,9 +334,9 @@ void main() {
 }
 
 class _FaceProbe implements BaselineEmotionProbe {
-  _FaceProbe(this.seesFace, {this.delay = Duration.zero});
-  final bool seesFace;
-  final Duration delay;
+  _FaceProbe(this.confidence, {this.gate});
+  final double? confidence; // null: no face found
+  final Future<void>? gate;
   bool open = false;
   int samples = 0;
 
@@ -337,11 +345,11 @@ class _FaceProbe implements BaselineEmotionProbe {
   @override
   Future<EmotionResult?> sample() async {
     samples++;
-    await Future<void>.delayed(delay);
-    return seesFace
-        ? const EmotionResult(
-            label: 'Neutral', confidence: 90, probabilities: [1])
-        : null;
+    await gate;
+    final c = confidence;
+    return c == null
+        ? null
+        : EmotionResult(label: 'Neutral', confidence: c, probabilities: [1]);
   }
 
   @override

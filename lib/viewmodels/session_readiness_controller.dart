@@ -7,6 +7,7 @@ import '../services/baseline_emotion_probe.dart';
 import '../services/baseline_history_service.dart';
 import '../services/baseline_measurement_service.dart';
 import '../services/device_check_service.dart';
+import 'live_session_controller.dart' show LiveSessionController;
 
 /// Orchestrates the pre-flight checks + baseline measurement. A [ChangeNotifier]
 /// like the app's other controllers; the screen reads [state] and the computed
@@ -165,6 +166,7 @@ class SessionReadinessController extends ChangeNotifier {
   Future<void> retrySystem() => _runSystem();
 
   Future<void> _runCamera() async {
+    _released = false; // before any await: a Start tapped meanwhile must win
     state
       ..cameraPermission = CameraPermission.checking
       ..cameraConnection = CameraConnection.checking
@@ -179,10 +181,7 @@ class SessionReadinessController extends ChangeNotifier {
         state.cameraConnected;
     if (!canLook) state.faceVisibility = c.face;
     _notify();
-    if (canLook) {
-      _released = false;
-      await _checkFace();
-    }
+    if (canLook) await _checkFace();
   }
 
   /// Looks through the camera for a face. The baseline uses the same probe, so
@@ -202,7 +201,10 @@ class SessionReadinessController extends ChangeNotifier {
       await probe.start();
       // A few tries: the first frames are often dark while exposure settles.
       for (var i = 0; i < 3 && !seen && !_released && !_disposed; i++) {
-        seen = await probe.sample() != null;
+        final face = await probe.sample();
+        // Same floor as the live screen's "face visible".
+        seen = face != null &&
+            face.confidence >= LiveSessionController.faceConfidenceThreshold;
       }
     } finally {
       await probe.stop();
