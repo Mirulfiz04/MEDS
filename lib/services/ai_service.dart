@@ -260,7 +260,7 @@ class AiService {
             '- ${e.key}: ${e.value} (${(e.value / total * 100).round()}%)')
         .join('\n');
 
-    final hr = readings.where((r) => r.hr > 0).map((r) => r.hr).toList();
+    final hr = readings.where((r) => r.hasUsableHr).map((r) => r.hr).toList();
     final spo2 = readings.where((r) => r.spo2 > 0).map((r) => r.spo2).toList();
 
     final buf = StringBuffer();

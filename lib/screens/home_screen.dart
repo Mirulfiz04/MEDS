@@ -220,7 +220,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   int? _avgHrOf(List<EmotionReading> rs) {
-    final hr = rs.where((r) => r.hr > 0).map((r) => r.hr).toList();
+    final hr = rs.where((r) => r.hasUsableHr).map((r) => r.hr).toList();
     if (hr.isEmpty) return null;
     return (hr.reduce((a, b) => a + b) / hr.length).round();
   }
@@ -544,7 +544,7 @@ class _StatusCard extends StatelessWidget {
     final r = latest;
     final fresh = r != null &&
         DateTime.now().difference(r.createdAt) < const Duration(minutes: 2);
-    final hr = r?.hr ?? 0;
+    final hr = r != null && r.hasUsableHr ? r.hr : 0;
     final normal = hr >= 60 && hr <= 100;
     final emotion = r?.emotion ?? '—';
     final state = r == null

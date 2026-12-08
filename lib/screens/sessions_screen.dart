@@ -279,7 +279,7 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
                         title: Text(
                             '${r.emotion}  ·  ${r.confidence.toStringAsFixed(0)}%'),
                         subtitle: Text(
-                          'HR ${r.hr > 0 ? '${r.hr} bpm' : '—'}   SpO2 ${r.spo2 > 0 ? '${r.spo2}%' : '—'}',
+                          'HR ${r.hasUsableHr ? '${r.hr} bpm' : '—'}   SpO2 ${r.spo2 > 0 ? '${r.spo2}%' : '—'}',
                           style: const TextStyle(fontSize: 11),
                         ),
                         trailing: Text(

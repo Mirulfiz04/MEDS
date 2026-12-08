@@ -7,8 +7,10 @@ class SensorFilter {
   static const _noFinger = {'no_finger', 'waiting_finger', 'finger_lost_calibration'};
   static const _badSignal = {'saturated', 'sensor_error'};
 
-  static const int hrMin = 45;
-  static const int hrMax = 120;
+  static const int hrMin = 40;
+  static const int hrMax = 180;
+  // A level the checks reject is believed once this many readings agree on it.
+  static const int hrConfirmCount = 5;
   static const int hrCalibrationOffset = 0;
   static const int hrHistorySize = 10;
   static const int spo2HistorySize = 8;
@@ -21,6 +23,7 @@ class SensorFilter {
   final Queue<int> _spo2History = Queue<int>();
   final Queue<int> _irHistory = Queue<int>();
   final Queue<int> _redHistory = Queue<int>();
+  final List<int> _hrRun = []; // rejected readings in a row that agree
 
   int _hrDisplay = 0;
   int _spo2Display = 0;
@@ -34,21 +37,27 @@ class SensorFilter {
 
     final fixedHr = _fixPossibleDoubleHr(sourceHr);
     final calibratedHr = _applyCalibration(fixedHr);
-    final signalOk = _isSignalStable(raw.ir, raw.red);
+    // A source with only BPM (a watch) has no light values to check.
+    final bpmOnly = raw.ir == 0 && raw.red == 0 && hrSource == 'main';
+    final signalOk = bpmOnly || _isSignalStable(raw.ir, raw.red);
+    // The next finger placement is a fresh start; the shown value is kept.
+    if (_noFinger.contains(raw.status)) _hrHistory.clear();
     // Frames with these statuses can still carry old numbers: take none.
     final usable = !_noFinger.contains(raw.status) && !_badSignal.contains(raw.status);
 
-    final acceptedHr = usable &&
-        sourceValid &&
-        signalOk &&
-        calibratedHr >= hrMin &&
-        calibratedHr <= hrMax &&
-        _isHrStableEnough(calibratedHr);
+    final plausible = usable && sourceValid && signalOk && calibratedHr > 0;
+    var acceptedHr = plausible && _isHrStableEnough(calibratedHr);
 
     if (acceptedHr) {
+      _hrRun.clear();
       _addLimited(_hrHistory, calibratedHr, hrHistorySize);
-      _hrDisplay = _smoothHr();
+    } else if (plausible) {
+      acceptedHr = _confirmNewLevel(calibratedHr);
+    } else {
+      _hrRun.clear();
     }
+
+    if (acceptedHr) _hrDisplay = _smoothHr();
 
     if (usable && raw.spo2Valid == 1 && raw.spo2 >= 85 && raw.spo2 <= 100) {
       _addLimited(_spo2History, raw.spo2, spo2HistorySize);
@@ -80,38 +89,24 @@ class SensorFilter {
       return _HrChoice(raw.hr, true, 'main');
     }
 
-    if (raw.algoHr >= hrMin && raw.algoHr <= 160) {
+    if (raw.algoHr >= hrMin && raw.algoHr <= hrMax) {
       return _HrChoice(raw.algoHr, true, 'algo_backup');
     }
 
-    if (raw.rateCount > 0 && raw.instantHr >= hrMin && raw.instantHr <= 160) {
+    if (raw.rateCount > 0 && raw.instantHr >= hrMin && raw.instantHr <= hrMax) {
       return _HrChoice(raw.instantHr, true, 'instant_backup');
     }
 
     return _HrChoice(0, false, 'none');
   }
 
+  /// A high reading near twice the recent heart rate is a double-counted beat.
   int _fixPossibleDoubleHr(int hr) {
-    if (hr <= 0) return 0;
-
-    if (hr >= 120) {
-      final half = hr ~/ 2;
-      final calibratedHalf = _applyCalibration(half);
-
-      if (_hrHistory.length >= 2) {
-        final recent = _smoothHr();
-        if (calibratedHalf > 0 && (calibratedHalf - recent).abs() <= 12) {
-          return half;
-        }
-      }
-
-      if (_hrHistory.isEmpty && half >= 55 && half <= 95) {
-        return half;
-      }
-
-      return 0;
+    if (hr >= 120 &&
+        _hrHistory.length >= 2 &&
+        (hr ~/ 2 - _smoothHr()).abs() <= 12) {
+      return hr ~/ 2;
     }
-
     return hr;
   }
 
@@ -131,6 +126,19 @@ class SensorFilter {
 
     if (_hrHistory.length < 4) return difference <= hrInitJumpLimit;
     return difference <= hrJumpLimit;
+  }
+
+  bool _confirmNewLevel(int hr) {
+    if (_hrRun.isNotEmpty && (hr - _hrRun.first).abs() > hrJumpLimit) {
+      _hrRun.clear();
+    }
+    _hrRun.add(hr);
+    if (_hrRun.length < hrConfirmCount) return false;
+    _hrHistory
+      ..clear()
+      ..addAll(_hrRun);
+    _hrRun.clear();
+    return true;
   }
 
   bool _isSignalStable(int ir, int red) {
@@ -187,7 +195,6 @@ class SensorFilter {
     if (sourceHr == 0) return 'no_hr_source';
     if (raw.hr == 0 && hrSource != 'none') return 'using_backup';
     if (!signalOk) return 'signal_shift';
-    if (sourceHr >= 120 && fixedHr == 0) return 'spike_filtered';
     if (calibratedHr == 0) return 'out_of_range';
     return 'filtered_jump';
   }
