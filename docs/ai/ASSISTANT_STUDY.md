@@ -49,7 +49,7 @@ was built or run.
 | Web | yes, same code | needs a second path: `tflite_flutter` does not run in browsers | only with WebGPU; large download per browser | yes |
 | Privacy | question stays on the device | stays on the device | stays on the device | question goes to our server: needs consent |
 | Effort (est.) | 3 to 4 days | 5 to 8 days | 8 to 12 days | 8 to 12 days, then upkeep |
-| Running cost | none | none | none, apart from hosting the download | about €6 a month and up |
+| Running cost | none | none | hosting and bandwidth for the model download | about €6 a month and up |
 
 ### 1. Retrieval only
 
@@ -89,8 +89,10 @@ The test phone (model M2102K1G, a Xiaomi Mi 11 family phone with a Snapdragon
 
 Problems: a download more than 100 times larger than our two models together,
 uneven results on cheaper phones, and generated text that can drift from the
-source. Gemma also has its own terms of use, which someone must read before
-shipping.
+source. The official Gemma 1B files on Hugging Face need an account that has
+accepted Google's licence, so the app cannot simply download them: we would have
+to host the file ourselves, if Gemma's terms of use allow it. Someone must read
+those terms before shipping.
 
 ### 4. Retrieval + open model we host
 
@@ -132,6 +134,7 @@ not know" reply should therefore also say where to get help.
 | `README.md` ("Known limitations") | what is not supported |
 | `lib/screens/help_support_screen.dart` | four existing FAQ entries |
 | `lib/screens/about_app_screen.dart`, `privacy_security_screen.dart` | disclaimer and privacy wording |
+| Privacy policy draft (written by the docs work, not yet reviewed or published) | who sees data, what leaves the phone |
 | Screen names and menus in `lib/` | the "Go to" targets |
 
 Leave out developer documents (`BACKEND.md`, `ENVIRONMENTS.md`, `RELEASE.md`).
@@ -148,12 +151,15 @@ can later read the same file, so there is one FAQ.
   from the AI summary. Related open issues: #64, #69, #80.
 - **Emotion labels, confidence, heart rate and SpO2**: no user-facing
   explanation. Describe what is shown, without saying what is healthy.
-- **Smartwatches**: not supported. The answer must say so.
+- **Smartwatches**: not supported yet. The answer must say so, and this entry
+  has to change when watch support lands.
 - **Bluetooth sensor**: the Wi-Fi / Bluetooth picker is not reachable for normal
   users, so the answer covers Wi-Fi only.
-- **Privacy**: who sees the data (the user and administrators) and what leaves
-  the phone (results are saved to the account; AI summaries send session data to
-  Claude through our server). Check this wording against the code before use.
+- **Privacy**: there is a policy draft with open items, and nothing published.
+  Answers about data must match the reviewed version: who sees it (the user,
+  administrators and the services that run MEDS) and what leaves the phone
+  (results are saved to the account; AI summaries send summary statistics to
+  Claude through our server).
 - **Troubleshooting**: no email after sign-up, account blocked, offline use.
 - **A support contact**: the in-app email is a placeholder (#55).
 - **A crisis contact**: the app has none. A person must choose and verify one.
@@ -168,7 +174,7 @@ same pattern as `lib/services/notification_router.dart`.
 | `target` | Opens | Note |
 |---|---|---|
 | `home`, `history`, `insights`, `profile` | tab 0 to 3 | needs the shell's `onOpenTab` |
-| `start_session` | `SessionReadinessScreen(cameras)` | on web it should show "works in the Android app" |
+| `start_session` | `SessionReadinessScreen(cameras)` | also needs `onOpenTab`; on web it shows "works in the Android app" |
 | `connected_devices` | `ConnectedDevicesScreen` | |
 | `notification_settings` | `NotificationSettingsScreen` | |
 | `notifications` | `NotificationsScreen` | |
@@ -181,6 +187,11 @@ same pattern as `lib/services/notification_router.dart`.
 Personal Information and Edit need the profile view model, so point to the
 Profile tab. The button only opens a screen; it never starts a recording,
 deletes or changes anything.
+
+**Wiring needed.** Help & Support is opened from `const ProfileScreen()`, which
+receives neither `cameras` nor `onOpenTab`. The tab targets and `start_session`
+need both, so `MainShell` has to pass them down or offer one "go to" function.
+The effort estimate for option 1 assumes this small change.
 
 Where it lives: an "Ask MEDS" entry in Help & Support first. A button on every
 screen can come later. Admin screens and the signed-out screens are out of scope.
@@ -198,7 +209,7 @@ on it, collect 20 more questions from real testers.
 |---|---|---|---|
 | 1 | How do I start a session? | Tap the purple Live button, pass the readiness checks, tick the checklist, Start Session. | `start_session` |
 | 2 | Can I use it without the sensor? | Yes. Switch Heart-rate sensor off under Session options. | `start_session` |
-| 3 | Where do I connect my watch? | Watches are not supported. Only the ESP32 sensor, under Connected Devices. | `connected_devices` |
+| 3 | Where do I connect my watch? | Watches are not supported yet. Only the ESP32 sensor, under Connected Devices. | `connected_devices` |
 | 4 | How do I connect the ESP32? | Join the MEDS_ESP32 Wi-Fi, keep mobile data on, Connected Devices, 192.168.4.1, Connect Device. | `connected_devices` |
 | 5 | The sensor won't connect | Check the Wi-Fi network and the address, then retry. | `connected_devices` |
 | 6 | camera not working | Allow camera permission, close other camera apps, restart. | `help` |
@@ -216,7 +227,7 @@ on it, collect 20 more questions from real testers.
 | 18 | dark mode? | Profile, Appearance. | `appearance` |
 | 19 | Stop the notifications | Profile, Notification Preferences. Critical in-session warnings still show. | `notification_settings` |
 | 20 | How do I change my photo? | Profile, Personal Information, Edit. | `profile` |
-| 21 | Who can see my data? | You and administrators; it is not sold. | `privacy` |
+| 21 | Who can see my data? | You and MEDS administrators; the services that run MEDS process it; it is not sold. | `privacy` |
 | 22 | Does my face video get uploaded? | No. Detection runs on the phone; the results are what is saved to your account. | `privacy` |
 | 23 | Is there an iPhone app? | Not yet. The web version works, without live detection. | none |
 | 24 | Why can't I start a session on the website? | Live detection needs the Android app. | `start_session` |
