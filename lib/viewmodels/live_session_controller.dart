@@ -92,6 +92,7 @@ class LiveSessionController extends ChangeNotifier {
   Duration elapsed = Duration.zero;
   String liveInsight = 'Starting…';
   int savedCount = 0;
+  int unsavedCount = 0; // readings the database refused or never got
 
   // Voice check-in ("Are you OK?").
   static const Duration _voiceInsightHold = Duration(seconds: 60);
@@ -346,7 +347,11 @@ class LiveSessionController extends ChangeNotifier {
       );
       savedCount++;
       notifyListeners();
-    } catch (_) {/* per-reading save is best-effort */}
+    } catch (_) {
+      // shortcut: counted, not retried; queue them if gaps show up in practice.
+      unsavedCount++;
+      if (!_disposed) notifyListeners();
+    }
   }
 
   // ---- Public, testable data feed -----------------------------------------
@@ -407,6 +412,9 @@ class LiveSessionController extends ChangeNotifier {
 
   /// Test hook: marks the session "running" without starting the camera, so the
   /// data-feed + aggregate logic can be exercised in unit tests.
+  @visibleForTesting
+  Future<void> saveForTest() => _saveReading();
+
   @visibleForTesting
   void beginForTest() {
     loading = false;
