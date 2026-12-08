@@ -9,6 +9,12 @@ import 'notification_service.dart';
 import 'paged_fetch.dart';
 import 'trend_service.dart';
 
+/// An update that named a column this database doesn't have (Postgres, or
+/// PostgREST's schema cache).
+bool isMissingColumn(Object error) =>
+    error is PostgrestException &&
+    (error.code == '42703' || error.code == 'PGRST204');
+
 class SupabaseService implements NotificationRepo {
   static const _url = 'https://vcgbfnuopsiraxhgwtgb.supabase.co';
   static const _anonKey = 'sb_publishable_jVLJSCTp5pCBb6J8vCkROg_dvHLGV5B';
@@ -145,7 +151,8 @@ class SupabaseService implements NotificationRepo {
         ...base,
         ...aggregates.toUpdateJson(),
       }).eq('session_id', sessionId);
-    } catch (_) {
+    } catch (e) {
+      if (!isMissingColumn(e)) rethrow;
       // The summary columns may not exist yet (supabase_setup_session_summary.sql
       // not run). Fall back to marking the session completed so data isn't lost.
       await _db
