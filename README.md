@@ -102,15 +102,16 @@ AI_SETUP.md and EMAIL_EXPORT_SETUP.md.
 Backend security tests: `cd supabase/tests && npm install && npm test`.
 
 **iPhone (on a Mac).** The repo has no `ios/` folder yet. Generate it, then put
-the MEDS icon and launch screen into it:
+the MEDS icon, launch screen and permission text into it:
 
 ```bash
 flutter create --platforms=ios --project-name meds_flutter_no_python .
 sh tool/ios_icon.sh
+sh tool/ios_permissions.sh
 ```
 
-The generated folder has no camera or microphone permission text and no signing
-setup, so add those in Xcode before running on a phone.
+The generated folder has no signing setup, so add that in Xcode before running
+on a phone.
 
 ## CI/CD
 
