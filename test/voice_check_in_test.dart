@@ -114,6 +114,27 @@ void main() {
     });
   });
 
+  test('classify() only gives the model sounds that are speech', () async {
+    var runs = 0;
+    final voice = VoiceClassifier.withModel(_labels, (clip, output) async {
+      runs++;
+      output.first[5] = 0.9; // Sad
+    });
+    Float32List clip(double Function(double t) f) => Float32List.fromList(
+        List.generate(VoiceClassifier.clipSamples, (i) => f(i / 16000)));
+
+    final tone = await voice
+        .classify(clip((t) => 0.3 * math.sin(2 * math.pi * 440 * t)));
+    expect(tone.probabilities, isEmpty);
+    expect(runs, 0);
+
+    final talk = await voice.classify(clip((t) =>
+        (t * 3) % 1 < 0.6 ? 0.2 * math.sin(2 * math.pi * 150 * t) : 0.0));
+    expect(talk.label, 'Sad');
+    expect(runs, 1);
+    voice.close();
+  });
+
   test('an unloaded classifier answers empty and closes cleanly', () async {
     final voice = VoiceClassifier();
     final result =
