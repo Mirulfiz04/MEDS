@@ -141,7 +141,7 @@ jobs:
 
   deploy-functions:
     name: Deploy Supabase Edge Functions
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' # not on v* tags
     needs: [flutter, python, edge-functions]
     runs-on: ubuntu-latest
     env:
