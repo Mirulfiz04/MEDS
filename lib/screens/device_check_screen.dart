@@ -303,7 +303,7 @@ class _CheckRow extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         child: Row(
           children: [
-            Icon(icon, color: MedsColors.muted),
+            Icon(icon, color: MedsColors.mutedOf(context)),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -313,8 +313,8 @@ class _CheckRow extends StatelessWidget {
                       style: const TextStyle(fontWeight: FontWeight.w600)),
                   const SizedBox(height: 2),
                   Text(item.detail,
-                      style: const TextStyle(
-                          color: MedsColors.muted, fontSize: 12)),
+                      style: TextStyle(
+                          color: MedsColors.mutedOf(context), fontSize: 12)),
                 ],
               ),
             ),

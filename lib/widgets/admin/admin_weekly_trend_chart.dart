@@ -50,12 +50,12 @@ class AdminWeeklyTrendChart extends StatelessWidget {
                         TextStyle(fontWeight: FontWeight.bold, fontSize: 15.5)),
               ),
               const SizedBox(width: 6),
-              const Tooltip(
+              Tooltip(
                 message:
                     'Average stress level and heart rate per day for the '
                     'selected period.',
                 child: Icon(Icons.info_outline,
-                    size: 16, color: MedsColors.muted),
+                    size: 16, color: MedsColors.mutedOf(context)),
               ),
               const Spacer(),
               _typeDropdown(),
@@ -66,8 +66,8 @@ class AdminWeeklyTrendChart extends StatelessWidget {
             spacing: 16,
             runSpacing: 8,
             children: [
-              _legend(_stressColor, 'Stress Level (Avg)'),
-              _legend(_bpmColor, 'Avg BPM'),
+              _legend(context, _stressColor, 'Stress Level (Avg)'),
+              _legend(context, _bpmColor, 'Avg BPM'),
             ],
           ),
           const SizedBox(height: 16),
@@ -76,8 +76,8 @@ class AdminWeeklyTrendChart extends StatelessWidget {
             child: points.isEmpty
                 ? const _EmptyChart()
                 : (chartType == AdminChartType.line
-                    ? LineChart(_lineData())
-                    : BarChart(_barData())),
+                    ? LineChart(_lineData(context))
+                    : BarChart(_barData(context))),
           ),
         ],
       ),
@@ -116,7 +116,7 @@ class AdminWeeklyTrendChart extends StatelessWidget {
     );
   }
 
-  Widget _legend(Color color, String label) {
+  Widget _legend(BuildContext context, Color color, String label) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -126,23 +126,23 @@ class AdminWeeklyTrendChart extends StatelessWidget {
             decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
         const SizedBox(width: 6),
         Text(label,
-            style: const TextStyle(color: MedsColors.muted, fontSize: 11.5)),
+            style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 11.5)),
       ],
     );
   }
 
   // ---- Shared axis / grid -------------------------------------------------
 
-  FlGridData get _grid => FlGridData(
+  FlGridData _grid(BuildContext context) => FlGridData(
         show: true,
         drawVerticalLine: false,
         horizontalInterval: 25,
         getDrawingHorizontalLine: (_) => FlLine(
-            color: MedsColors.muted.withValues(alpha: 0.15), strokeWidth: 1),
+            color: MedsColors.mutedOf(context).withValues(alpha: 0.15), strokeWidth: 1),
       );
 
-  FlTitlesData get _titles {
-    const axisStyle = TextStyle(color: MedsColors.muted, fontSize: 10);
+  FlTitlesData _titles(BuildContext context) {
+    final axisStyle = TextStyle(color: MedsColors.mutedOf(context), fontSize: 10);
     return FlTitlesData(
       topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
       leftTitles: AxisTitles(
@@ -193,7 +193,7 @@ class AdminWeeklyTrendChart extends StatelessWidget {
 
   // ---- Line chart ---------------------------------------------------------
 
-  LineChartData _lineData() {
+  LineChartData _lineData(BuildContext context) {
     final stressSpots = <FlSpot>[
       for (var i = 0; i < points.length; i++)
         FlSpot(i.toDouble(), points[i].stress.clamp(0, 100)),
@@ -208,9 +208,9 @@ class AdminWeeklyTrendChart extends StatelessWidget {
       maxX: (points.length - 1).clamp(0, double.infinity).toDouble(),
       minY: 0,
       maxY: 100,
-      gridData: _grid,
+      gridData: _grid(context),
       borderData: FlBorderData(show: false),
-      titlesData: _titles,
+      titlesData: _titles(context),
       lineTouchData: LineTouchData(
         touchTooltipData: LineTouchTooltipData(
           getTooltipColor: (_) => MedsColors.lightText,
@@ -265,13 +265,13 @@ class AdminWeeklyTrendChart extends StatelessWidget {
 
   // ---- Bar chart ----------------------------------------------------------
 
-  BarChartData _barData() {
+  BarChartData _barData(BuildContext context) {
     return BarChartData(
       maxY: 100,
       minY: 0,
-      gridData: _grid,
+      gridData: _grid(context),
       borderData: FlBorderData(show: false),
-      titlesData: _titles,
+      titlesData: _titles(context),
       barTouchData: BarTouchData(
         touchTooltipData: BarTouchTooltipData(
           getTooltipColor: (_) => MedsColors.lightText,
@@ -320,11 +320,11 @@ class _EmptyChart extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(Icons.show_chart,
-              size: 38, color: MedsColors.muted.withValues(alpha: 0.6)),
+              size: 38, color: MedsColors.mutedOf(context).withValues(alpha: 0.6)),
           const SizedBox(height: 10),
-          const Text('Not enough valid sessions to chart this period',
+          Text('Not enough valid sessions to chart this period',
               textAlign: TextAlign.center,
-              style: TextStyle(color: MedsColors.muted, fontSize: 13)),
+              style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13)),
         ],
       ),
     );

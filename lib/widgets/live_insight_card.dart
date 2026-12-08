@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../services/live_insight_rules.dart';
 import '../theme/app_theme.dart';
 
-const Color _accent = Color(0xFF6A5AE0);
+const Color _accent = MedsColors.accent;
 
 /// Live Insights card — a short, locally-computed monitoring message (never a
 /// per-update AI call), clearly framed as not a medical diagnosis.
@@ -43,8 +43,8 @@ class LiveInsightCard extends StatelessWidget {
                     style: const TextStyle(fontSize: 13.5, height: 1.4)),
                 const SizedBox(height: 8),
                 Text(LiveInsightRules.disclaimer,
-                    style: const TextStyle(
-                        color: MedsColors.muted, fontSize: 11)),
+                    style: TextStyle(
+                        color: MedsColors.mutedOf(context), fontSize: 11)),
               ],
             ),
           ),

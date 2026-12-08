@@ -113,20 +113,20 @@ class _NotificationTile extends StatelessWidget {
                   ),
                   const SizedBox(height: 3),
                   Text(item.message,
-                      style: const TextStyle(
-                          fontSize: 12.5, height: 1.3, color: MedsColors.muted)),
+                      style: TextStyle(
+                          fontSize: 12.5, height: 1.3, color: MedsColors.mutedOf(context))),
                   if (item.metadata['evidence'] is String) ...[
                     const SizedBox(height: 4),
                     Text(item.metadata['evidence'] as String,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 11,
                             fontStyle: FontStyle.italic,
-                            color: MedsColors.muted)),
+                            color: MedsColors.mutedOf(context))),
                   ],
                   const SizedBox(height: 6),
                   Text(time,
-                      style: const TextStyle(
-                          fontSize: 11, color: MedsColors.muted)),
+                      style: TextStyle(
+                          fontSize: 11, color: MedsColors.mutedOf(context))),
                 ],
               ),
             ),

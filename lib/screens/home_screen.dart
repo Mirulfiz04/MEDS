@@ -26,7 +26,7 @@ const LinearGradient _statusGradient = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
 );
-const Color _accent = Color(0xFF6A5AE0);
+const Color _accent = MedsColors.accent;
 
 /// Emotions that count toward the stress indicator.
 const _stressful = {'Angry', 'Fear', 'Sad', 'Disgust'};

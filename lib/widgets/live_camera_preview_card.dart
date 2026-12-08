@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 
-const Color _accent = Color(0xFF6A5AE0);
+const Color _accent = MedsColors.accent;
 
 /// Live camera-preview card with face-detection corner brackets, a LIVE badge
 /// and a "face not visible" overlay. Falls back to a placeholder when the
@@ -48,15 +48,15 @@ class LiveCameraPreviewCard extends StatelessWidget {
                 child: Center(
                   child: loading
                       ? const CircularProgressIndicator(color: _accent)
-                      : const Column(
+                      : Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(Icons.videocam_off_outlined,
-                                color: MedsColors.muted, size: 36),
+                                color: MedsColors.mutedOf(context), size: 36),
                             SizedBox(height: 8),
                             Text('Camera unavailable',
                                 style: TextStyle(
-                                    color: MedsColors.muted, fontSize: 12.5)),
+                                    color: MedsColors.mutedOf(context), fontSize: 12.5)),
                           ],
                         ),
                 ),

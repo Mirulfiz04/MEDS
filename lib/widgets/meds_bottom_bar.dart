@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
-/// Accent + muted colours for the bottom navigation (matches the dashboard).
-const Color medsNavAccent = Color(0xFF6A5AE0);
-const Color medsNavMuted = Color(0xFF9AA3B2);
+import '../theme/app_theme.dart';
+
+/// Accent colour for the bottom navigation (matches the dashboard).
+const Color medsNavAccent = MedsColors.accent;
 
 /// The app's 5-slot bottom bar with a notched centre for the docked Live FAB.
 /// Page indices: 0 Home · 1 History · 2 Insights · 3 Profile. The centre slot
@@ -25,8 +26,8 @@ class MedsBottomBar extends StatelessWidget {
       child: Row(
         children: [
           // The ids are fixed so that renaming a tab does not break UI tests.
-          _item(0, 'nav_home', Icons.home_outlined, Icons.home, 'Home'),
-          _item(1, 'nav_history', Icons.history_outlined, Icons.history,
+          _item(context, 0, 'nav_home', Icons.home_outlined, Icons.home, 'Home'),
+          _item(context, 1, 'nav_history', Icons.history_outlined, Icons.history,
               'History'),
           const Expanded(
             child: Align(
@@ -41,19 +42,19 @@ class MedsBottomBar extends StatelessWidget {
               ),
             ),
           ),
-          _item(2, 'nav_insights', Icons.insights_outlined, Icons.insights,
+          _item(context, 2, 'nav_insights', Icons.insights_outlined, Icons.insights,
               'Insights'),
-          _item(3, 'nav_profile', Icons.person_outline, Icons.person,
+          _item(context, 3, 'nav_profile', Icons.person_outline, Icons.person,
               'Profile'),
         ],
       ),
     );
   }
 
-  Widget _item(
+  Widget _item(BuildContext context, 
       int i, String id, IconData icon, IconData activeIcon, String label) {
     final selected = index == i;
-    final color = selected ? medsNavAccent : medsNavMuted;
+    final color = selected ? medsNavAccent : MedsColors.mutedOf(context);
     return Expanded(
       child: Semantics(
         identifier: id,

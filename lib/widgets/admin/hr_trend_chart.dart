@@ -35,9 +35,9 @@ class HrTrendChart extends StatelessWidget {
               ),
               if (points.isNotEmpty)
                 Text.rich(TextSpan(children: [
-                  const TextSpan(
+                  TextSpan(
                       text: 'Average ',
-                      style: TextStyle(color: MedsColors.muted, fontSize: 12.5)),
+                      style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12.5)),
                   TextSpan(
                       text: '$avgBpm BPM',
                       style: const TextStyle(
@@ -56,8 +56,8 @@ class HrTrendChart extends StatelessWidget {
                   decoration: const BoxDecoration(
                       color: MedsColors.purple, shape: BoxShape.circle)),
               const SizedBox(width: 6),
-              const Text('BPM',
-                  style: TextStyle(color: MedsColors.muted, fontSize: 12)),
+              Text('BPM',
+                  style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
             ],
           ),
           const SizedBox(height: 14),
@@ -67,7 +67,7 @@ class HrTrendChart extends StatelessWidget {
                 ? const _EmptyChart()
                 : Padding(
                     padding: const EdgeInsets.only(right: 6, top: 4),
-                    child: LineChart(_data()),
+                    child: LineChart(_data(context)),
                   ),
           ),
         ],
@@ -75,12 +75,12 @@ class HrTrendChart extends StatelessWidget {
     );
   }
 
-  LineChartData _data() {
+  LineChartData _data(BuildContext context) {
     final maxX = points.last.seconds <= 0 ? 1.0 : points.last.seconds;
     final spots = [
       for (final p in points) FlSpot(p.seconds, p.bpm.toDouble().clamp(40, 120)),
     ];
-    const axis = TextStyle(color: MedsColors.muted, fontSize: 10);
+    final axis = TextStyle(color: MedsColors.mutedOf(context), fontSize: 10);
 
     return LineChartData(
       minX: 0,
@@ -92,7 +92,7 @@ class HrTrendChart extends StatelessWidget {
         drawVerticalLine: false,
         horizontalInterval: 20,
         getDrawingHorizontalLine: (_) => FlLine(
-            color: MedsColors.muted.withValues(alpha: 0.15), strokeWidth: 1),
+            color: MedsColors.mutedOf(context).withValues(alpha: 0.15), strokeWidth: 1),
       ),
       borderData: FlBorderData(show: false),
       titlesData: FlTitlesData(
@@ -172,10 +172,10 @@ class _EmptyChart extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(Icons.monitor_heart_outlined,
-              size: 36, color: MedsColors.muted.withValues(alpha: 0.6)),
+              size: 36, color: MedsColors.mutedOf(context).withValues(alpha: 0.6)),
           const SizedBox(height: 10),
-          const Text('No heart-rate data for this session',
-              style: TextStyle(color: MedsColors.muted, fontSize: 13)),
+          Text('No heart-rate data for this session',
+              style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13)),
         ],
       ),
     );

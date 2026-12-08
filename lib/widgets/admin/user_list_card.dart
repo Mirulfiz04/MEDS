@@ -63,11 +63,11 @@ class UserListCard extends StatelessWidget {
                         ),
                       ),
                       if (isSelf)
-                        const Padding(
+                        Padding(
                           padding: EdgeInsets.only(left: 6),
                           child: Text('you',
                               style: TextStyle(
-                                  color: MedsColors.muted, fontSize: 11)),
+                                  color: MedsColors.mutedOf(context), fontSize: 11)),
                         ),
                     ],
                   ),
@@ -76,12 +76,12 @@ class UserListCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style:
-                          const TextStyle(color: MedsColors.muted, fontSize: 12.5)),
+                          TextStyle(color: MedsColors.mutedOf(context), fontSize: 12.5)),
                   const SizedBox(height: 6),
                   Row(
                     children: [
-                      const Icon(Icons.calendar_today_outlined,
-                          size: 12.5, color: MedsColors.muted),
+                      Icon(Icons.calendar_today_outlined,
+                          size: 12.5, color: MedsColors.mutedOf(context)),
                       const SizedBox(width: 5),
                       Flexible(
                         child: Text(
@@ -90,8 +90,8 @@ class UserListCard extends StatelessWidget {
                               : 'Join date unknown',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                              color: MedsColors.muted, fontSize: 11.5),
+                          style: TextStyle(
+                              color: MedsColors.mutedOf(context), fontSize: 11.5),
                         ),
                       ),
                     ],
@@ -113,7 +113,7 @@ class UserListCard extends StatelessWidget {
               child: IconButton(
                 padding: EdgeInsets.zero,
                 visualDensity: VisualDensity.compact,
-                icon: const Icon(Icons.more_vert, color: MedsColors.muted),
+                icon: Icon(Icons.more_vert, color: MedsColors.mutedOf(context)),
                 tooltip: 'Actions',
                 onPressed: onMenu,
               ),

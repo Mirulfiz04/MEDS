@@ -50,19 +50,19 @@ class EmotionDistributionCard extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           if (slices.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 18),
               child: Center(
                 child: Text('No emotion detections for this period yet.',
-                    style: TextStyle(color: MedsColors.muted, fontSize: 13)),
+                    style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13)),
               ),
             )
           else
             LayoutBuilder(
               builder: (context, c) {
                 final stacked = c.maxWidth < 320;
-                final donut = _donut();
-                final legend = _legend();
+                final donut = _donut(context);
+                final legend = _legend(context);
                 if (stacked) {
                   return Column(children: [
                     donut,
@@ -91,7 +91,7 @@ class EmotionDistributionCard extends StatelessWidget {
     );
   }
 
-  Widget _donut() {
+  Widget _donut(BuildContext context) {
     return SizedBox(
       width: 132,
       height: 132,
@@ -121,7 +121,7 @@ class EmotionDistributionCard extends StatelessWidget {
                       fontSize: 23, fontWeight: FontWeight.w800, height: 1.0)),
               Text(centerLabel,
                   style:
-                      const TextStyle(color: MedsColors.muted, fontSize: 11.5)),
+                      TextStyle(color: MedsColors.mutedOf(context), fontSize: 11.5)),
             ],
           ),
         ],
@@ -129,15 +129,15 @@ class EmotionDistributionCard extends StatelessWidget {
     );
   }
 
-  Widget _legend() {
+  Widget _legend(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
-      children: slices.map(_legendRow).toList(),
+      children: slices.map((x) => _legendRow(context, x)).toList(),
     );
   }
 
-  Widget _legendRow(EmotionSlice s) {
+  Widget _legendRow(BuildContext context, EmotionSlice s) {
     final color = MedsColors.emotion(s.emotion);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3.5),
@@ -162,7 +162,7 @@ class EmotionDistributionCard extends StatelessWidget {
                   fontSize: 13, fontWeight: FontWeight.bold, color: color)),
           const SizedBox(width: 6),
           Text('(${s.count})',
-              style: const TextStyle(color: MedsColors.muted, fontSize: 11.5)),
+              style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 11.5)),
         ],
       ),
     );

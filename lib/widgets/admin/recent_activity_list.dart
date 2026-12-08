@@ -71,10 +71,10 @@ class RecentActivityList extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           if (items.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(0, 10, 6, 14),
               child: Text('No recent sessions yet.',
-                  style: TextStyle(color: MedsColors.muted, fontSize: 13)),
+                  style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13)),
             )
           else
             ...items.map((it) => _ActivityRow(item: it, onTap: () => onOpen(it))),
@@ -123,8 +123,8 @@ class _ActivityRow extends StatelessWidget {
                   Text(item.shortId,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          color: MedsColors.muted, fontSize: 11.5)),
+                      style: TextStyle(
+                          color: MedsColors.mutedOf(context), fontSize: 11.5)),
                 ],
               ),
             ),
@@ -139,10 +139,10 @@ class _ActivityRow extends StatelessWidget {
                         fontSize: 11, fontWeight: FontWeight.w600)),
                 Text(dateLabel,
                     style:
-                        const TextStyle(color: MedsColors.muted, fontSize: 10.5)),
+                        TextStyle(color: MedsColors.mutedOf(context), fontSize: 10.5)),
               ],
             ),
-            const Icon(Icons.chevron_right, color: MedsColors.muted, size: 20),
+            Icon(Icons.chevron_right, color: MedsColors.mutedOf(context), size: 20),
           ],
         ),
       ),

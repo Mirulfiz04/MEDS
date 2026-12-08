@@ -6,7 +6,7 @@ import '../services/ai_service.dart';
 import '../theme/app_theme.dart';
 import 'ui_kit.dart';
 
-const Color _accent = Color(0xFF6A5AE0);
+const Color _accent = MedsColors.accent;
 
 typedef InsightGenerator = Future<AiInsight> Function(List<EmotionReading>);
 
@@ -118,9 +118,9 @@ class _InsightsAiCardState extends State<InsightsAiCard> {
 
   Widget _content() {
     if (!widget.enough) {
-      return const Text(
+      return Text(
         'More completed sessions are required to generate a reliable insight.',
-        style: TextStyle(color: MedsColors.muted, fontSize: 13, height: 1.4),
+        style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13, height: 1.4),
       );
     }
     switch (_state) {
@@ -237,10 +237,10 @@ class _FullInsightSheet extends StatelessWidget {
                     ]),
                   )),
               const SizedBox(height: 12),
-              const Text(
+              Text(
                 'This is a wellness insight to support self-awareness — not a '
                 'medical diagnosis.',
-                style: TextStyle(color: MedsColors.muted, fontSize: 11),
+                style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 11),
               ),
             ],
           ),

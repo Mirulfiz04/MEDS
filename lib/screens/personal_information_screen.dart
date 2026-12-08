@@ -5,7 +5,7 @@ import '../viewmodels/profile_view_model.dart';
 import '../widgets/ui_kit.dart';
 import 'edit_profile_screen.dart';
 
-const Color _accent = Color(0xFF6A5AE0);
+const Color _accent = MedsColors.accent;
 
 /// Read view of the user's personal details, with an Edit action.
 class PersonalInformationScreen extends StatelessWidget {
@@ -39,16 +39,16 @@ class PersonalInformationScreen extends StatelessWidget {
               AppCard(
                 child: Column(
                   children: [
-                    _row('Full name', p.name),
-                    _row('Display name', p.displayName),
-                    _row('Email address', p.email),
-                    _row('Age group', p.ageGroup),
-                    _row('Gender', p.gender),
-                    _row('User category',
+                    _row(context, 'Full name', p.name),
+                    _row(context, 'Display name', p.displayName),
+                    _row(context, 'Email address', p.email),
+                    _row(context, 'Age group', p.ageGroup),
+                    _row(context, 'Gender', p.gender),
+                    _row(context, 'User category',
                         p.userCategory == 'Other' && p.userCategoryOther != null
                             ? 'Other · ${p.userCategoryOther}'
                             : p.userCategory),
-                    _row('Monitoring goal', p.monitoringGoal),
+                    _row(context, 'Monitoring goal', p.monitoringGoal),
                   ],
                 ),
               ),
@@ -73,7 +73,7 @@ class PersonalInformationScreen extends StatelessWidget {
     );
   }
 
-  Widget _row(String label, String? value) {
+  Widget _row(BuildContext context, String label, String? value) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 7),
       child: Row(
@@ -82,7 +82,7 @@ class PersonalInformationScreen extends StatelessWidget {
           SizedBox(
             width: 120,
             child: Text(label,
-                style: const TextStyle(color: MedsColors.muted, fontSize: 13)),
+                style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13)),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -93,7 +93,7 @@ class PersonalInformationScreen extends StatelessWidget {
                 fontSize: 14,
                 color: value?.trim().isNotEmpty == true
                     ? null
-                    : MedsColors.muted,
+                    : MedsColors.mutedOf(context),
               ),
             ),
           ),

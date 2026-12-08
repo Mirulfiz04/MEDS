@@ -58,9 +58,9 @@ class _LoginScreenState extends State<LoginScreen> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
+            Text(
               'Enter your account email and we\'ll send you a reset link.',
-              style: TextStyle(color: MedsColors.muted, fontSize: 13.5),
+              style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13.5),
             ),
             const SizedBox(height: 16),
             TextField(
@@ -156,10 +156,10 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                     ),
                     const SizedBox(height: 8),
-                    const Text(
+                    Text(
                       'Understand. Monitor. Improve.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: MedsColors.muted, fontSize: 14),
+                      style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 14),
                     ),
                     const SizedBox(height: 10),
                     const Icon(Icons.favorite, color: _accent, size: 18),
@@ -185,11 +185,11 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ?.copyWith(fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(height: 4),
-                          const Text(
+                          Text(
                             'Please login to continue',
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                                color: MedsColors.muted, fontSize: 13.5),
+                                color: MedsColors.mutedOf(context), fontSize: 13.5),
                           ),
                           const SizedBox(height: 22),
 
@@ -236,7 +236,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     _obscure
                                         ? Icons.visibility_off_outlined
                                         : Icons.visibility_outlined,
-                                    color: MedsColors.muted,
+                                    color: MedsColors.mutedOf(context),
                                   ),
                                   onPressed: () =>
                                       setState(() => _obscure = !_obscure),
@@ -300,7 +300,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     const EdgeInsets.symmetric(horizontal: 12),
                                 child: Text('OR',
                                     style: TextStyle(
-                                        color: MedsColors.muted,
+                                        color: MedsColors.mutedOf(context),
                                         fontWeight: FontWeight.w600,
                                         fontSize: 12)),
                               ),
@@ -390,8 +390,8 @@ class _LoginScreenState extends State<LoginScreen> {
         Icon(icon, size: 18, color: _accent),
         const SizedBox(width: 8),
         Text(label,
-            style: const TextStyle(
-                color: MedsColors.muted,
+            style: TextStyle(
+                color: MedsColors.mutedOf(context),
                 fontSize: 13,
                 fontWeight: FontWeight.w500)),
       ],

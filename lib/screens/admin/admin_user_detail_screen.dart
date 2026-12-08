@@ -134,8 +134,8 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
                             fontSize: 18, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 2),
                     Text(_u.email ?? '—',
-                        style: const TextStyle(
-                            color: MedsColors.muted, fontSize: 13)),
+                        style: TextStyle(
+                            color: MedsColors.mutedOf(context), fontSize: 13)),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 8,
@@ -171,7 +171,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
       child: Row(
         children: [
           Text(label,
-              style: const TextStyle(color: MedsColors.muted, fontSize: 13)),
+              style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13)),
           const Spacer(),
           Flexible(
             child: Text(value,
@@ -239,11 +239,11 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
             icon: Icons.history,
             color: MedsColors.blue),
         if (s.recentSessions.isEmpty)
-          const AppCard(
+          AppCard(
             child: Padding(
               padding: EdgeInsets.symmetric(vertical: 8),
               child: Text('No sessions recorded for this user yet.',
-                  style: TextStyle(color: MedsColors.muted, fontSize: 13)),
+                  style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13)),
             ),
           )
         else
@@ -257,7 +257,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
       'completed' => MedsColors.blue,
       'active' => MedsColors.greenDark,
       'cancelled' => MedsColors.red,
-      _ => MedsColors.muted,
+      _ => MedsColors.mutedOf(context),
     };
     final dur = s.endTime == null
         ? 'In progress'
@@ -281,8 +281,8 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
                           fontWeight: FontWeight.w600, fontSize: 13)),
                   const SizedBox(height: 2),
                   Text('Duration $dur',
-                      style: const TextStyle(
-                          color: MedsColors.muted, fontSize: 12)),
+                      style: TextStyle(
+                          color: MedsColors.mutedOf(context), fontSize: 12)),
                 ],
               ),
             ),

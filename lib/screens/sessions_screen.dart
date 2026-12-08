@@ -128,12 +128,12 @@ class _SessionTile extends StatelessWidget {
                   const SizedBox(height: 3),
                   Row(
                     children: [
-                      const Icon(Icons.schedule,
-                          size: 13, color: MedsColors.muted),
+                      Icon(Icons.schedule,
+                          size: 13, color: MedsColors.mutedOf(context)),
                       const SizedBox(width: 4),
                       Text(durationText,
-                          style: const TextStyle(
-                              color: MedsColors.muted, fontSize: 12)),
+                          style: TextStyle(
+                              color: MedsColors.mutedOf(context), fontSize: 12)),
                     ],
                   ),
                 ],

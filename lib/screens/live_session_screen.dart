@@ -24,7 +24,7 @@ import '../widgets/session_status_banner.dart';
 import '../widgets/ui_kit.dart';
 import 'session_details_page.dart';
 
-const Color _accent = Color(0xFF6A5AE0);
+const Color _accent = MedsColors.accent;
 
 /// The live monitoring session. Reached after Session Readiness → Start. All
 /// hardware / ML / DB work lives in [LiveSessionController].

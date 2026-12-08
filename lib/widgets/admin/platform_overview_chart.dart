@@ -60,8 +60,8 @@ class PlatformOverviewChart extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 6),
-              const Text('Sessions',
-                  style: TextStyle(color: MedsColors.muted, fontSize: 12)),
+              Text('Sessions',
+                  style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
             ],
           ),
           const SizedBox(height: 14),
@@ -71,7 +71,7 @@ class PlatformOverviewChart extends StatelessWidget {
                 ? const _EmptyChart()
                 : Padding(
                     padding: const EdgeInsets.only(right: 6, top: 4),
-                    child: LineChart(_chartData()),
+                    child: LineChart(_chartData(context)),
                   ),
           ),
         ],
@@ -119,7 +119,7 @@ class PlatformOverviewChart extends StatelessWidget {
     );
   }
 
-  LineChartData _chartData() {
+  LineChartData _chartData(BuildContext context) {
     final spots = <FlSpot>[
       for (var i = 0; i < points.length; i++)
         FlSpot(i.toDouble(), points[i].sessions.toDouble()),
@@ -129,7 +129,7 @@ class PlatformOverviewChart extends StatelessWidget {
     final maxY = (maxSessions <= 0 ? 4 : (maxSessions * 1.25).ceil()).toDouble();
     final yInterval = (maxY / 4).clamp(1, double.infinity).toDouble();
 
-    const axisStyle = TextStyle(color: MedsColors.muted, fontSize: 10.5);
+    final axisStyle = TextStyle(color: MedsColors.mutedOf(context), fontSize: 10.5);
 
     return LineChartData(
       minX: 0,
@@ -141,7 +141,7 @@ class PlatformOverviewChart extends StatelessWidget {
         drawVerticalLine: false,
         horizontalInterval: yInterval,
         getDrawingHorizontalLine: (_) => FlLine(
-          color: MedsColors.muted.withValues(alpha: 0.15),
+          color: MedsColors.mutedOf(context).withValues(alpha: 0.15),
           strokeWidth: 1,
         ),
       ),
@@ -248,10 +248,10 @@ class _EmptyChart extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(Icons.bar_chart_outlined,
-              size: 38, color: MedsColors.muted.withValues(alpha: 0.6)),
+              size: 38, color: MedsColors.mutedOf(context).withValues(alpha: 0.6)),
           const SizedBox(height: 10),
-          const Text('No session activity for this period',
-              style: TextStyle(color: MedsColors.muted, fontSize: 13)),
+          Text('No session activity for this period',
+              style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13)),
         ],
       ),
     );

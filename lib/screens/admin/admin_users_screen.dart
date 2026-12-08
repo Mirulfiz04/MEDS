@@ -342,11 +342,11 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                     color: MedsColors.red),
               ],
               if (isSelf)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.all(16),
                   child: Text(
                     'You cannot edit, block or delete your own account here.',
-                    style: TextStyle(color: MedsColors.muted, fontSize: 13),
+                    style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13),
                   ),
                 ),
               ],
@@ -585,7 +585,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
               const SizedBox(height: 10),
               Text('Showing 1 to $shown of ${filtered.length} users',
                   style:
-                      const TextStyle(color: MedsColors.muted, fontSize: 12.5)),
+                      TextStyle(color: MedsColors.mutedOf(context), fontSize: 12.5)),
             ],
           ),
         ),
@@ -622,7 +622,7 @@ class _Header extends StatelessWidget {
             onPressed: onBack,
             tooltip: 'Back',
           ),
-          const Expanded(
+          Expanded(
             child: Column(
               children: [
                 Text('Manage Users',
@@ -634,7 +634,7 @@ class _Header extends StatelessWidget {
                 Text('View and manage system users',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: MedsColors.muted, fontSize: 12)),
+                    style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
               ],
             ),
           ),
@@ -683,7 +683,7 @@ class _TabChip extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
             border: selected
                 ? null
-                : Border.all(color: MedsColors.muted.withValues(alpha: 0.25)),
+                : Border.all(color: MedsColors.mutedOf(context).withValues(alpha: 0.25)),
           ),
           child: Text(label,
               style: TextStyle(
@@ -719,7 +719,7 @@ class _FilterButton extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
                 border:
-                    Border.all(color: MedsColors.muted.withValues(alpha: 0.25)),
+                    Border.all(color: MedsColors.mutedOf(context).withValues(alpha: 0.25)),
               ),
               child: const Icon(Icons.filter_list,
                   color: MedsColors.purple, size: 20),

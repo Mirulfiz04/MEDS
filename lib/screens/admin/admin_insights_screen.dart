@@ -103,7 +103,7 @@ class _AdminInsightsScreenState extends State<AdminInsightsScreen> {
                         : Icons.schedule,
                     color: _vm.period == p
                         ? MedsColors.purple
-                        : MedsColors.muted,
+                        : MedsColors.mutedOf(context),
                   ),
                   title: Text(p.label),
                   trailing: _vm.period == p
@@ -172,7 +172,7 @@ class _AdminInsightsScreenState extends State<AdminInsightsScreen> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Expanded(
+        Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -184,7 +184,7 @@ class _AdminInsightsScreenState extends State<AdminInsightsScreen> {
                       color: MedsColors.lightText)),
               SizedBox(height: 4),
               Text('Analyze emotional trends, AI findings, and platform performance',
-                  style: TextStyle(color: MedsColors.muted, fontSize: 12.5)),
+                  style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12.5)),
             ],
           ),
         ),
@@ -357,7 +357,7 @@ class _PeriodChip extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
             border: selected
                 ? null
-                : Border.all(color: MedsColors.muted.withValues(alpha: 0.25)),
+                : Border.all(color: MedsColors.mutedOf(context).withValues(alpha: 0.25)),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -371,7 +371,7 @@ class _PeriodChip extends StatelessWidget {
                 const SizedBox(width: 6),
                 Icon(Icons.calendar_today_outlined,
                     size: 14,
-                    color: selected ? Colors.white : MedsColors.muted),
+                    color: selected ? Colors.white : MedsColors.mutedOf(context)),
               ],
             ],
           ),
@@ -469,9 +469,9 @@ class _AiInsightPanel extends StatelessWidget {
             value: '${data.flagged}',
           ),
           const SizedBox(height: 12),
-          const Text('Analytical indicator — not a medical diagnosis.',
+          Text('Analytical indicator — not a medical diagnosis.',
               style: TextStyle(
-                  color: MedsColors.muted,
+                  color: MedsColors.mutedOf(context),
                   fontSize: 11,
                   fontStyle: FontStyle.italic)),
           const SizedBox(height: 10),

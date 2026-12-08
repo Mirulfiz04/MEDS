@@ -58,7 +58,7 @@ class DashboardAiInsightCard extends StatelessWidget {
           else if (failed)
             _buildFailed()
           else if (insight == null)
-            _buildEmpty()
+            _buildEmpty(context)
           else
             _buildContent(context),
         ],
@@ -79,13 +79,13 @@ class DashboardAiInsightCard extends StatelessWidget {
     );
   }
 
-  Widget _buildEmpty() {
-    return const Padding(
+  Widget _buildEmpty(BuildContext context) {
+    return Padding(
       padding: EdgeInsets.symmetric(vertical: 6),
       child: Text(
         'No wellness insight has been generated yet. Insights appear once '
         'sessions have enough valid emotion and heart-rate data.',
-        style: TextStyle(color: MedsColors.muted, fontSize: 13, height: 1.45),
+        style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13, height: 1.45),
       ),
     );
   }
@@ -141,13 +141,13 @@ class DashboardAiInsightCard extends StatelessWidget {
         if (i.generatedAt != null)
           Text(
             'Generated ${DateFormat('d MMM yyyy, h:mm a').format(i.generatedAt!)}',
-            style: const TextStyle(color: MedsColors.muted, fontSize: 11.5),
+            style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 11.5),
           ),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           'Wellness insight — not a medical diagnosis.',
           style: TextStyle(
-              color: MedsColors.muted,
+              color: MedsColors.mutedOf(context),
               fontSize: 11,
               fontStyle: FontStyle.italic),
         ),

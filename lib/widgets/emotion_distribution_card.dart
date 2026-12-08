@@ -5,7 +5,7 @@ import '../models/session_analytics.dart';
 import '../theme/app_theme.dart';
 import 'ui_kit.dart';
 
-const Color _accent = Color(0xFF6A5AE0);
+const Color _accent = MedsColors.accent;
 
 /// Emotion Distribution: a donut of the session's emotions + a legend, with a
 /// "View details" action to open the full log.
@@ -53,10 +53,10 @@ class EmotionDistributionCard extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           if (distribution.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 18),
               child: Text('No emotion readings for this session.',
-                  style: TextStyle(color: MedsColors.muted, fontSize: 13)),
+                  style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13)),
             )
           else
             Row(
@@ -85,9 +85,9 @@ class EmotionDistributionCard extends StatelessWidget {
                           Text('$totalReadings',
                               style: const TextStyle(
                                   fontSize: 20, fontWeight: FontWeight.bold)),
-                          const Text('Readings',
+                          Text('Readings',
                               style: TextStyle(
-                                  fontSize: 10.5, color: MedsColors.muted)),
+                                  fontSize: 10.5, color: MedsColors.mutedOf(context))),
                         ],
                       ),
                     ],
@@ -97,7 +97,7 @@ class EmotionDistributionCard extends StatelessWidget {
                 Expanded(
                   child: Column(
                     children: [
-                      for (final s in distribution.take(7)) _legendRow(s),
+                      for (final s in distribution.take(7)) _legendRow(context, s),
                     ],
                   ),
                 ),
@@ -108,7 +108,7 @@ class EmotionDistributionCard extends StatelessWidget {
     );
   }
 
-  Widget _legendRow(EmotionShare s) {
+  Widget _legendRow(BuildContext context, EmotionShare s) {
     final color = MedsColors.emotion(s.emotion);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2.5),
@@ -130,7 +130,7 @@ class EmotionDistributionCard extends StatelessWidget {
                   fontWeight: FontWeight.bold, fontSize: 12.5)),
           const SizedBox(width: 6),
           Text('(${s.count})',
-              style: const TextStyle(color: MedsColors.muted, fontSize: 11.5)),
+              style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 11.5)),
         ],
       ),
     );

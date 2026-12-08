@@ -295,7 +295,7 @@ class _AdminAnalyticsScreenState extends State<AdminAnalyticsScreen> {
               style:
                   const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
           Text(label,
-              style: const TextStyle(color: MedsColors.muted, fontSize: 12)),
+              style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
         ],
       ),
     );

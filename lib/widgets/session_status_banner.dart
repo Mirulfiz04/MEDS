@@ -33,7 +33,7 @@ class SessionStatusBanner extends StatelessWidget {
       LiveStatus.ending => (
           'Ending Session',
           'Saving your data…',
-          MedsColors.muted,
+          MedsColors.mutedOf(context),
           Icons.hourglass_top
         ),
     };
@@ -58,8 +58,8 @@ class SessionStatusBanner extends StatelessWidget {
                         color: color, fontWeight: FontWeight.bold, fontSize: 16)),
                 const SizedBox(height: 2),
                 Text(subtitle,
-                    style: const TextStyle(
-                        color: MedsColors.muted, fontSize: 12.5)),
+                    style: TextStyle(
+                        color: MedsColors.mutedOf(context), fontSize: 12.5)),
               ],
             ),
           ),

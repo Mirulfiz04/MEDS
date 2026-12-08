@@ -54,10 +54,10 @@ class TopAtRiskUsersCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           if (users.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 14),
               child: Text('No at-risk users in this period.',
-                  style: TextStyle(color: MedsColors.muted, fontSize: 13)),
+                  style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13)),
             )
           else ...[
             ...users.map((u) => _RiskRow(user: u, onTap: () => onOpenUser(u))),
@@ -119,14 +119,14 @@ class _RiskRow extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style:
-                        const TextStyle(color: MedsColors.muted, fontSize: 11.5),
+                        TextStyle(color: MedsColors.mutedOf(context), fontSize: 11.5),
                   ),
                 ],
               ),
             ),
             const SizedBox(width: 8),
             Pill(text: user.risk.label, color: color),
-            const Icon(Icons.chevron_right, color: MedsColors.muted, size: 20),
+            Icon(Icons.chevron_right, color: MedsColors.mutedOf(context), size: 20),
           ],
         ),
       ),

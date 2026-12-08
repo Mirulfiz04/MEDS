@@ -140,8 +140,8 @@ class EmptyState extends StatelessWidget {
               const SizedBox(height: 8),
               Text(message!,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                      color: MedsColors.muted, fontSize: 14, height: 1.4)),
+                  style: TextStyle(
+                      color: MedsColors.mutedOf(context), fontSize: 14, height: 1.4)),
             ],
             if (action != null) ...[
               const SizedBox(height: 18),

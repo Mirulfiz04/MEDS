@@ -4,7 +4,7 @@ import '../models/insights_data.dart';
 import '../theme/app_theme.dart';
 import 'ui_kit.dart';
 
-const Color _accent = Color(0xFF6A5AE0);
+const Color _accent = MedsColors.accent;
 
 /// Weekly Overview: Best Day (lowest stress) + Highest Stress Period. Only
 /// shows values when there are enough valid sessions.
@@ -29,17 +29,17 @@ class WeeklyOverviewCard extends StatelessWidget {
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
           const SizedBox(height: 14),
           if (!data.enoughForInsight)
-            const Text(
+            Text(
               'Complete more valid sessions to see your best day and highest '
               'stress period.',
-              style: TextStyle(color: MedsColors.muted, fontSize: 13),
+              style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13),
             )
           else
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: _block(
+                  child: _block(context, 
                     icon: Icons.verified,
                     color: MedsColors.greenDark,
                     label: 'Best Day',
@@ -55,7 +55,7 @@ class WeeklyOverviewCard extends StatelessWidget {
                     color: Theme.of(context).dividerColor,
                     margin: const EdgeInsets.symmetric(horizontal: 6)),
                 Expanded(
-                  child: _block(
+                  child: _block(context, 
                     icon: Icons.assignment_late_outlined,
                     color: MedsColors.coral,
                     label: 'Highest Stress Period',
@@ -73,7 +73,7 @@ class WeeklyOverviewCard extends StatelessWidget {
     );
   }
 
-  Widget _block({
+  Widget _block(BuildContext context, {
     required IconData icon,
     required Color color,
     required String label,
@@ -97,8 +97,8 @@ class WeeklyOverviewCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(label,
-                  style: const TextStyle(
-                      color: MedsColors.muted, fontSize: 11.5)),
+                  style: TextStyle(
+                      color: MedsColors.mutedOf(context), fontSize: 11.5)),
               const SizedBox(height: 2),
               Text(value,
                   maxLines: 1,
@@ -108,8 +108,8 @@ class WeeklyOverviewCard extends StatelessWidget {
               if (sub.isNotEmpty) ...[
                 const SizedBox(height: 2),
                 Text(sub,
-                    style: const TextStyle(
-                        color: MedsColors.muted, fontSize: 11)),
+                    style: TextStyle(
+                        color: MedsColors.mutedOf(context), fontSize: 11)),
               ],
             ],
           ),
@@ -157,8 +157,8 @@ class EmotionalPatternCard extends StatelessWidget {
                         fontWeight: FontWeight.bold, fontSize: 14)),
                 const SizedBox(height: 3),
                 Text(pattern,
-                    style: const TextStyle(
-                        color: MedsColors.muted, fontSize: 12.5, height: 1.35)),
+                    style: TextStyle(
+                        color: MedsColors.mutedOf(context), fontSize: 12.5, height: 1.35)),
               ],
             ),
           ),

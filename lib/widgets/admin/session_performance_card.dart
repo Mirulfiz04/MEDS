@@ -185,8 +185,8 @@ class _MetricRow extends StatelessWidget {
                             fontSize: 11)),
                     const SizedBox(width: 5),
                     Text(comparison,
-                        style: const TextStyle(
-                            color: MedsColors.muted, fontSize: 11)),
+                        style: TextStyle(
+                            color: MedsColors.mutedOf(context), fontSize: 11)),
                   ],
                 ),
               ],

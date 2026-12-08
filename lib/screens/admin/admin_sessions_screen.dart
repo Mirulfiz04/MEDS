@@ -144,7 +144,7 @@ class _AdminSessionsScreenState extends State<AdminSessionsScreen> {
                     t == _SessionTab.all ? Icons.list_alt : Icons.circle,
                     size: t == _SessionTab.all ? 22 : 12,
                     color: t.status == null
-                        ? MedsColors.muted
+                        ? MedsColors.mutedOf(context)
                         : sessionStatusColor(t.status!),
                   ),
                   title: Text(t == _SessionTab.all ? 'All sessions' : t.title),
@@ -211,7 +211,7 @@ class _AdminSessionsScreenState extends State<AdminSessionsScreen> {
             onPressed: _back,
             tooltip: 'Back',
           ),
-          const Expanded(
+          Expanded(
             child: Padding(
               padding: EdgeInsets.only(top: 6),
               child: Column(
@@ -227,7 +227,7 @@ class _AdminSessionsScreenState extends State<AdminSessionsScreen> {
                   Text('Track all user monitoring sessions',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: MedsColors.muted, fontSize: 12.5)),
+                      style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12.5)),
                 ],
               ),
             ),

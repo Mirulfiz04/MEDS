@@ -16,12 +16,12 @@ String normalizedRole(String? role) {
   return r;
 }
 
-Color statusColor(String? status) => switch (normalizedStatus(status)) {
+Color statusColor(BuildContext context, String? status) => switch (normalizedStatus(status)) {
       'active' => MedsColors.greenDark,
       'inactive' => MedsColors.amber,
       'blocked' => MedsColors.red,
-      'pending' => MedsColors.muted,
-      _ => MedsColors.muted,
+      'pending' => MedsColors.mutedOf(context),
+      _ => MedsColors.mutedOf(context),
     };
 
 String statusLabel(String? status) {
@@ -79,5 +79,5 @@ class StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      TintBadge(text: statusLabel(status), color: statusColor(status));
+      TintBadge(text: statusLabel(status), color: statusColor(context, status));
 }

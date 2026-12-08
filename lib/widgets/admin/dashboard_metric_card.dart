@@ -44,10 +44,10 @@ class DashboardMetricCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   label,
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w600,
-                      color: MedsColors.muted,
+                      color: MedsColors.mutedOf(context),
                       height: 1.1),
                 ),
               ),
@@ -118,7 +118,7 @@ class MetricTrendPill extends StatelessWidget {
           child: Text(comparison,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: MedsColors.muted, fontSize: 11)),
+              style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 11)),
         ),
       ],
     );
@@ -134,7 +134,7 @@ class MetricNewPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = count > 0 ? MedsColors.red : MedsColors.muted;
+    final color = count > 0 ? MedsColors.red : MedsColors.mutedOf(context);
     return Row(
       children: [
         Container(
@@ -152,7 +152,7 @@ class MetricNewPill extends StatelessWidget {
           child: Text(comparison,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: MedsColors.muted, fontSize: 11)),
+              style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 11)),
         ),
       ],
     );

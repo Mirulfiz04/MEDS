@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../viewmodels/profile_view_model.dart';
+import '../theme/app_theme.dart';
 
-const Color _accent = Color(0xFF6A5AE0);
+const Color _accent = MedsColors.accent;
 
 const _ageGroups = ['Under 18', '18–24', '25–34', '35–44', '45–54', '55+'];
 const _genders = ['Male', 'Female', 'Other', 'Prefer not to say'];

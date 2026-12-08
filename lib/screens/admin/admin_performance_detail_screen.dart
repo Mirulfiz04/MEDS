@@ -26,10 +26,10 @@ class AdminPerformanceDetailScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Text(
+          Text(
             'How reliably monitoring sessions run across the platform for the '
             'selected period.',
-            style: TextStyle(color: MedsColors.muted, fontSize: 13, height: 1.4),
+            style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13, height: 1.4),
           ),
           const SizedBox(height: 16),
           _MetricDetailCard(
@@ -182,16 +182,16 @@ class _MetricDetailCard extends StatelessWidget {
                 const SizedBox(width: 6),
                 Text(comparison,
                     style:
-                        const TextStyle(color: MedsColors.muted, fontSize: 12)),
+                        TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
               ] else
-                const Text('No change data for this period',
-                    style: TextStyle(color: MedsColors.muted, fontSize: 12)),
+                Text('No change data for this period',
+                    style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
             ],
           ),
           const SizedBox(height: 10),
           Text(description,
-              style: const TextStyle(
-                  color: MedsColors.muted, fontSize: 12.5, height: 1.45)),
+              style: TextStyle(
+                  color: MedsColors.mutedOf(context), fontSize: 12.5, height: 1.45)),
         ],
       ),
     );

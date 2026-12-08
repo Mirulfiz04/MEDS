@@ -6,7 +6,7 @@ import '../models/session_analytics.dart';
 import '../theme/app_theme.dart';
 import 'ui_kit.dart';
 
-const Color _accent = Color(0xFF6A5AE0);
+const Color _accent = MedsColors.accent;
 
 /// Heart Rate Trend card: BPM over time from valid readings only, with an
 /// average/max/min header and an empty state.
@@ -32,7 +32,7 @@ class HeartRateChart extends StatelessWidget {
           const SizedBox(height: 6),
           if (analytics.hasValidHr)
             Text.rich(TextSpan(
-              style: const TextStyle(fontSize: 12, color: MedsColors.muted),
+              style: TextStyle(fontSize: 12, color: MedsColors.mutedOf(context)),
               children: [
                 const TextSpan(text: 'Average '),
                 TextSpan(
@@ -54,26 +54,26 @@ class HeartRateChart extends StatelessWidget {
             )),
           const SizedBox(height: 14),
           if (pts.length < 2)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 22),
               child: Center(
                 child: Text('No valid heart-rate data for this session.',
-                    style: TextStyle(color: MedsColors.muted, fontSize: 13)),
+                    style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13)),
               ),
             )
           else
-            _chart(pts),
+            _chart(context, pts),
         ],
       ),
     );
   }
 
-  Widget _chart(List<HrPoint> pts) {
+  Widget _chart(BuildContext context, List<HrPoint> pts) {
     final scrollable = pts.length > 40;
     final chart = SizedBox(
       height: 170,
       width: scrollable ? pts.length * 9.0 : null,
-      child: LineChart(_data(pts)),
+      child: LineChart(_data(context, pts)),
     );
     if (scrollable) {
       return SingleChildScrollView(
@@ -84,7 +84,7 @@ class HeartRateChart extends StatelessWidget {
     return chart;
   }
 
-  LineChartData _data(List<HrPoint> pts) {
+  LineChartData _data(BuildContext context, List<HrPoint> pts) {
     final values = pts.map((p) => p.bpm).toList();
     final lo = values.reduce((a, b) => a < b ? a : b);
     final hi = values.reduce((a, b) => a > b ? a : b);
@@ -121,10 +121,10 @@ class HeartRateChart extends StatelessWidget {
         rightTitles:
             const AxisTitles(sideTitles: SideTitles(showTitles: false)),
         leftTitles: AxisTitles(
-          axisNameWidget: const Padding(
+          axisNameWidget: Padding(
             padding: EdgeInsets.only(bottom: 4),
             child: Text('BPM',
-                style: TextStyle(color: MedsColors.muted, fontSize: 10)),
+                style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 10)),
           ),
           axisNameSize: 16,
           sideTitles: SideTitles(
@@ -132,7 +132,7 @@ class HeartRateChart extends StatelessWidget {
             interval: 20,
             reservedSize: 30,
             getTitlesWidget: (v, _) => Text('${v.toInt()}',
-                style: const TextStyle(color: MedsColors.muted, fontSize: 10)),
+                style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 10)),
           ),
         ),
         bottomTitles: AxisTitles(
@@ -150,7 +150,7 @@ class HeartRateChart extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(DateFormat('HH:mm:ss').format(pts[i].time.toLocal()),
                     style:
-                        const TextStyle(color: MedsColors.muted, fontSize: 9)),
+                        TextStyle(color: MedsColors.mutedOf(context), fontSize: 9)),
               );
             },
           ),
