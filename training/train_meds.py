@@ -638,7 +638,7 @@ def main():
     ap.add_argument("--tta", action="store_true",
                     help="average each test image with its mirror in the reports. OFF by "
                          "default because the app does not do this (ttaEnabled=false in "
-                         "emotion_classifier.dart), so the reports match what users get")
+                         "emotion_classifier_mobile.dart), so the reports match what users get")
     ap.add_argument("--baseline", default=None,
                     help="old .tflite to compare against (default: the model.tflite "
                          "currently in --out, captured before it is overwritten)")

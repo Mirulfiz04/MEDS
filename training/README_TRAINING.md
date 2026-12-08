@@ -86,7 +86,8 @@ python train_meds.py
 
 - Writes `model.tflite` + `labels.txt` straight into `../assets/`
   (and a backup in `training/output/`). This **replaces the app's model**; to
-  compare first, add `--out output/candidate`.
+  compare first, add `--out output/candidate
+  --baseline ../assets/model.tflite --baseline-labels ../assets/labels.txt`.
 - Prints the test accuracy at the end.
 - Quick trial run first: `python train_meds.py --subset 0.3 --epochs-head 3 --epochs-fine 3`
   (runs with `--subset` or `--safe` write only to `training/output/`).
@@ -100,7 +101,7 @@ python train_meds.py
 | `--fine-tune-layers 60` | Unfreeze more of the backbone during phase 2 (default 40). More capacity to adapt; watch for overfitting. |
 | `--epochs-head` / `--epochs-fine` | Train longer. Early-stopping restores the best epoch, so higher is usually safe. |
 | `--dropout 0.4` | More regularization if train ≫ test accuracy. |
-| `--tta` | Average each test image with its mirror in the reports. Off by default, because the app does not do this (`ttaEnabled = false` in `emotion_classifier.dart`), so the default numbers match what users get. |
+| `--tta` | Average each test image with its mirror in the reports. Off by default, because the app does not do this (`ttaEnabled = false` in `emotion_classifier_mobile.dart`), so the default numbers match what users get. |
 
 The model converts its input to greyscale **inside the network** (`to_grey3` in
 `train_meds.py`): FER2013 is greyscale, while selfies and the live camera are
