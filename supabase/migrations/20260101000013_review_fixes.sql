@@ -46,10 +46,23 @@ create policy "avatars_select_own" on storage.objects for select
 -- 3. READINGS ARE DELETED WITH THEIR USER (review B4) -------------------
 -- user_id was "on delete set null": deleting a login left that person's
 -- emotion + heart-rate rows behind, anonymous but still readable by admins.
-alter table public.emotion_readings
-  drop constraint if exists emotion_readings_user_id_fkey,
-  add constraint emotion_readings_user_id_fkey
-    foreign key (user_id) references auth.users(id) on delete cascade;
+-- Found by target table, not by name; NOT VALID avoids rechecking every row under a lock.
+do $$
+declare c record;
+begin
+  for c in select conname from pg_constraint
+    where conrelid = 'public.emotion_readings'::regclass and contype = 'f'
+      and confrelid = 'auth.users'::regclass and confdeltype <> 'c'
+  loop
+    execute format('alter table public.emotion_readings drop constraint %I', c.conname);
+  end loop;
+  if not exists (select 1 from pg_constraint
+    where conrelid = 'public.emotion_readings'::regclass and contype = 'f'
+      and confrelid = 'auth.users'::regclass) then
+    alter table public.emotion_readings add constraint emotion_readings_user_id_fkey
+      foreign key (user_id) references auth.users(id) on delete cascade not valid;
+  end if;
+end $$;
 
 
 -- 4. SELF-SERVICE ACCOUNT DELETION (review B5) --------------------------

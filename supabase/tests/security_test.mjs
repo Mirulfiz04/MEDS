@@ -219,4 +219,12 @@ check(p.email === "d@x.io", "re-running hardening keeps the profile email lock")
 n = (await as(D, `select count(*)::int c from storage.objects where bucket_id = 'avatars'`)).rows[0].c;
 check(n === 0, "re-running hardening keeps avatar listing limited to own folder");
 
+await db.exec(`alter table public.emotion_readings drop constraint emotion_readings_user_id_fkey;
+  alter table public.emotion_readings add constraint other_name
+    foreign key (user_id) references auth.users(id) on delete set null;`);
+await db.exec(readFileSync(`${APP}/supabase_setup_review_fixes.sql`, "utf8"));
+const fks = (await db.query(`select confdeltype from pg_constraint where contype = 'f'
+  and conrelid = 'public.emotion_readings'::regclass and confrelid = 'auth.users'::regclass`)).rows;
+check(fks.length === 1 && fks[0].confdeltype === "c", "readings keep one cascading user key, whatever its old name");
+
 console.log("\nALL CHECKS PASSED");
