@@ -30,6 +30,8 @@ class VoiceClassifier {
   static const Duration answerTime = Duration(seconds: 3);
 
   Interpreter? _interpreter;
+  IsolateInterpreter? _isolate; // runs inference off the UI thread
+  Future<void>? _running;
   List<String> _labels = const [];
   AudioRecorder? _recorder; // created on first use: unit tests have no microphone
 
@@ -40,6 +42,7 @@ class VoiceClassifier {
 
   Future<void> load() async {
     _interpreter = await Interpreter.fromAsset('assets/voice_model.tflite');
+    _isolate = await IsolateInterpreter.create(address: _interpreter!.address);
     final raw = await rootBundle.loadString('assets/voice_labels.txt');
     _labels = raw
         .split('\n')
@@ -73,14 +76,16 @@ class VoiceClassifier {
 
   /// Classifies a recorded answer. Returns [EmotionResult.empty] when nothing
   /// loud enough to be speech was recorded.
-  EmotionResult classify(Float32List samples) {
-    final interp = _interpreter;
-    if (interp == null || _labels.isEmpty) return EmotionResult.empty;
+  Future<EmotionResult> classify(Float32List samples) async {
+    final isolate = _isolate;
+    if (isolate == null || _labels.isEmpty) return EmotionResult.empty;
     final speech = trimSilence(samples, minRms: minSpeechRms);
     if (speech.isEmpty) return EmotionResult.empty;
 
     final output = [List<double>.filled(_labels.length, 0.0)];
-    interp.run([fitToClip(speech)], output);
+    // IsolateInterpreter silently skips a run while busy; callers must not
+    // overlap (the live session's `listening` flag does that).
+    await (_running = isolate.run([fitToClip(speech)], output));
     final probs = output.first;
     var best = 0;
     for (var i = 1; i < probs.length; i++) {
@@ -94,8 +99,16 @@ class VoiceClassifier {
   }
 
   void close() {
-    _interpreter?.close();
+    final isolate = _isolate;
+    final interpreter = _interpreter;
+    _isolate = null;
     _interpreter = null;
+    // Free the native model only after a run still in flight has read it.
+    // A failed run was already reported by classify(); don't rethrow it here.
+    (_running ?? Future<void>.value()).catchError((_) {}).whenComplete(() async {
+      await isolate?.close();
+      interpreter?.close();
+    });
     _recorder?.dispose();
     _recorder = null;
   }

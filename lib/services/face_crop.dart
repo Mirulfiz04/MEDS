@@ -9,6 +9,11 @@ const double _minRollDeg = 3;
 /// Extra room around the crop so the rotation has real pixels at the corners.
 const double _rotationPad = 1.4;
 
+/// [face] stretched to the model's [size] x [size] input. Bilinear like the
+/// training pipeline; the `image` package defaults to nearest.
+imglib.Image resizeFace(imglib.Image face, int size) => imglib.copyResize(face,
+    width: size, height: size, interpolation: imglib.Interpolation.linear);
+
 /// Crops a square, padded by [margin], around the face [box] of [small].
 /// With [rollDeg] (ML Kit `headEulerAngleZ`, positive = face turned
 /// counter-clockwise as displayed) the crop is rotated so the eyes are level,

@@ -203,10 +203,12 @@ class EmotionClassifier {
           faceImg = cropped;
         } catch (e) {
           debugPrint('⚠️ Face detection failed, using centre crop: $e');
-          faceImg = imglib.copyResizeCropSquare(image, size: inputSize);
+          faceImg = imglib.copyResizeCropSquare(image,
+              size: inputSize, interpolation: imglib.Interpolation.linear);
         }
       } else {
-        faceImg = imglib.copyResizeCropSquare(image, size: inputSize);
+        faceImg = imglib.copyResizeCropSquare(image,
+            size: inputSize, interpolation: imglib.Interpolation.linear);
       }
 
       // Inference on the crop, optionally averaged with its mirror (TTA).
@@ -318,7 +320,7 @@ class EmotionClassifier {
       rightEyeOpen: face.rightEyeOpenProbability,
       smile: face.smilingProbability,
     );
-    return imglib.copyResize(cropped, width: inputSize, height: inputSize);
+    return resizeFace(cropped, inputSize);
   }
 
   void close() {
@@ -355,6 +357,7 @@ _FramePrep? _prepFrame(Uint8List bytes) {
           image,
           width: (image.width * scale).round(),
           height: (image.height * scale).round(),
+          interpolation: imglib.Interpolation.linear,
         )
       : image;
 

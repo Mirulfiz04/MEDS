@@ -85,6 +85,14 @@ void main() {
     });
   });
 
+  test('an unloaded classifier answers empty and closes cleanly', () async {
+    final voice = VoiceClassifier();
+    final result =
+        await voice.classify(Float32List(VoiceClassifier.clipSamples));
+    expect(result.probabilities, isEmpty);
+    voice.close();
+  });
+
   group('voice fusion', () {
     final t0 = DateTime(2026, 1, 1, 12);
 
