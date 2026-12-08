@@ -16,6 +16,7 @@ import '../settings_screen.dart';
 import 'admin_reports_screen.dart';
 import 'admin_session_detail_screen.dart';
 import 'admin_status_screen.dart';
+import '../../widgets/meds_loader.dart';
 
 /// Admin Dashboard — the landing tab of the admin shell. Pulls all data through
 /// [AdminDashboardSource]; no Supabase calls live in the widget tree.
@@ -424,7 +425,7 @@ class _HeaderButton extends StatelessWidget {
             child: busy
                 ? Padding(
                     padding: const EdgeInsets.all(12),
-                    child: CircularProgressIndicator(
+                    child: MedsLoader(
                         strokeWidth: 2.4, color: color),
                   )
                 : Icon(icon, color: color, size: 21),

@@ -10,6 +10,7 @@ import 'package:meds_flutter_no_python/models/emotion_reading.dart';
 import 'package:meds_flutter_no_python/screens/admin/admin_session_detail_screen.dart';
 import 'package:meds_flutter_no_python/theme/app_theme.dart';
 import 'package:meds_flutter_no_python/widgets/admin/hr_trend_chart.dart';
+import 'package:meds_flutter_no_python/widgets/meds_loader.dart';
 
 final _start = DateTime(2026, 6, 20, 10, 0);
 
@@ -122,7 +123,7 @@ void main() {
       await tester.pumpWidget(screen(loader: (_) => gate.future));
       await tester.pump();
 
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(MedsLoader), findsOneWidget);
 
       gate.complete(_readings());
       await tester.pumpAndSettle();

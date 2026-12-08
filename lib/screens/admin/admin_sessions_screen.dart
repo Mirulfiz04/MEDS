@@ -9,6 +9,7 @@ import '../../widgets/admin/dashboard_metric_card.dart';
 import '../../widgets/admin/monitor_session_card.dart';
 import '../../widgets/ui_kit.dart';
 import 'admin_session_detail_screen.dart';
+import '../../widgets/meds_loader.dart';
 
 enum _SessionTab { all, live, completed, flagged }
 
@@ -185,7 +186,7 @@ class _AdminSessionsScreenState extends State<AdminSessionsScreen> {
                             const SliverFillRemaining(
                               hasScrollBody: false,
                               child: Center(
-                                  child: CircularProgressIndicator(
+                                  child: MedsLoader(
                                       color: MedsColors.purple)),
                             )
                           else

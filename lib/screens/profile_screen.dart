@@ -15,6 +15,7 @@ import 'help_support_screen.dart';
 import 'notification_settings_screen.dart';
 import 'personal_information_screen.dart';
 import 'privacy_security_screen.dart';
+import '../widgets/meds_loader.dart';
 
 const Color _accent = Color(0xFF6A5AE0);
 
@@ -120,7 +121,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       return const [
         SizedBox(
           height: 320,
-          child: Center(child: CircularProgressIndicator(color: _accent)),
+          child: Center(child: MedsLoader(color: _accent)),
         ),
       ];
     }

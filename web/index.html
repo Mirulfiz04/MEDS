@@ -24,15 +24,23 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="MEDS">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="apple-touch-icon" href="icons/Icon-maskable-192.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
   <title>MEDS</title>
   <link rel="manifest" href="manifest.json">
+
+  <!-- The empty logo tile while Flutter loads: the first frame of the opening animation. -->
+  <style>
+    body { margin: 0; background: #F5F7FA; }
+    #meds-launch { position: fixed; left: calc(50% - 44px); top: calc(50% - 44px); width: 88px; height: 88px;
+      border-radius: 19px; background: linear-gradient(135deg, #6A5AE0, #8B5CF6); }
+  </style>
 </head>
 <body>
+  <div id="meds-launch" role="img" aria-label="MEDS"></div>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

@@ -2,6 +2,7 @@ import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'screens/app_opening.dart';
 import 'screens/auth_gate.dart';
 import 'screens/history_screen.dart';
 import 'screens/home_screen.dart';
@@ -17,8 +18,13 @@ import 'services/supabase_service.dart';
 import 'theme/app_theme.dart';
 import 'widgets/meds_bottom_bar.dart';
 
-Future<void> main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  // The opening animation plays while startup runs.
+  runApp(AppOpening(ready: _startUp()));
+}
+
+Future<Widget> _startUp() async {
   await SupabaseService.init();
   await themeController.load();
   await sensorConfig.load();
@@ -63,7 +69,7 @@ Future<void> main() async {
   // capture its deep link so we can route once the first frame is up.
   final launchDeepLink = await LocalNotifications.launchDeepLink();
 
-  runApp(MEDSApp(cameras: cameras, launchDeepLink: launchDeepLink));
+  return MEDSApp(cameras: cameras, launchDeepLink: launchDeepLink);
 }
 
 class MEDSApp extends StatelessWidget {

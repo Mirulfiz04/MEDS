@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../services/device_connection_controller.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ui_kit.dart';
+import '../widgets/meds_loader.dart';
 
 const Color _accent = Color(0xFF6A5AE0);
 
@@ -141,7 +142,7 @@ class _ConnectedDevicesScreenState extends State<ConnectedDevicesScreen> {
                       ? const SizedBox(
                           height: 18,
                           width: 18,
-                          child: CircularProgressIndicator(
+                          child: MedsLoader(
                               strokeWidth: 2, color: Colors.white))
                       : const Icon(Icons.wifi_tethering),
                   label: Text(connecting ? 'Connecting…' : 'Connect Device'),
