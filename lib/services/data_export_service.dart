@@ -472,8 +472,15 @@ class DataExportService {
 
   static String _csvRow(List<String> cells) => cells.map(_csvCell).join(',');
 
-  static String _csvCell(String v) {
-    final needsQuote = v.contains(',') || v.contains('"') || v.contains('\n');
+  static final _formulaStart = RegExp(r'^[=+\-@\t\r]');
+
+  static String _csvCell(String value) {
+    // The leading apostrophe makes a spreadsheet show the text as text.
+    final v = value.startsWith(_formulaStart) ? "'$value" : value;
+    final needsQuote = v.contains(',') ||
+        v.contains('"') ||
+        v.contains('\n') ||
+        v.contains('\r');
     final escaped = v.replaceAll('"', '""');
     return needsQuote ? '"$escaped"' : escaped;
   }

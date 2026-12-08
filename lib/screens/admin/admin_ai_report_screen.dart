@@ -74,8 +74,10 @@ class _AdminAiReportScreenState extends State<AdminAiReportScreen> {
       return '- ${e.key}: ${e.value} ($pct%)';
     }).join('\n');
 
-    final contributors = s.perUser.take(5).map((u) {
-      return '- ${u.label}: ${u.readingCount} readings, '
+    // Numbered, not named: [_userKey] shows who is who on screen only.
+    final contributors = s.perUser.take(5).indexed.map((e) {
+      final (i, u) = e;
+      return '- User ${i + 1}: ${u.readingCount} readings, '
           'dominant ${u.dominantEmotion}'
           '${u.avgHr > 0 ? ', avg HR ${u.avgHr}' : ''}';
     }).join('\n');
@@ -257,6 +259,10 @@ ${contributors.isEmpty ? '  - none' : contributors}
           else if (_report != null) ...[
             _reportBody(_report!),
             const SizedBox(height: 12),
+            if (_stats?.perUser.isNotEmpty ?? false) ...[
+              _userKey(_stats!),
+              const SizedBox(height: 12),
+            ],
             Text('AI wellness insight for administrators — not a medical '
                 'diagnosis.',
                 style: TextStyle(
@@ -332,6 +338,15 @@ ${contributors.isEmpty ? '  - none' : contributors}
       ),
     );
   }
+
+  Widget _userKey(AdminStats s) => _block(
+        'Users in this report',
+        s.perUser
+            .take(5)
+            .indexed
+            .map((e) => 'User ${e.$1 + 1}: ${e.$2.label}')
+            .join('\n'),
+      );
 
   Widget _reportBody(AiAdminReport r) {
     return Column(
