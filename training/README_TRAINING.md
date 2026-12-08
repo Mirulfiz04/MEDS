@@ -5,7 +5,7 @@ FER2013 **plus your own face**. The output is a drop-in replacement — the app'
 code (`lib/services/emotion_classifier.dart`) already feeds the model
 `224×224` RGB normalized to `[-1, 1]`, which is exactly what these scripts produce.
 
-> **Folder layout.** The scripts expect `MEDS/training`, `MEDS/meds_app`,
+> **Folder layout.** The scripts expect `MEDS/training`, `MEDS/assets`,
 > `MEDS/fer2013_clean` and `MEDS/voice_data` side by side. The datasets and
 > `my_face/` selfies are not in the git repo (size, licences, privacy), so
 > download them as described below.
