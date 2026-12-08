@@ -3,6 +3,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../models/body_state.dart';
 import '../models/detection_session.dart';
 import '../models/emotion_reading.dart';
 import '../services/auth_service.dart';
@@ -134,9 +135,10 @@ class _HomeScreenState extends State<HomeScreen> {
         _recentSession = recent;
         _recentEmotion = _modeEmotion(recentReadings);
         _recentHr = _avgHrOf(recentReadings);
-        _recentState = recent == null
+        // No readings, no state: the card shows '—' instead of 'Calm'.
+        _recentState = _recentEmotion == null
             ? null
-            : _deriveState(_recentEmotion ?? 'Neutral', _recentHr ?? 0);
+            : _deriveState(_recentEmotion!, _recentHr ?? 0);
         _week = byDay
             .map((rs) => _DayPoint(hr: _avgHrOf(rs), stress: _stressIndex(rs)))
             .toList();
@@ -225,7 +227,8 @@ class _HomeScreenState extends State<HomeScreen> {
     return (hr.reduce((a, b) => a + b) / hr.length).round();
   }
 
-  String? _modeEmotion(List<EmotionReading> rs) {
+  String? _modeEmotion(List<EmotionReading> all) {
+    final rs = all.where((r) => r.hasEmotion).toList();
     if (rs.isEmpty) return null;
     final c = <String, int>{};
     for (final r in rs) {
@@ -235,7 +238,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   /// A 1–5 stress index from the share of stressful emotions.
-  double? _stressIndex(List<EmotionReading> rs) {
+  double? _stressIndex(List<EmotionReading> all) {
+    final rs = all.where((r) => r.hasEmotion).toList();
     if (rs.isEmpty) return null;
     final frac = rs.where((r) => _stressful.contains(r.emotion)).length / rs.length;
     return 1 + frac * 4;
@@ -549,9 +553,13 @@ class _StatusCard extends StatelessWidget {
     final emotion = r?.emotion ?? '—';
     final state = r == null
         ? '—'
-        : (emotion == 'Neutral'
-            ? 'Calm'
-            : (emotion == 'Happy' || emotion == 'Surprise' ? 'Content' : 'Low'));
+        : !r.hasEmotion
+            ? bodyState(r.hr, null)
+            : (emotion == 'Neutral'
+                ? 'Calm'
+                : (emotion == 'Happy' || emotion == 'Surprise'
+                    ? 'Content'
+                    : 'Low'));
 
     return Container(
       padding: const EdgeInsets.all(18),

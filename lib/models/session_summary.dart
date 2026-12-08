@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 
 import 'ai_insight.dart';
+import 'body_state.dart';
 import 'detection_session.dart';
 import 'emotion_reading.dart';
 import 'session_liveness.dart';
@@ -110,7 +111,7 @@ class SessionSummary {
     final max = hr.isEmpty ? 0 : hr.reduce((a, b) => a > b ? a : b);
 
     final counts = <String, int>{};
-    for (final r in readings) {
+    for (final r in readings.where((r) => r.hasEmotion)) {
       counts[r.emotion] = (counts[r.emotion] ?? 0) + 1;
     }
     // '—' (not 'Neutral') when nothing was recorded, as the admin screens do.
@@ -140,7 +141,9 @@ class SessionSummary {
       averageBpm: avg,
       minimumBpm: min,
       maximumBpm: max,
-      finalState: counts.isEmpty ? '—' : deriveFinalState(dominant, avg),
+      finalState: counts.isEmpty
+          ? bodyState(avg, s.baselineBpm)
+          : deriveFinalState(dominant, avg),
       aiSummaryStatus:
           AiSummaryStatus.fromRaw(s.aiSummaryStatus, hasSummary: s.aiSummary != null),
       aiSummary: s.aiSummary,

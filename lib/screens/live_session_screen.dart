@@ -34,6 +34,9 @@ class LiveSessionScreen extends StatefulWidget {
   final int? baselineBpm;
   final bool useSensor;
 
+  /// False for a session without the camera.
+  final bool useCamera;
+
   /// False when the user left voice recognition off on the readiness screen.
   final bool useVoice;
 
@@ -44,6 +47,7 @@ class LiveSessionScreen extends StatefulWidget {
     required this.onOpenTab,
     this.baselineBpm,
     this.useSensor = true,
+    this.useCamera = true,
     this.useVoice = true,
   });
 
@@ -59,6 +63,8 @@ class _LiveSessionScreenState extends State<LiveSessionScreen>
     userId: widget.session.userId,
     baselineBpm: widget.baselineBpm,
     useSensor: widget.useSensor,
+    useCamera: widget.useCamera,
+    useVoice: widget.useVoice,
   );
   bool _stopping = false;
   bool _autoPaused = false;
@@ -186,7 +192,35 @@ class _LiveSessionScreenState extends State<LiveSessionScreen>
 
   // ---- Status mapping for the small cards ---------------------------------
 
+  /// Stands in for the preview and emotion cards when the camera is off.
+  Widget _noCameraCard() {
+    return AppCard(
+      child: Column(
+        children: [
+          Text(widget.useSensor ? 'Body state' : 'Voice session',
+              style: const TextStyle(color: MedsColors.muted, fontSize: 12.5)),
+          const SizedBox(height: 6),
+          Text(
+              widget.useSensor
+                  ? _c.currentState
+                  : 'Tap the microphone and say how you feel.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                  fontSize: widget.useSensor ? 28 : 15,
+                  fontWeight: FontWeight.bold)),
+        ],
+      ),
+    );
+  }
+
   ConnStatus _cameraStatus() {
+    if (!widget.useCamera) {
+      return const ConnStatus(
+          label: 'Camera',
+          status: 'Off',
+          color: MedsColors.muted,
+          icon: Icons.no_photography_outlined);
+    }
     return switch (_c.alerts.cameraState) {
       IndicatorState.ok => const ConnStatus(
           label: 'Camera',
@@ -329,7 +363,10 @@ class _LiveSessionScreenState extends State<LiveSessionScreen>
                     ),
                   ],
                   const SizedBox(height: 16),
-                  Row(
+                  if (!widget.useCamera)
+                    _noCameraCard()
+                  else
+                    Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
@@ -353,7 +390,8 @@ class _LiveSessionScreenState extends State<LiveSessionScreen>
                     ],
                   ),
                   const SizedBox(height: 16),
-                  widget.useSensor
+                  if (widget.useSensor || widget.useCamera)
+                    widget.useSensor
                       ? HeartRateCard(
                           bpm: _c.displayBpm,
                           statusText: _hrStatusText(),

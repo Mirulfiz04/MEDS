@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart';
 
+import '../models/body_state.dart';
+import '../models/emotion_reading.dart';
 import '../models/emotion_result.dart';
 import '../models/multimodal_result.dart';
 import '../models/sensor_reading.dart';
@@ -37,6 +39,12 @@ class LiveSessionController extends ChangeNotifier {
   /// heart-rate readings/warnings are suppressed.
   final bool useSensor;
 
+  /// When false the camera is never opened and no face is expected.
+  final bool useCamera;
+
+  /// When false the voice model isn't loaded and there is no check-in.
+  final bool useVoice;
+
   final LiveSessionStore store;
   final SessionAlertController alerts;
 
@@ -50,6 +58,8 @@ class LiveSessionController extends ChangeNotifier {
     this.userId,
     this.baselineBpm,
     this.useSensor = true,
+    this.useCamera = true,
+    this.useVoice = true,
     LiveSessionStore? store,
     SessionAlertController? alerts,
   })  : store = store ?? SupabaseLiveSessionStore(),
@@ -122,6 +132,7 @@ class LiveSessionController extends ChangeNotifier {
   }
 
   String get currentState {
+    if (!useCamera) return bodyState(validBpm ? sensor.hr : 0, baselineBpm);
     if (multi != null) return multi!.wellbeing;
     return switch (emotion.label) {
       'Happy' || 'Surprise' => 'Content',
@@ -134,43 +145,48 @@ class LiveSessionController extends ChangeNotifier {
   // ---- Hardware orchestration (not exercised by unit tests) ----------------
 
   Future<void> start() async {
-    try {
-      await _classifier.load();
+    if (useVoice) {
       try {
         await _voice.load();
         _voiceReady = true;
       } catch (e) {
         debugPrint('⚠️ Voice model not loaded, check-in disabled: $e');
       }
-      await _initCamera();
-      if (_disposed) return;
-      alerts.setCameraReady();
-      alerts.setAiAvailable(true); // key lives server-side in ai-proxy
-      alerts.cameraOnlyMode = !useSensor;
-      loading = false;
-      _recomputeInsight();
-      notifyListeners();
-
-      if (useSensor) {
-        _sensorTimer =
-            Timer.periodic(const Duration(seconds: 1), (_) => _fetchSensor());
+    }
+    // A camera that fails must not stop the other signals.
+    if (useCamera) {
+      try {
+        await _classifier.load();
+        await _initCamera();
+        if (!_disposed) alerts.setCameraReady();
+      } catch (e) {
+        final code = e is CameraException ? e.code.toLowerCase() : '';
+        if (code.contains('access') ||
+            code.contains('permission') ||
+            code.contains('denied')) {
+          alerts.setCameraPermissionRequired();
+        }
       }
+    }
+    if (_disposed) return;
+    alerts.setAiAvailable(true); // key lives server-side in ai-proxy
+    alerts.cameraOnlyMode = !useSensor;
+    loading = false;
+    _recomputeInsight();
+    notifyListeners();
+
+    if (useSensor) {
+      _sensorTimer =
+          Timer.periodic(const Duration(seconds: 1), (_) => _fetchSensor());
+    }
+    if (useCamera) {
       _emotionTimer = Timer.periodic(
           const Duration(milliseconds: 1500), (_) => _classifyFrame());
-      _saveTimer =
-          Timer.periodic(const Duration(seconds: 5), (_) => _saveReading());
-      _clockTimer = Timer.periodic(const Duration(seconds: 1), (_) => tick());
-      if (useSensor) unawaited(_fetchSensor());
-    } catch (e) {
-      final code = e is CameraException ? e.code.toLowerCase() : '';
-      if (code.contains('access') ||
-          code.contains('permission') ||
-          code.contains('denied')) {
-        alerts.setCameraPermissionRequired();
-      }
-      loading = false;
-      notifyListeners();
     }
+    _saveTimer =
+        Timer.periodic(const Duration(seconds: 5), (_) => _saveReading());
+    _clockTimer = Timer.periodic(const Duration(seconds: 1), (_) => tick());
+    if (useSensor) unawaited(_fetchSensor());
   }
 
   /// Opens the front camera. On the emulator the physical camera can still be
@@ -318,12 +334,13 @@ class LiveSessionController extends ChangeNotifier {
   }
 
   Future<void> _saveReading() async {
-    if (!recording || emotion.label == 'Detecting...') return;
+    final hasEmotion = emotion.label != 'Detecting...';
+    if (!recording || (!hasEmotion && !validBpm)) return;
     try {
       await store.saveReading(
         sessionId: sessionId,
-        emotion: emotion.label,
-        confidence: emotion.confidence,
+        emotion: hasEmotion ? emotion.label : EmotionReading.noEmotion,
+        confidence: hasEmotion ? emotion.confidence : 0,
         hr: sensor.hr,
         spo2: sensor.spo2,
         sensorQuality: sensor.sensorQuality,
@@ -378,7 +395,9 @@ class LiveSessionController extends ChangeNotifier {
     _lastVoiceAt = at ?? DateTime.now();
     _fusion.addVoice(voice.probabilities, _voice.labels, _classifier.labels,
         at: _lastVoiceAt);
-    voiceMismatch = EmotionFusion.voiceMismatch(emotion.label, voice);
+    // "You look fine but sound sad" needs a face to compare with.
+    voiceMismatch =
+        useCamera ? EmotionFusion.voiceMismatch(emotion.label, voice) : null;
     _recomputeInsight();
     notifyListeners();
   }
@@ -396,6 +415,10 @@ class LiveSessionController extends ChangeNotifier {
     loading = false;
     notifyListeners();
   }
+
+  /// Test hook: one tick of the 5-second save timer.
+  @visibleForTesting
+  Future<void> saveForTest() => _saveReading();
 
   void pause() {
     if (_ending) return;
@@ -456,7 +479,7 @@ class LiveSessionController extends ChangeNotifier {
 
   SessionAggregates buildAggregates() {
     final dominant = _emotionTally.isEmpty
-        ? 'Neutral'
+        ? '—'
         : _emotionTally.entries.reduce((a, b) => a.value >= b.value ? a : b).key;
     final avgConf = _confidenceCount == 0 ? 0.0 : _confidenceSum / _confidenceCount;
     final avg = _hrSamples.isEmpty
@@ -471,9 +494,16 @@ class LiveSessionController extends ChangeNotifier {
       averageBpm: avg,
       minimumBpm: min,
       maximumBpm: max,
-      finalState: SessionSummary.deriveFinalState(dominant, avg),
-      cameraQuality: _ratioQuality(_faceFrames, _totalFrames),
-      sensorQuality: _ratioQuality(_validSensorFrames, _totalSensorFrames),
+      // No face emotion: the pulse gives a body state at most ('—' without it).
+      finalState: _emotionTally.isEmpty
+          ? bodyState(avg, baselineBpm)
+          : SessionSummary.deriveFinalState(dominant, avg),
+      // '—' for a signal this session did not use.
+      cameraQuality:
+          useCamera ? _ratioQuality(_faceFrames, _totalFrames) : '—',
+      sensorQuality: useSensor
+          ? _ratioQuality(_validSensorFrames, _totalSensorFrames)
+          : '—',
       readingsSaved: savedCount,
     );
   }
@@ -503,18 +533,23 @@ class LiveSessionController extends ChangeNotifier {
       return;
     }
     if (!useSensor) {
-      liveInsight = _faceVisible
-          ? 'Emotion readings are currently stable.'
-          : 'Face is not clearly visible.';
+      liveInsight = !useCamera
+          ? 'Tap the microphone and say how you feel.'
+          : _faceVisible
+              ? 'Emotion readings are currently stable.'
+              : 'Face is not clearly visible.';
       return;
     }
-    liveInsight = LiveInsightRules.evaluate(
-      faceVisible: _faceVisible,
+    final text = LiveInsightRules.evaluate(
+      faceVisible: !useCamera || _faceVisible,
       sensorQuality: sensor.sensorQuality,
       hr: sensor.hr,
       validBpm: validBpm,
       baselineBpm: baselineBpm,
     );
+    liveInsight = useCamera
+        ? text
+        : text.replaceFirst('Emotion and heart-rate', 'Heart-rate');
   }
 
   @override

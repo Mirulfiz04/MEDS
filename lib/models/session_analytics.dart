@@ -83,7 +83,7 @@ class SessionAnalytics {
         distribution: [],
         hrTrend: [],
         recent: [],
-        stressIndicator: 'Low',
+        stressIndicator: '—', // nothing measured, so no level
         reliability: 'Limited',
         sensorQuality: 'Poor',
       );
@@ -95,27 +95,36 @@ class SessionAnalytics {
     final hrReadings = readings.where(validHr).toList();
     final hrValues = hrReadings.map((r) => r.hr).toList();
 
+    // Heart-rate-only rows carry no emotion and must not count as one.
+    final emotional = readings.where((r) => r.hasEmotion).toList();
     final counts = <String, int>{};
-    for (final r in readings) {
+    for (final r in emotional) {
       counts[r.emotion] = (counts[r.emotion] ?? 0) + 1;
     }
     final distribution = counts.entries
-        .map((e) => EmotionShare(e.key, e.value, e.value * 100 / total))
+        .map((e) =>
+            EmotionShare(e.key, e.value, e.value * 100 / emotional.length))
         .toList()
       ..sort((a, b) => b.count.compareTo(a.count));
-    final dominant = distribution.first;
+    final dominant = distribution.isEmpty ? null : distribution.first;
 
-    final avgConf =
-        (readings.map((r) => r.confidence).reduce((a, b) => a + b) / total)
+    final avgConf = emotional.isEmpty
+        ? 0
+        : (emotional.map((r) => r.confidence).reduce((a, b) => a + b) /
+                emotional.length)
             .round();
 
-    final stressFrac =
-        readings.where((r) => _stressful.contains(r.emotion)).length / total;
-    final stress = stressFrac < 0.25
-        ? 'Low'
-        : stressFrac < 0.5
-            ? 'Moderate'
-            : 'Elevated';
+    final stressFrac = emotional.isEmpty
+        ? null
+        : emotional.where((r) => _stressful.contains(r.emotion)).length /
+            emotional.length;
+    final stress = stressFrac == null
+        ? '—'
+        : stressFrac < 0.25
+            ? 'Low'
+            : stressFrac < 0.5
+                ? 'Moderate'
+                : 'Elevated';
 
     final goodSensor =
         readings.where((r) => _acceptableHr.contains(r.sensorQuality)).length;
@@ -129,7 +138,9 @@ class SessionAnalytics {
     final hrRatio = hrReadings.length / total;
     final reliability = (total < 4 || hrRatio < 0.3)
         ? 'Limited'
-        : (hrRatio >= 0.6 && avgConf >= 50 && total >= 8)
+        : (hrRatio >= 0.6 &&
+                (emotional.isEmpty || avgConf >= 50) &&
+                total >= 8)
             ? 'Good'
             : 'Fair';
 
@@ -137,9 +148,9 @@ class SessionAnalytics {
       totalReadings: total,
       validHrCount: hrReadings.length,
       invalidReadings: total - hrReadings.length,
-      dominantEmotion: dominant.emotion,
-      dominantCount: dominant.count,
-      dominantPercent: dominant.percent.round(),
+      dominantEmotion: dominant?.emotion ?? '—',
+      dominantCount: dominant?.count ?? 0,
+      dominantPercent: dominant?.percent.round() ?? 0,
       avgBpm: hrValues.isEmpty
           ? null
           : (hrValues.reduce((a, b) => a + b) / hrValues.length).round(),
