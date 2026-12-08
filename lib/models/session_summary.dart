@@ -104,7 +104,7 @@ class SessionSummary {
     DetectionSession s,
     List<EmotionReading> readings,
   ) {
-    final hr = readings.where((r) => r.hr > 0).map((r) => r.hr).toList();
+    final hr = readings.where((r) => r.hasUsableHr).map((r) => r.hr).toList();
     final avg = hr.isEmpty ? 0 : (hr.reduce((a, b) => a + b) / hr.length).round();
     final min = hr.isEmpty ? 0 : hr.reduce((a, b) => a < b ? a : b);
     final max = hr.isEmpty ? 0 : hr.reduce((a, b) => a > b ? a : b);
