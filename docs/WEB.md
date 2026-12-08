@@ -57,7 +57,8 @@ On iPhone/iPad browsers the download button is hidden ("Android-only for now").
 
 - Workflow: `.github/workflows/web.yml` builds with
   `flutter build web --release --base-href /MEDS/` on every push to `main` and
-  publishes `build/web` to Pages. It is separate from `ci.yml`.
+  publishes `build/web` to Pages. Pull requests run the same build without
+  publishing. It is separate from `ci.yml`.
 - Phone-only code is kept out of the web build with conditional imports, so
   the Android code is unchanged:
   - `lib/services/emotion_classifier.dart` exports

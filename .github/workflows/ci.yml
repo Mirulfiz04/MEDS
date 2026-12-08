@@ -4,7 +4,8 @@
 #   1. flutter         -> analyze + all tests in test/
 #   2. python          -> the training-script self-checks in training/test_*.py
 #   3. edge-functions  -> type-checks the Supabase Edge Functions
-#   The three run in parallel. If any fails, the PR shows a red X.
+#   database        -> the Supabase access rules, tested in an in-memory Postgres (supabase/tests)
+#   They run in parallel. If any fails, the PR shows a red X.
 #   ios-build -> (experimental) compiles the iOS app on a macOS runner; never fails the run.
 #
 # CD (Continuous Delivery) - only after a push to main, and only if CI is green:
@@ -27,7 +28,7 @@ jobs:
     name: Flutter app (analyze + tests)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -45,8 +46,8 @@ jobs:
       run:
         working-directory: training
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.11' # TensorFlow 2.15 has no 3.12+ build
           cache: pip
@@ -59,11 +60,28 @@ jobs:
     name: Supabase Edge Functions (type check)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
       - run: deno check supabase/functions/*/index.ts
+
+  # Runs the supabase_setup*.sql files in an in-memory Postgres (PGlite, no Docker) and checks the access rules.
+  database:
+    name: Supabase database (security tests)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: supabase/tests
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: supabase/tests/package-lock.json
+      - run: npm ci
+      - run: npm test
 
   # Experimental: a compile check on a macOS runner (free on public repos). A red
   # X here does NOT fail the run; delete `continue-on-error` once it is green.
@@ -72,7 +90,7 @@ jobs:
     runs-on: macos-latest
     continue-on-error: true
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -88,7 +106,7 @@ jobs:
   android-apk:
     name: Build Android APK + AAB
     if: github.event_name == 'push'
-    needs: [flutter, python, edge-functions]
+    needs: [flutter, python, edge-functions, database]
     runs-on: ubuntu-latest
     permissions:
       contents: write # create the GitHub Release on v* tags
@@ -99,8 +117,8 @@ jobs:
       ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17' # matches android/app/build.gradle.kts
@@ -125,7 +143,7 @@ jobs:
           } > android/key.properties
       - run: flutter build apk --release
       - run: flutter build appbundle --release
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: meds-android
           path: |
@@ -136,13 +154,19 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp build/app/outputs/flutter-apk/app-release.apk "meds-${GITHUB_REF_NAME}.apk"
-          gh release create "$GITHUB_REF_NAME" "meds-${GITHUB_REF_NAME}.apk" --title "MEDS $GITHUB_REF_NAME" --generate-notes
+          apk="meds-${GITHUB_REF_NAME}.apk"
+          cp build/app/outputs/flutter-apk/app-release.apk "$apk"
+          # A re-run finds the Release already there: replace the APK instead of failing.
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$apk" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$apk" --title "MEDS $GITHUB_REF_NAME" --generate-notes
+          fi
 
   deploy-functions:
     name: Deploy Supabase Edge Functions
-    if: github.event_name == 'push'
-    needs: [flutter, python, edge-functions]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' # not on v* tags
+    needs: [flutter, python, edge-functions, database]
     runs-on: ubuntu-latest
     env:
       # Repo Settings -> Secrets and variables -> Actions. Never put the token in this file.
@@ -152,12 +176,12 @@ jobs:
         if: env.SUPABASE_ACCESS_TOKEN == ''
         run: echo "::warning::SUPABASE_ACCESS_TOKEN secret missing - functions not deployed."
       - if: env.SUPABASE_ACCESS_TOKEN != ''
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - if: env.SUPABASE_ACCESS_TOKEN != ''
-        uses: supabase/setup-cli@v1
+        uses: supabase/setup-cli@v3
         with:
-          # Pinned: "latest" asks the GitHub API for the newest release and
-          # failed on its rate limit (issue #16). 3.1.0 deployed fine in run 43710330614.
+          # Pinned: "latest" hit the GitHub API rate limit once
+          # (issue #16). 3.1.0 deployed fine in run 43710330614.
           version: 3.1.0
       # Deploys every folder in supabase/functions. Secrets like ANTHROPIC_API_KEY stay as they are.
       - if: env.SUPABASE_ACCESS_TOKEN != ''

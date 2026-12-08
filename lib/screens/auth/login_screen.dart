@@ -25,7 +25,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
   bool _loading = false;
   bool _obscure = true;
-  bool _remember = true;
 
   @override
   void dispose() {
@@ -252,25 +251,9 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                           const SizedBox(height: 6),
 
-                          // Remember me  +  Forgot password
+                          // Forgot password
                           Row(
                             children: [
-                              SizedBox(
-                                width: 24,
-                                height: 24,
-                                child: Checkbox(
-                                  value: _remember,
-                                  activeColor: _accent,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                  onChanged: (v) =>
-                                      setState(() => _remember = v ?? false),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              const Text('Remember me',
-                                  style: TextStyle(color: MedsColors.muted)),
                               const Spacer(),
                               TextButton(
                                 style: TextButton.styleFrom(

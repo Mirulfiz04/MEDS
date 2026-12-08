@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/auth_service.dart';
 import '../services/data_export_service.dart';
@@ -22,15 +21,12 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen> {
   // Lazy so the screen can be pumped in tests without initializing Supabase
   // (only created when a security action is actually invoked).
   late final _auth = AuthService();
-  bool _biometric = false;
-  bool _storeData = true;
   bool _busy = false;
   Future<ExportRecord?>? _lastExport;
 
   @override
   void initState() {
     super.initState();
-    _loadPrefs();
     _refreshLastExport();
   }
 
@@ -39,20 +35,6 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen> {
     setState(() {
       _lastExport = ExportHistoryService().lastForScope('all');
     });
-  }
-
-  Future<void> _loadPrefs() async {
-    final prefs = await SharedPreferences.getInstance();
-    if (!mounted) return;
-    setState(() {
-      _biometric = prefs.getBool('biometric_enabled') ?? false;
-      _storeData = prefs.getBool('store_session_data') ?? true;
-    });
-  }
-
-  Future<void> _setPref(String key, bool value) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(key, value);
   }
 
   void _snack(String msg, {bool error = false}) {
@@ -183,19 +165,6 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen> {
                     onTap: _changePassword,
                   ),
                   const Divider(height: 1),
-                  SwitchListTile(
-                    activeThumbColor: _accent,
-                    secondary:
-                        const Icon(Icons.fingerprint, color: _accent),
-                    title: const Text('Biometric login'),
-                    subtitle: const Text('Requires device support'),
-                    value: _biometric,
-                    onChanged: (v) {
-                      setState(() => _biometric = v);
-                      _setPref('biometric_enabled', v);
-                    },
-                  ),
-                  const Divider(height: 1),
                   ListTile(
                     leading: const Icon(Icons.devices_other, color: _accent),
                     title: const Text('Sign out from all devices'),
@@ -247,24 +216,13 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen> {
                       Text(
                         'MEDS stores your facial-emotion results and heart-rate '
                         'readings to your account so you can review your '
-                        'wellbeing over time. Your data is private to you (and '
-                        'an administrator for support). It is never sold.',
+                        'wellbeing over time. Voice check-ins use the '
+                        'microphone for a few seconds; the audio is analysed on '
+                        'your phone and not kept. Your data is private to you '
+                        '(and an administrator for support). It is never sold.',
                         style: TextStyle(fontSize: 13, height: 1.4),
                       ),
                     ],
-                  ),
-                  const Divider(height: 1),
-                  SwitchListTile(
-                    activeThumbColor: _accent,
-                    secondary: const Icon(Icons.save_outlined, color: _accent),
-                    title: const Text('Store session data'),
-                    subtitle:
-                        const Text('Save readings to your account'),
-                    value: _storeData,
-                    onChanged: (v) {
-                      setState(() => _storeData = v);
-                      _setPref('store_session_data', v);
-                    },
                   ),
                 ],
               ),

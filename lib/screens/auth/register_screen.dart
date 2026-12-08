@@ -65,7 +65,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   Future<void> _register() async {
-    if (!_formKey.currentState!.validate()) return;
+    final invalid = _formKey.currentState!.validateGranularly();
+    if (invalid.isNotEmpty) {
+      // The fields are usually above the screen, so the button looks dead.
+      Scrollable.ensureVisible(invalid.first.context,
+          alignment: 0.1, duration: const Duration(milliseconds: 300));
+      return;
+    }
     if (!_privacyConsent) {
       _showError('Please accept the privacy consent to create an account.');
       return;
@@ -397,9 +403,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     color: _accent,
                     icon: Icons.privacy_tip_outlined,
                     text:
-                        'I consent to MEDS storing and processing my facial-'
-                        'expression and heart-rate data for emotion and '
-                        'wellbeing analysis.',
+                        'I consent to MEDS processing my facial expressions, '
+                        'voice and heart-rate data, and storing the results, '
+                        'for emotion and wellbeing analysis.',
                   ),
                   const SizedBox(height: 12),
                   _consentTile(

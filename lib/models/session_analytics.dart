@@ -83,7 +83,7 @@ class SessionAnalytics {
         distribution: [],
         hrTrend: [],
         recent: [],
-        stressIndicator: 'Low',
+        stressIndicator: '—', // nothing measured, so no level
         reliability: 'Limited',
         sensorQuality: 'Poor',
       );
