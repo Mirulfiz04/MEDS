@@ -9,3 +9,7 @@ String stressLevelOf(double share) => share < 0.25
 
 /// The same level from the 1–5 index behind the Home and Insights trends.
 String stressLevelOfIndex(double index) => stressLevelOf((index - 1) / 4);
+
+/// Chart axis label at the index where each level starts; empty elsewhere.
+String stressAxisLabel(int index) =>
+    const {1: 'Low', 2: 'Mod', 3: 'Elev'}[index] ?? '';

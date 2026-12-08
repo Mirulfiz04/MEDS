@@ -9,5 +9,6 @@ void main() {
     expect(stressLevelOf(0.5), 'Elevated');
     expect(stressLevelOfIndex(2), 'Moderate');
     expect(stressLevelOfIndex(3), 'Elevated');
+    expect([1, 2, 3, 4, 5].map(stressAxisLabel), ['Low', 'Mod', 'Elev', '', '']);
   });
 }

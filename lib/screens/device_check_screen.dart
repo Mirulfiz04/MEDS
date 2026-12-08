@@ -172,9 +172,9 @@ class _DeviceCheckScreenState extends State<DeviceCheckScreen> {
                   ?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 4),
-            const Text(
+            Text(
               "We'll quickly check your device so the session runs smoothly.",
-              style: TextStyle(color: Colors.grey),
+              style: TextStyle(color: MedsColors.mutedOf(context)),
             ),
             const SizedBox(height: 20),
             FadeSlideIn(
@@ -352,12 +352,12 @@ class _ConsentCard extends StatelessWidget {
         onChanged: onChanged,
         title: const Text('I consent to this session',
             style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-        subtitle: const Text(
+        subtitle: Text(
           'This session uses my camera (and heart-rate sensor if connected) '
           'to record emotion data to my account. I understand MEDS is for '
           'educational and wellbeing awareness only and is not a medical '
           'diagnosis.',
-          style: TextStyle(fontSize: 12, color: Colors.grey),
+          style: TextStyle(fontSize: 12, color: MedsColors.mutedOf(context)),
         ),
       ),
     );

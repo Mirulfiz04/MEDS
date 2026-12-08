@@ -185,8 +185,8 @@ class _AdminStatusScreenState extends State<AdminStatusScreen> {
                       if (_lastChecked != null)
                         Text(
                           'Last checked ${DateFormat('HH:mm:ss').format(_lastChecked!)}',
-                          style: const TextStyle(
-                              color: Colors.grey, fontSize: 12),
+                          style: TextStyle(
+                              color: MedsColors.mutedOf(context), fontSize: 12),
                         ),
                     ],
                   ),

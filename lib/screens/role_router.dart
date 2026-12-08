@@ -95,7 +95,7 @@ class _DisabledScreen extends StatelessWidget {
               Text(
                 message,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.grey),
+                style: TextStyle(color: MedsColors.mutedOf(context)),
               ),
               const SizedBox(height: 24),
               OutlinedButton.icon(

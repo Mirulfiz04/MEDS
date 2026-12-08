@@ -456,13 +456,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (saved)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(bottom: 8),
                 child: Text(
                   'Your monitoring session has been completed. The session '
                   'summary is ready.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 12.5, color: Colors.grey),
+                  style: TextStyle(fontSize: 12.5, color: MedsColors.mutedOf(context)),
                 ),
               ),
             Text(_emotionEmoji(domLabel), style: const TextStyle(fontSize: 56)),
@@ -481,7 +481,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
-                  color: _wellbeingColor(domWellbeing).withValues(alpha: 0.12),
+                  color: _wellbeingColor(context, domWellbeing).withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Row(
@@ -496,14 +496,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         Text(
                           'Overall: $domWellbeing',
                           style: TextStyle(
-                            color: _wellbeingColor(domWellbeing),
+                            color: _wellbeingColor(context, domWellbeing),
                             fontWeight: FontWeight.bold,
                             fontSize: 14,
                           ),
                         ),
-                        const Text(
+                        Text(
                           'Face + heart rate combined',
-                          style: TextStyle(color: Colors.grey, fontSize: 12),
+                          style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12),
                         ),
                       ],
                     ),
@@ -556,7 +556,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: const TextStyle(color: Colors.grey)),
+          Text(label, style: TextStyle(color: MedsColors.mutedOf(context))),
           Text(value, style: const TextStyle(fontWeight: FontWeight.bold)),
         ],
       ),
@@ -588,7 +588,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         'NO FINGER' => const Color(0xFFFF5050),
         'DISCONNECTED' => const Color(0xFFFF5050),
         'WAITING' => const Color(0xFFFFA500),
-        _ => Colors.grey,
+        _ => MedsColors.mutedOf(context),
       };
 
   @override
@@ -757,7 +757,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text('Sensor quality', style: TextStyle(color: Colors.grey)),
+                            Text('Sensor quality', style: TextStyle(color: MedsColors.mutedOf(context))),
                             Text(
                               _sensor.sensorQuality,
                               style: TextStyle(color: sensorColor, fontWeight: FontWeight.bold),
@@ -767,21 +767,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         const SizedBox(height: 8),
                         Text(
                           'HR source: ${_sensor.hrSource} | Quality: ${_sensor.hrQuality}',
-                          style: const TextStyle(color: Colors.grey, fontSize: 12),
+                          style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12),
                         ),
                         Text(
                           'Raw=${_sensor.rawHr}, Algo=${_sensor.algoHr}, Inst=${_sensor.instantHr}, Source=${_sensor.sourceHr}, Fixed=${_sensor.fixedHr}',
-                          style: const TextStyle(color: Colors.grey, fontSize: 12),
+                          style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12),
                         ),
                         Text(
                           'IR=${_sensor.ir}, RED=${_sensor.red}',
-                          style: const TextStyle(color: Colors.grey, fontSize: 12),
+                          style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12),
                         ),
                       ],
                     ),
                   ),
                   const SizedBox(height: 12),
-                  Text(_message, textAlign: TextAlign.center, style: const TextStyle(color: Colors.grey)),
+                  Text(_message, textAlign: TextAlign.center, style: TextStyle(color: MedsColors.mutedOf(context))),
                   const SizedBox(height: 16),
                   SizedBox(
                     width: double.infinity,
@@ -796,11 +796,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
+                  Text(
                     'Disclaimer: MEDS is for educational and wellbeing awareness '
                     'only and is not a medical diagnosis.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.grey, fontSize: 12),
+                    style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12),
                   ),
                 ],
               ),
@@ -843,23 +843,23 @@ class _SessionInfoCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          _row(Icons.play_arrow, 'Started', started),
+          _row(context, Icons.play_arrow, 'Started', started),
           const SizedBox(height: 6),
-          _row(Icons.timer_outlined, 'Elapsed',
+          _row(context, Icons.timer_outlined, 'Elapsed',
               _fmtElapsed(session.duration)),
           const SizedBox(height: 6),
-          _row(Icons.save_alt, 'Readings saved', '$savedCount'),
+          _row(context, Icons.save_alt, 'Readings saved', '$savedCount'),
         ],
       ),
     );
   }
 
-  Widget _row(IconData icon, String label, String value) {
+  Widget _row(BuildContext context, IconData icon, String label, String value) {
     return Row(
       children: [
-        Icon(icon, size: 16, color: Colors.grey),
+        Icon(icon, size: 16, color: MedsColors.mutedOf(context)),
         const SizedBox(width: 8),
-        Text(label, style: const TextStyle(color: Colors.grey, fontSize: 13)),
+        Text(label, style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13)),
         const Spacer(),
         Text(value,
             style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
@@ -879,7 +879,7 @@ class _InfoCard extends StatelessWidget {
 
 /// The multimodal read-out: the combined wellbeing state (from facial valence ×
 /// heart-rate arousal) and how the current HR compares to the session baseline.
-Color _wellbeingColor(String wb) => switch (wb) {
+Color _wellbeingColor(BuildContext context, String wb) => switch (wb) {
       'Excited' => const Color(0xFFFFA500),
       'Content' => const Color(0xFF00DC64),
       'Calm' => const Color(0xFF00C8FF),
@@ -887,7 +887,7 @@ Color _wellbeingColor(String wb) => switch (wb) {
       'Alert' => const Color(0xFFFFC400),
       'Stressed' => const Color(0xFFFF5050),
       'Down' => const Color(0xFF9B30FF),
-      _ => Colors.grey,
+      _ => MedsColors.mutedOf(context),
     };
 
 String _wellbeingEmoji(String wb) => switch (wb) {
@@ -907,7 +907,7 @@ class _WellbeingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = _wellbeingColor(result.wellbeing);
+    final color = _wellbeingColor(context, result.wellbeing);
     final sign = result.hrDelta >= 0 ? '+' : '';
     final arousalText = result.baselineReady
         ? '${result.arousalLabel} arousal · $sign${result.hrDelta} bpm vs baseline'
@@ -917,14 +917,14 @@ class _WellbeingCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               Icon(Icons.auto_awesome, size: 16, color: MedsColors.purple),
               SizedBox(width: 6),
               Text(
                 'MULTIMODAL READ',
                 style: TextStyle(
-                  color: Colors.grey,
+                  color: MedsColors.mutedOf(context),
                   fontWeight: FontWeight.bold,
                   fontSize: 12,
                   letterSpacing: 1,
@@ -950,9 +950,9 @@ class _WellbeingCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    const Text(
+                    Text(
                       'Face + heart rate combined',
-                      style: TextStyle(color: Colors.grey, fontSize: 12),
+                      style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12),
                     ),
                   ],
                 ),
@@ -1028,7 +1028,7 @@ class _MetricTile extends StatelessWidget {
                 fontSize: 30, fontWeight: FontWeight.bold, color: color),
           ),
         ),
-        Text(unit, style: const TextStyle(color: Colors.grey)),
+        Text(unit, style: TextStyle(color: MedsColors.mutedOf(context))),
       ],
     );
   }
@@ -1072,10 +1072,10 @@ class _VibeCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   '⚡ VIBE SCORE',
                   style: TextStyle(
-                    color: Colors.grey,
+                    color: MedsColors.mutedOf(context),
                     fontWeight: FontWeight.bold,
                     fontSize: 12,
                     letterSpacing: 1,
@@ -1089,7 +1089,7 @@ class _VibeCard extends StatelessWidget {
                 ),
                 Text(
                   '$title  ·  $positivityPct% positive',
-                  style: const TextStyle(color: Colors.grey, fontSize: 12.5),
+                  style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12.5),
                 ),
               ],
             ),
@@ -1124,7 +1124,7 @@ class _StreakBadge extends StatelessWidget {
         Text(
           active ? '$streak in a row' : 'Streak',
           style: TextStyle(
-            color: active ? const Color(0xFFFFA500) : Colors.grey,
+            color: active ? const Color(0xFFFFA500) : MedsColors.mutedOf(context),
             fontWeight: FontWeight.w600,
             fontSize: 12,
           ),

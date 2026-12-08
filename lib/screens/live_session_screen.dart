@@ -223,7 +223,7 @@ class _LiveSessionScreenState extends State<LiveSessionScreen>
                         '(experimental)',
                 textAlign: TextAlign.center,
                 style:
-                    const TextStyle(color: MedsColors.muted, fontSize: 13)),
+                    TextStyle(color: MedsColors.mutedOf(context), fontSize: 13)),
           ],
           if (_c.voicePrompt) ...[
             const SizedBox(height: 12),
@@ -257,10 +257,10 @@ class _LiveSessionScreenState extends State<LiveSessionScreen>
 
   ConnStatus _cameraStatus() {
     if (!widget.useCamera) {
-      return const ConnStatus(
+      return ConnStatus(
           label: 'Camera',
           status: 'Off',
-          color: MedsColors.muted,
+          color: MedsColors.mutedOf(context),
           icon: Icons.no_photography_outlined);
     }
     return switch (_c.alerts.cameraState) {
@@ -284,10 +284,10 @@ class _LiveSessionScreenState extends State<LiveSessionScreen>
 
   ConnStatus _sensorStatus() {
     if (!widget.useSensor) {
-      return const ConnStatus(
+      return ConnStatus(
           label: 'Sensor',
           status: 'Off',
-          color: MedsColors.muted,
+          color: MedsColors.mutedOf(context),
           icon: Icons.sensors_off);
     }
     final (status, color) = switch (_c.sensor.sensorQuality) {
@@ -305,10 +305,10 @@ class _LiveSessionScreenState extends State<LiveSessionScreen>
 
   ConnStatus _signalStatus() {
     if (!widget.useSensor) {
-      return const ConnStatus(
+      return ConnStatus(
           label: 'Signal Quality',
           status: 'Off',
-          color: MedsColors.muted,
+          color: MedsColors.mutedOf(context),
           icon: Icons.signal_cellular_off);
     }
     final (status, color) = switch (_c.sensor.sensorQuality) {
@@ -327,7 +327,7 @@ class _LiveSessionScreenState extends State<LiveSessionScreen>
   /// it is listening.
   Widget _micCard() {
     final (status, color) = !widget.useVoice
-        ? ('Off for this session', MedsColors.muted)
+        ? ('Off for this session', MedsColors.mutedOf(context))
         : !_c.voiceAvailable
             ? ('Voice model unavailable', MedsColors.red)
             : _c.listening
@@ -343,8 +343,8 @@ class _LiveSessionScreenState extends State<LiveSessionScreen>
               Icon(widget.useVoice ? Icons.mic : Icons.mic_off,
                   color: MedsColors.purple, size: 20),
               const SizedBox(width: 10),
-              const Text('Microphone',
-                  style: TextStyle(fontSize: 12.5, color: MedsColors.muted)),
+              Text('Microphone',
+                  style: TextStyle(fontSize: 12.5, color: MedsColors.mutedOf(context))),
               const Spacer(),
               Text(status,
                   style: TextStyle(
@@ -561,9 +561,9 @@ class _LiveSessionScreenState extends State<LiveSessionScreen>
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Session Time',
+                        Text('Session Time',
                             style: TextStyle(
-                                color: MedsColors.muted, fontSize: 11.5)),
+                                color: MedsColors.mutedOf(context), fontSize: 12)),
                         Text(_fmt(_c.elapsed),
                             style: const TextStyle(
                                 fontSize: 20, fontWeight: FontWeight.bold)),
@@ -581,19 +581,19 @@ class _LiveSessionScreenState extends State<LiveSessionScreen>
                 child: Row(
                   children: [
                     Icon(Icons.fiber_manual_record,
-                        color: recording ? MedsColors.red : MedsColors.muted,
+                        color: recording ? MedsColors.red : MedsColors.mutedOf(context),
                         size: 18),
                     const SizedBox(width: 8),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Live Recording',
+                        Text('Live Recording',
                             style: TextStyle(
-                                color: MedsColors.muted, fontSize: 11.5)),
+                                color: MedsColors.mutedOf(context), fontSize: 12)),
                         Text(recording ? 'Recording…' : 'Paused',
                             style: TextStyle(
                                 color:
-                                    recording ? MedsColors.red : MedsColors.muted,
+                                    recording ? MedsColors.red : MedsColors.mutedOf(context),
                                 fontWeight: FontWeight.bold,
                                 fontSize: 14)),
                       ],
@@ -609,7 +609,7 @@ class _LiveSessionScreenState extends State<LiveSessionScreen>
             child: Text(
                 'Session ID: ${widget.session.sessionId.split('-').first}',
                 style:
-                    const TextStyle(color: MedsColors.muted, fontSize: 11)),
+                    TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
           ),
           if (_c.unsavedCount > 0)
             Align(
@@ -618,7 +618,7 @@ class _LiveSessionScreenState extends State<LiveSessionScreen>
                   '${_c.unsavedCount} reading(s) not saved. Check your '
                   'connection.',
                   style:
-                      const TextStyle(color: MedsColors.red, fontSize: 11)),
+                      const TextStyle(color: MedsColors.red, fontSize: 12)),
             ),
         ],
       ),

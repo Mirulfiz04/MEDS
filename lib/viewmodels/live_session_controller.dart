@@ -183,7 +183,7 @@ class LiveSessionController extends ChangeNotifier {
       'Happy' || 'Surprise' => 'Content',
       'Neutral' => 'Calm',
       'Detecting...' => '—',
-      _ => 'Low',
+      _ => 'Down',
     };
   }
 

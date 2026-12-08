@@ -5,16 +5,16 @@ import '../models/session_summary.dart';
 import '../theme/app_theme.dart';
 import 'ui_kit.dart';
 
-/// Colour for a final-state chip (Calm/Stressed/Excited/Low Mood/Neutral).
-Color historyStateColor(String state) => switch (state) {
+/// Colour for a final-state chip (Calm/Stressed/Excited/Down/Neutral).
+Color historyStateColor(BuildContext context, String state) => switch (state) {
       'Calm' => MedsColors.greenDark,
       'Content' => MedsColors.teal,
       'Stressed' => MedsColors.amber,
       'Excited' => MedsColors.purple,
-      'Low Mood' => MedsColors.blue,
+      'Down' => MedsColors.blue,
       'Alert' => MedsColors.amber,
       'Relaxed' => MedsColors.teal,
-      _ => MedsColors.muted,
+      _ => MedsColors.mutedOf(context),
     };
 
 /// One session record on the History list.
@@ -58,11 +58,11 @@ class SessionHistoryCard extends StatelessWidget {
     final s = session;
     final local = s.startTime.toLocal();
     final emotionColor = MedsColors.emotion(s.dominantEmotion);
-    final stateColor = historyStateColor(s.finalState);
+    final stateColor = historyStateColor(context, s.finalState);
     final ai = s.aiSummaryStatus;
     final aiColor = ai.isAvailable
         ? MedsColors.purple
-        : (ai == AiSummaryStatus.processing ? MedsColors.amber : MedsColors.muted);
+        : (ai == AiSummaryStatus.processing ? MedsColors.amber : MedsColors.mutedOf(context));
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -83,7 +83,7 @@ class SessionHistoryCard extends StatelessWidget {
                     selected
                         ? Icons.check_circle
                         : Icons.radio_button_unchecked,
-                    color: selected ? MedsColors.purple : MedsColors.muted,
+                    color: selected ? MedsColors.purple : MedsColors.mutedOf(context),
                   ),
                   const SizedBox(width: 10),
                 ],
@@ -108,16 +108,20 @@ class SessionHistoryCard extends StatelessWidget {
                       const SizedBox(height: 2),
                       Row(
                         children: [
-                          Text(DateFormat('dd MMM yyyy').format(local),
-                              style: const TextStyle(
-                                  color: MedsColors.muted, fontSize: 11.5)),
+                          Flexible(
+                            child: Text(DateFormat('dd MMM yyyy').format(local),
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                    color: MedsColors.mutedOf(context),
+                                    fontSize: 12)),
+                          ),
                           const SizedBox(width: 10),
-                          const Icon(Icons.schedule,
-                              size: 12, color: MedsColors.muted),
+                          Icon(Icons.schedule,
+                              size: 12, color: MedsColors.mutedOf(context)),
                           const SizedBox(width: 3),
                           Text(_durationText(s.duration),
-                              style: const TextStyle(
-                                  color: MedsColors.muted, fontSize: 11.5)),
+                              style: TextStyle(
+                                  color: MedsColors.mutedOf(context), fontSize: 12)),
                         ],
                       ),
                     ],
@@ -129,7 +133,7 @@ class SessionHistoryCard extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: _metric(
+                  child: _metric(context, 
                     'Emotion',
                     Row(
                       children: [
@@ -157,22 +161,26 @@ class SessionHistoryCard extends StatelessWidget {
                   ),
                 ),
                 Expanded(
-                  child: _metric(
+                  child: _metric(context, 
                     'Avg. HR',
                     Row(
                       children: [
                         const Icon(Icons.favorite,
                             color: MedsColors.pink, size: 14),
                         const SizedBox(width: 4),
-                        Text(s.averageBpm > 0 ? '${s.averageBpm} BPM' : '—',
-                            style: const TextStyle(
-                                fontWeight: FontWeight.w600, fontSize: 13)),
+                        Flexible(
+                          child: Text(
+                              s.averageBpm > 0 ? '${s.averageBpm} BPM' : '—',
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.w600, fontSize: 13)),
+                        ),
                       ],
                     ),
                   ),
                 ),
                 Expanded(
-                  child: _metric(
+                  child: _metric(context, 
                     'State',
                     Pill(text: s.stateLabel, color: stateColor),
                     alignEnd: true,
@@ -227,13 +235,13 @@ class SessionHistoryCard extends StatelessWidget {
     );
   }
 
-  Widget _metric(String label, Widget value, {bool alignEnd = false}) {
+  Widget _metric(BuildContext context, String label, Widget value, {bool alignEnd = false}) {
     return Column(
       crossAxisAlignment:
           alignEnd ? CrossAxisAlignment.end : CrossAxisAlignment.start,
       children: [
         Text(label,
-            style: const TextStyle(color: MedsColors.muted, fontSize: 10.5)),
+            style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
         const SizedBox(height: 5),
         value,
       ],

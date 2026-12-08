@@ -8,6 +8,7 @@ import '../../services/ai_service.dart';
 import '../../widgets/insight_bullets.dart';
 import '../../widgets/ui_kit.dart';
 import '../../widgets/meds_loader.dart';
+import '../../theme/app_theme.dart';
 
 /// Admin "AI Trend Analysis Dashboard": buckets recent readings into weekly or
 /// monthly periods, visualizes positivity per period, and generates an
@@ -20,7 +21,7 @@ class AdminAiTrendsScreen extends StatefulWidget {
 }
 
 class _AdminAiTrendsScreenState extends State<AdminAiTrendsScreen> {
-  static const _green = Color(0xFF00DC64);
+  static const _accent = MedsColors.accent;
   static const _amber = Color(0xFFFFA500);
   static const _red = Color(0xFFFF3232);
   static const _positive = {'Happy', 'Surprise'};
@@ -105,7 +106,7 @@ class _AdminAiTrendsScreenState extends State<AdminAiTrendsScreen> {
   }
 
   Color _barColor(int positivity) {
-    if (positivity >= 60) return _green;
+    if (positivity >= 60) return MedsColors.greenDark; // a good score
     if (positivity >= 40) return _amber;
     return _red;
   }
@@ -158,7 +159,7 @@ class _AdminAiTrendsScreenState extends State<AdminAiTrendsScreen> {
         ],
       ),
       body: _loading
-          ? const Center(child: MedsLoader(color: _green))
+          ? const Center(child: MedsLoader(color: _accent))
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
@@ -176,9 +177,9 @@ class _AdminAiTrendsScreenState extends State<AdminAiTrendsScreen> {
                 ),
                 const SizedBox(height: 16),
                 if (buckets.isEmpty)
-                  _card(const Text(
+                  _card(Text(
                     'No readings yet to build trends from.',
-                    style: TextStyle(color: Colors.grey, fontSize: 13),
+                    style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13),
                   ))
                 else ...[
                   _chartCard(buckets),
@@ -196,9 +197,9 @@ class _AdminAiTrendsScreenState extends State<AdminAiTrendsScreen> {
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('POSITIVITY PER PERIOD',
+          Text('POSITIVITY PER PERIOD',
               style: TextStyle(
-                  color: Colors.grey,
+                  color: MedsColors.mutedOf(context),
                   fontWeight: FontWeight.bold,
                   fontSize: 12,
                   letterSpacing: 1)),
@@ -206,7 +207,7 @@ class _AdminAiTrendsScreenState extends State<AdminAiTrendsScreen> {
           Text(
               '% of readings that were Happy or Surprise'
               '${_readings.length >= _readingCap ? ' · newest $_readingCap readings only, older ones are left out' : ''}',
-              style: const TextStyle(color: Colors.grey, fontSize: 12)),
+              style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
           const SizedBox(height: 16),
           SizedBox(
             height: barAreaHeight + 44,
@@ -241,8 +242,8 @@ class _AdminAiTrendsScreenState extends State<AdminAiTrendsScreen> {
                           const SizedBox(height: 6),
                           Text(b.shortLabel,
                               textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                  color: Colors.grey, fontSize: 12)),
+                              style: TextStyle(
+                                  color: MedsColors.mutedOf(context), fontSize: 12)),
                         ],
                       ),
                     ),
@@ -261,12 +262,12 @@ class _AdminAiTrendsScreenState extends State<AdminAiTrendsScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            children: const [
-              Icon(Icons.auto_awesome, size: 16, color: _green),
+            children: [
+              Icon(Icons.auto_awesome, size: 16, color: _accent),
               SizedBox(width: 6),
               Text('AI TREND ANALYSIS',
                   style: TextStyle(
-                      color: Colors.grey,
+                      color: MedsColors.mutedOf(context),
                       fontWeight: FontWeight.bold,
                       fontSize: 12,
                       letterSpacing: 1)),
@@ -274,14 +275,14 @@ class _AdminAiTrendsScreenState extends State<AdminAiTrendsScreen> {
           ),
           const SizedBox(height: 12),
           if (_reportLoading)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 20),
               child: Center(
                 child: Column(children: [
-                  MedsLoader(color: _green),
+                  MedsLoader(color: _accent),
                   SizedBox(height: 12),
                   Text('Analyzing the trend…',
-                      style: TextStyle(color: Colors.grey, fontSize: 13)),
+                      style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13)),
                 ]),
               ),
             )
@@ -294,14 +295,14 @@ class _AdminAiTrendsScreenState extends State<AdminAiTrendsScreen> {
                 onPressed: () => _generate(buckets),
                 icon: const Icon(Icons.refresh, size: 16),
                 label: const Text('Regenerate'),
-                style: TextButton.styleFrom(foregroundColor: _green),
+                style: TextButton.styleFrom(foregroundColor: _accent),
               ),
             ),
           ] else ...[
-            const Text(
+            Text(
               'Let AI read the period-by-period data above and explain how the '
               'emotional and heart-rate picture is changing over time.',
-              style: TextStyle(color: Colors.grey, fontSize: 13),
+              style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13),
             ),
             if (_error != null) ...[
               const SizedBox(height: 10),
@@ -317,8 +318,8 @@ class _AdminAiTrendsScreenState extends State<AdminAiTrendsScreen> {
                 icon: const Icon(Icons.auto_awesome, size: 18),
                 label: const Text('Generate AI Trend Analysis'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: _green,
-                  foregroundColor: Colors.black,
+                  backgroundColor: _accent,
+                  foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 12),
                 ),
               ),
@@ -342,7 +343,7 @@ class _AdminAiTrendsScreenState extends State<AdminAiTrendsScreen> {
         InsightBulletList(
             title: 'What is going well',
             icon: Icons.trending_up,
-            color: _green,
+            color: _accent,
             items: r.positives),
         if (r.positives.isNotEmpty) const SizedBox(height: 14),
         InsightBulletList(

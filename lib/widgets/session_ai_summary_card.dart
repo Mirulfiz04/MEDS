@@ -20,7 +20,7 @@ class SessionAiSummaryCard extends StatefulWidget {
 }
 
 class _SessionAiSummaryCardState extends State<SessionAiSummaryCard> {
-  static const _green = Color(0xFF00DC64);
+  static const _accent = MedsColors.accent;
 
   late String _status = widget.session.aiSummaryStatus;
   late AiInsight? _insight = widget.session.aiSummary;
@@ -78,12 +78,12 @@ class _SessionAiSummaryCardState extends State<SessionAiSummaryCard> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            children: const [
-              Icon(Icons.auto_awesome, size: 16, color: _green),
+            children: [
+              Icon(Icons.auto_awesome, size: 16, color: _accent),
               SizedBox(width: 6),
               Text('AI SESSION INSIGHT',
                   style: TextStyle(
-                      color: Colors.grey,
+                      color: MedsColors.mutedOf(context),
                       fontWeight: FontWeight.bold,
                       fontSize: 12,
                       letterSpacing: 1)),
@@ -92,10 +92,10 @@ class _SessionAiSummaryCardState extends State<SessionAiSummaryCard> {
           const SizedBox(height: 12),
           _content(),
           const SizedBox(height: 10),
-          const Text(
+          Text(
             'This is a wellness insight to support self-awareness — not a medical '
             'diagnosis.',
-            style: TextStyle(color: Colors.grey, fontSize: 12),
+            style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12),
           ),
         ],
       ),
@@ -104,14 +104,14 @@ class _SessionAiSummaryCardState extends State<SessionAiSummaryCard> {
 
   Widget _content() {
     if (_busy || _status == 'processing') {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.symmetric(vertical: 16),
         child: Row(
           children: [
             SizedBox(
                 height: 18,
                 width: 18,
-                child: MedsLoader(strokeWidth: 2, color: _green)),
+                child: MedsLoader(strokeWidth: 2, color: _accent)),
             SizedBox(width: 12),
             Expanded(child: Text('Generating your AI insight…')),
           ],
@@ -154,10 +154,10 @@ class _SessionAiSummaryCardState extends State<SessionAiSummaryCard> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Get an AI summary of how you felt during this session, with trends '
           'and a few personalized wellness tips.',
-          style: TextStyle(color: Colors.grey, fontSize: 13),
+          style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13),
         ),
         const SizedBox(height: 12),
         SizedBox(
@@ -167,8 +167,8 @@ class _SessionAiSummaryCardState extends State<SessionAiSummaryCard> {
             icon: const Icon(Icons.auto_awesome, size: 18),
             label: const Text('Generate AI insight'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: _green,
-              foregroundColor: Colors.black,
+              backgroundColor: _accent,
+              foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 12),
             ),
           ),

@@ -21,7 +21,7 @@ class EmotionResultCards extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final emoColor = MedsColors.emotion(emotion);
-    final stateColor = historyStateColor(state);
+    final stateColor = historyStateColor(context, state);
     return Column(
       children: [
         _card(context, 

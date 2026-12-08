@@ -27,7 +27,7 @@ class AdminBottomNavigation extends StatelessWidget {
   Widget build(BuildContext context) {
     return BottomAppBar(
       color: Theme.of(context).colorScheme.surface,
-      height: 66,
+      height: MediaQuery.textScalerOf(context).scale(66),
       padding: EdgeInsets.zero,
       child: Row(
         children: [

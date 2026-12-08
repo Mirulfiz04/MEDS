@@ -302,14 +302,14 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
         _roundBtn(Icons.arrow_back, 'Back', () => Navigator.of(context).maybePop()),
         Expanded(
           child: Column(
-            children: const [
+            children: [
               Text('Session Readiness',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold)),
               SizedBox(height: 2),
               Text('Check all components before starting.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: MedsColors.muted, fontSize: 12.5)),
+                  style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12.5)),
             ],
           ),
         ),
@@ -345,7 +345,7 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
         title: Text(title,
             style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14.5)),
         subtitle: Text(subtitle,
-            style: const TextStyle(fontSize: 12, color: MedsColors.muted)),
+            style: TextStyle(fontSize: 12, color: MedsColors.mutedOf(context))),
       );
     }
 
@@ -362,12 +362,12 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
                   style:
                       TextStyle(fontWeight: FontWeight.bold, fontSize: 15.5)),
             ),
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(8, 2, 8, 4),
               child: Text(
                   'Please choose what to use for this session. '
                   'Keep at least one on.',
-                  style: TextStyle(fontSize: 12, color: MedsColors.muted)),
+                  style: TextStyle(fontSize: 12, color: MedsColors.mutedOf(context))),
             ),
             // container: without it the id lands on the whole card.
             Semantics(
@@ -452,7 +452,7 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
               ? 'Listening: speak now. The bar should move when you talk.'
               : 'Tap Test Microphone and speak. If the bar stays empty, the '
                   'microphone is not picking you up.',
-          style: const TextStyle(fontSize: 12, color: MedsColors.muted),
+          style: TextStyle(fontSize: 12, color: MedsColors.mutedOf(context)),
         ),
       ],
     );
@@ -464,7 +464,7 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
       OverallStatus.actionRequired =>
         ('Action Required', MedsColors.amber, Icons.error_outline),
       OverallStatus.checking =>
-        ('Checking Components', MedsColors.muted, Icons.hourglass_top),
+        ('Checking Components', MedsColors.mutedOf(context), Icons.hourglass_top),
     };
     return Center(
       child: Container(
@@ -584,8 +584,8 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
     final bpm = s.baselineBpm ?? s.currentBpm;
     final measuring = s.baselineStatus == BaselineStatus.measuring;
     final (statusText, color, level) = switch (s.baselineStatus) {
-      BaselineStatus.notStarted => ('Not Started', MedsColors.muted, CheckLevel.idle),
-      BaselineStatus.measuring => ('Measuring', MedsColors.muted, CheckLevel.checking),
+      BaselineStatus.notStarted => ('Not Started', MedsColors.mutedOf(context), CheckLevel.idle),
+      BaselineStatus.measuring => ('Measuring', MedsColors.mutedOf(context), CheckLevel.checking),
       BaselineStatus.completed =>
         ('Completed', MedsColors.greenDark, CheckLevel.ok),
       // Non-blocking now: shown amber as a warning, not a red error.
@@ -633,20 +633,20 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('Baseline BPM',
+                          Text('Baseline BPM',
                               style: TextStyle(
-                                  color: MedsColors.muted, fontSize: 11)),
+                                  color: MedsColors.mutedOf(context), fontSize: 12)),
                           Text.rich(TextSpan(
                             text: bpm != null ? '$bpm' : '--',
                             style: const TextStyle(
                                 fontSize: 20, fontWeight: FontWeight.bold),
-                            children: const [
+                            children: [
                               TextSpan(
                                   text: ' BPM',
                                   style: TextStyle(
-                                      fontSize: 11,
+                                      fontSize: 12,
                                       fontWeight: FontWeight.normal,
-                                      color: MedsColors.muted)),
+                                      color: MedsColors.mutedOf(context))),
                             ],
                           )),
                         ],
@@ -676,13 +676,13 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
               const SizedBox(height: 8),
               Row(
                 children: [
-                  const Icon(Icons.person_outline,
-                      size: 14, color: MedsColors.muted),
+                  Icon(Icons.person_outline,
+                      size: 14, color: MedsColors.mutedOf(context)),
                   const SizedBox(width: 6),
                   Text(
                     'Your usual resting: ~${s.personalRestingBpm} BPM '
                     '(${s.personalBaselineCount} sessions)',
-                    style: const TextStyle(fontSize: 11.5, color: MedsColors.muted),
+                    style: TextStyle(fontSize: 12, color: MedsColors.mutedOf(context)),
                   ),
                 ],
               ),
@@ -699,15 +699,15 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              const Row(
+              Row(
                 children: [
-                  Icon(Icons.self_improvement, size: 15, color: MedsColors.muted),
+                  Icon(Icons.self_improvement, size: 15, color: MedsColors.mutedOf(context)),
                   SizedBox(width: 6),
                   Expanded(
                     child: Text(
                       'Relax, breathe slowly and stay still — we\'re capturing '
                       'your resting heart rate.',
-                      style: TextStyle(fontSize: 12, color: MedsColors.muted),
+                      style: TextStyle(fontSize: 12, color: MedsColors.mutedOf(context)),
                     ),
                   ),
                 ],

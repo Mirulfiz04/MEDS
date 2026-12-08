@@ -9,6 +9,7 @@ import '../../services/supabase_service.dart';
 import '../../widgets/ai_insight_card.dart';
 import '../../widgets/ui_kit.dart';
 import '../../widgets/meds_loader.dart';
+import '../../theme/app_theme.dart';
 
 /// Admin "AI Session Summary": pick any user's detection session and get an
 /// AI-generated per-session analysis (summary, stress level, trend, tips).
@@ -20,7 +21,7 @@ class AdminAiSessionScreen extends StatefulWidget {
 }
 
 class _AdminAiSessionScreenState extends State<AdminAiSessionScreen> {
-  static const _green = Color(0xFF00DC64);
+  static const _accent = MedsColors.accent;
 
   final _admin = AdminService();
   final _svc = SupabaseService();
@@ -100,11 +101,11 @@ class _AdminAiSessionScreenState extends State<AdminAiSessionScreen> {
         ],
       ),
       body: _loading
-          ? const Center(child: MedsLoader(color: _green))
+          ? const Center(child: MedsLoader(color: _accent))
           : _sessions.isEmpty
-              ? const Center(
+              ? Center(
                   child: Text('No sessions yet',
-                      style: TextStyle(color: Colors.grey)))
+                      style: TextStyle(color: MedsColors.mutedOf(context))))
               : ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
@@ -115,7 +116,7 @@ class _AdminAiSessionScreenState extends State<AdminAiSessionScreen> {
                         const Padding(
                           padding: EdgeInsets.symmetric(vertical: 30),
                           child:
-                              Center(child: MedsLoader(color: _green)),
+                              Center(child: MedsLoader(color: _accent)),
                         )
                       else if (_readings.isEmpty)
                         _infoBanner(
@@ -133,9 +134,9 @@ class _AdminAiSessionScreenState extends State<AdminAiSessionScreen> {
                         ),
                       const SizedBox(height: 24),
                     ],
-                    const Text('CHOOSE A SESSION',
+                    Text('CHOOSE A SESSION',
                         style: TextStyle(
-                            color: Colors.grey,
+                            color: MedsColors.mutedOf(context),
                             fontWeight: FontWeight.bold,
                             fontSize: 12,
                             letterSpacing: 1)),
@@ -157,7 +158,7 @@ class _AdminAiSessionScreenState extends State<AdminAiSessionScreen> {
             children: [
               const CircleAvatar(
                 backgroundColor: Color(0x2200DC64),
-                child: Icon(Icons.person, color: _green),
+                child: Icon(Icons.person, color: _accent),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -169,7 +170,7 @@ class _AdminAiSessionScreenState extends State<AdminAiSessionScreen> {
                             fontWeight: FontWeight.bold, fontSize: 16)),
                     Text(fmt.format(s.startTime.toLocal()),
                         style:
-                            const TextStyle(color: Colors.grey, fontSize: 12)),
+                            TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
                   ],
                 ),
               ),
@@ -177,12 +178,12 @@ class _AdminAiSessionScreenState extends State<AdminAiSessionScreen> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: _green.withValues(alpha: 0.15),
+                  color: _accent.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(s.status.toUpperCase(),
                     style: const TextStyle(
-                        color: _green,
+                        color: _accent,
                         fontWeight: FontWeight.bold,
                         fontSize: 12)),
               ),
@@ -208,7 +209,7 @@ class _AdminAiSessionScreenState extends State<AdminAiSessionScreen> {
           Text(value,
               style:
                   const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-          Text(label, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+          Text(label, style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
         ],
       ),
     );
@@ -223,14 +224,14 @@ class _AdminAiSessionScreenState extends State<AdminAiSessionScreen> {
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: selected ? _green : Theme.of(context).dividerColor,
+          color: selected ? _accent : Theme.of(context).dividerColor,
           width: selected ? 1.5 : 1,
         ),
       ),
       child: ListTile(
         onTap: () => _select(s),
         leading: Icon(Icons.event_note_outlined,
-            color: selected ? _green : Colors.grey),
+            color: selected ? _accent : MedsColors.mutedOf(context)),
         title: Text(_label(s.userId),
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontWeight: FontWeight.w600)),
@@ -238,8 +239,8 @@ class _AdminAiSessionScreenState extends State<AdminAiSessionScreen> {
             '${fmt.format(s.startTime.toLocal())}  ·  ${s.status}',
             style: const TextStyle(fontSize: 12)),
         trailing: selected
-            ? const Icon(Icons.check_circle, color: _green)
-            : const Icon(Icons.chevron_right, color: Colors.grey),
+            ? const Icon(Icons.check_circle, color: _accent)
+            : Icon(Icons.chevron_right, color: MedsColors.mutedOf(context)),
       ),
     );
   }
@@ -248,7 +249,7 @@ class _AdminAiSessionScreenState extends State<AdminAiSessionScreen> {
     return AppCard(
       padding: const EdgeInsets.all(14),
       child: Text(text,
-          style: const TextStyle(color: Colors.grey, fontSize: 13)),
+          style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13)),
     );
   }
 }

@@ -50,7 +50,7 @@ class DataExportService {
   // PdfColor components are 0..1 doubles (the const ctor; fromInt is a factory).
   static const _brand = PdfColor(0.000, 0.659, 0.294); // #00A84B readable green
   static const _ink = PdfColor(0.106, 0.137, 0.200); // #1B2333
-  static const _muted = PdfColor(0.478, 0.525, 0.600); // #7A8699
+  static const _muted = PdfColor(0.373, 0.420, 0.490); // #5F6B7D
   static const _band = PdfColor(0.937, 0.965, 0.941); // #EFF6F0
 
   // ---------------------------------------------------------------------------

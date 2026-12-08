@@ -550,10 +550,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   List<Widget> _buildWifiSensor() {
     return [
-      const Text(
+      Text(
         'ESP32 heart-rate sensor address. Join the MEDS_ESP32 Wi-Fi '
         'on this phone, then use 192.168.4.1.',
-        style: TextStyle(color: Colors.grey, fontSize: 12),
+        style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12),
       ),
       const SizedBox(height: 12),
       Row(
@@ -601,11 +601,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   List<Widget> _buildBleSensor() {
     return [
-      const Text(
+      Text(
         'Connect to the ESP32 over Bluetooth LE. The phone keeps its normal '
         'Wi-Fi/internet, so no mobile-data workaround is needed. Requires a '
         'physical phone — Bluetooth does not work on the emulator.',
-        style: TextStyle(color: Colors.grey, fontSize: 12),
+        style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12),
       ),
       const SizedBox(height: 12),
       SizedBox(
@@ -629,7 +629,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         Text(
           'Saved device: '
           '${sensorConfig.bleDeviceName ?? sensorConfig.bleDeviceId}',
-          style: const TextStyle(color: Colors.grey, fontSize: 12),
+          style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12),
         ),
       ],
       if (_bleStatus != null) ...[
@@ -643,12 +643,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   List<Widget> _buildSimulatedSensor() {
     return [
-      const Text(
+      Text(
         'Generates realistic fake heart-rate data — no hardware needed. Use '
         'this to demo or develop the full flow on the Android emulator, where '
         'real Wi-Fi/Bluetooth sensors can\'t connect. Live sessions, baseline '
         'and AI insights all run on the simulated numbers.',
-        style: TextStyle(color: Colors.grey, fontSize: 12),
+        style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12),
       ),
       const SizedBox(height: 12),
       _statusBox(true, 'Simulated sensor active — start a session to see live '
@@ -723,7 +723,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           Text(
             _profile?.email ?? '',
-            style: const TextStyle(color: Colors.grey, fontSize: 13),
+            style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13),
           ),
         ],
       ),
@@ -842,8 +842,8 @@ class _BleDebugPanelState extends State<_BleDebugPanel> {
         children: [
           Row(
             children: [
-              const Icon(Icons.bug_report_outlined,
-                  size: 16, color: MedsColors.muted),
+              Icon(Icons.bug_report_outlined,
+                  size: 16, color: MedsColors.mutedOf(context)),
               const SizedBox(width: 6),
               const Text('BLE debug',
                   style:
@@ -854,7 +854,7 @@ class _BleDebugPanelState extends State<_BleDebugPanel> {
                 height: 9,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: connected ? MedsColors.green : MedsColors.muted,
+                  color: connected ? MedsColors.green : MedsColors.mutedOf(context),
                 ),
               ),
               const SizedBox(width: 6),
@@ -868,20 +868,20 @@ class _BleDebugPanelState extends State<_BleDebugPanel> {
           _line('Frames', '${_ble.framesReceived}'),
           _line('Last frame', ageSecs == null ? '—' : '${ageSecs}s ago'),
           const SizedBox(height: 8),
-          const Text('Raw frame',
-              style: TextStyle(fontSize: 11, color: MedsColors.muted)),
+          Text('Raw frame',
+              style: TextStyle(fontSize: 12, color: MedsColors.mutedOf(context))),
           const SizedBox(height: 2),
           SelectableText(
             raw ?? '(no notifications yet)',
             style: const TextStyle(
-                fontFamily: 'monospace', fontSize: 11.5, height: 1.3),
+                fontFamily: 'monospace', fontSize: 12, height: 1.3),
           ),
           if (raw != null && !parses) ...[
             const SizedBox(height: 6),
             const Text(
               '⚠ Frame is not valid JSON — likely MTU truncation. Check '
               'NimBLEDevice::setMTU(247) on the ESP32.',
-              style: TextStyle(fontSize: 11, color: MedsColors.red),
+              style: TextStyle(fontSize: 12, color: MedsColors.red),
             ),
           ],
           Align(
@@ -910,7 +910,7 @@ class _BleDebugPanelState extends State<_BleDebugPanel> {
             width: 90,
             child: Text(label,
                 style:
-                    const TextStyle(fontSize: 12, color: MedsColors.muted)),
+                    TextStyle(fontSize: 12, color: MedsColors.mutedOf(context))),
           ),
           Expanded(
             child: Text(value, style: const TextStyle(fontSize: 12)),
