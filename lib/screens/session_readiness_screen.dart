@@ -635,7 +635,7 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
                         children: [
                           Text('Baseline BPM',
                               style: TextStyle(
-                                  color: MedsColors.mutedOf(context), fontSize: 11)),
+                                  color: MedsColors.mutedOf(context), fontSize: 12)),
                           Text.rich(TextSpan(
                             text: bpm != null ? '$bpm' : '--',
                             style: const TextStyle(
@@ -644,7 +644,7 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
                               TextSpan(
                                   text: ' BPM',
                                   style: TextStyle(
-                                      fontSize: 11,
+                                      fontSize: 12,
                                       fontWeight: FontWeight.normal,
                                       color: MedsColors.mutedOf(context))),
                             ],
@@ -682,7 +682,7 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
                   Text(
                     'Your usual resting: ~${s.personalRestingBpm} BPM '
                     '(${s.personalBaselineCount} sessions)',
-                    style: TextStyle(fontSize: 11.5, color: MedsColors.mutedOf(context)),
+                    style: TextStyle(fontSize: 12, color: MedsColors.mutedOf(context)),
                   ),
                 ],
               ),

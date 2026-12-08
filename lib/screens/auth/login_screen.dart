@@ -252,21 +252,19 @@ class _LoginScreenState extends State<LoginScreen> {
                           const SizedBox(height: 6),
 
                           // Forgot password
-                          Row(
-                            children: [
-                              const Spacer(),
-                              TextButton(
-                                style: TextButton.styleFrom(
-                                  foregroundColor: _accent,
-                                  padding: EdgeInsets.zero,
-                                  minimumSize: const Size(0, 0),
-                                  tapTargetSize:
-                                      MaterialTapTargetSize.shrinkWrap,
-                                ),
-                                onPressed: _loading ? null : _forgotPassword,
-                                child: const Text('Forgot Password?'),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton(
+                              style: TextButton.styleFrom(
+                                foregroundColor: _accent,
+                                padding: EdgeInsets.zero,
+                                minimumSize: const Size(0, 0),
+                                tapTargetSize:
+                                    MaterialTapTargetSize.shrinkWrap,
                               ),
-                            ],
+                              onPressed: _loading ? null : _forgotPassword,
+                              child: const Text('Forgot Password?'),
+                            ),
                           ),
                           const SizedBox(height: 18),
 
@@ -341,8 +339,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(height: 22),
 
                     // Footer features
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         _footerFeature(
                             Icons.verified_user_outlined, 'Secure Login'),
@@ -391,11 +390,13 @@ class _LoginScreenState extends State<LoginScreen> {
       children: [
         Icon(icon, size: 18, color: _accent),
         const SizedBox(width: 8),
-        Text(label,
-            style: TextStyle(
-                color: MedsColors.mutedOf(context),
-                fontSize: 13,
-                fontWeight: FontWeight.w500)),
+        Flexible(
+          child: Text(label,
+              style: TextStyle(
+                  color: MedsColors.mutedOf(context),
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500)),
+        ),
       ],
     );
   }

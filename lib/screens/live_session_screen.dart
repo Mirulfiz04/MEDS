@@ -563,7 +563,7 @@ class _LiveSessionScreenState extends State<LiveSessionScreen>
                       children: [
                         Text('Session Time',
                             style: TextStyle(
-                                color: MedsColors.mutedOf(context), fontSize: 11.5)),
+                                color: MedsColors.mutedOf(context), fontSize: 12)),
                         Text(_fmt(_c.elapsed),
                             style: const TextStyle(
                                 fontSize: 20, fontWeight: FontWeight.bold)),
@@ -589,7 +589,7 @@ class _LiveSessionScreenState extends State<LiveSessionScreen>
                       children: [
                         Text('Live Recording',
                             style: TextStyle(
-                                color: MedsColors.mutedOf(context), fontSize: 11.5)),
+                                color: MedsColors.mutedOf(context), fontSize: 12)),
                         Text(recording ? 'Recording…' : 'Paused',
                             style: TextStyle(
                                 color:
@@ -609,7 +609,7 @@ class _LiveSessionScreenState extends State<LiveSessionScreen>
             child: Text(
                 'Session ID: ${widget.session.sessionId.split('-').first}',
                 style:
-                    TextStyle(color: MedsColors.mutedOf(context), fontSize: 11)),
+                    TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
           ),
           if (_c.unsavedCount > 0)
             Align(
@@ -618,7 +618,7 @@ class _LiveSessionScreenState extends State<LiveSessionScreen>
                   '${_c.unsavedCount} reading(s) not saved. Check your '
                   'connection.',
                   style:
-                      const TextStyle(color: MedsColors.red, fontSize: 11)),
+                      const TextStyle(color: MedsColors.red, fontSize: 12)),
             ),
         ],
       ),

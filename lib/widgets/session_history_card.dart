@@ -108,16 +108,20 @@ class SessionHistoryCard extends StatelessWidget {
                       const SizedBox(height: 2),
                       Row(
                         children: [
-                          Text(DateFormat('dd MMM yyyy').format(local),
-                              style: TextStyle(
-                                  color: MedsColors.mutedOf(context), fontSize: 11.5)),
+                          Flexible(
+                            child: Text(DateFormat('dd MMM yyyy').format(local),
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                    color: MedsColors.mutedOf(context),
+                                    fontSize: 12)),
+                          ),
                           const SizedBox(width: 10),
                           Icon(Icons.schedule,
                               size: 12, color: MedsColors.mutedOf(context)),
                           const SizedBox(width: 3),
                           Text(_durationText(s.duration),
                               style: TextStyle(
-                                  color: MedsColors.mutedOf(context), fontSize: 11.5)),
+                                  color: MedsColors.mutedOf(context), fontSize: 12)),
                         ],
                       ),
                     ],
@@ -164,9 +168,13 @@ class SessionHistoryCard extends StatelessWidget {
                         const Icon(Icons.favorite,
                             color: MedsColors.pink, size: 14),
                         const SizedBox(width: 4),
-                        Text(s.averageBpm > 0 ? '${s.averageBpm} BPM' : '—',
-                            style: const TextStyle(
-                                fontWeight: FontWeight.w600, fontSize: 13)),
+                        Flexible(
+                          child: Text(
+                              s.averageBpm > 0 ? '${s.averageBpm} BPM' : '—',
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.w600, fontSize: 13)),
+                        ),
                       ],
                     ),
                   ),
@@ -233,7 +241,7 @@ class SessionHistoryCard extends StatelessWidget {
           alignEnd ? CrossAxisAlignment.end : CrossAxisAlignment.start,
       children: [
         Text(label,
-            style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 10.5)),
+            style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
         const SizedBox(height: 5),
         value,
       ],

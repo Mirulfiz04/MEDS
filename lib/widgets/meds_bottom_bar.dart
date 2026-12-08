@@ -21,7 +21,7 @@ class MedsBottomBar extends StatelessWidget {
       color: Theme.of(context).colorScheme.surface,
       shape: const CircularNotchedRectangle(),
       notchMargin: 7,
-      height: 66,
+      height: MediaQuery.textScalerOf(context).scale(66),
       padding: EdgeInsets.zero,
       child: Row(
         children: [

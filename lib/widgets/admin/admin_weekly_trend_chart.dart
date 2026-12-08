@@ -125,8 +125,11 @@ class AdminWeeklyTrendChart extends StatelessWidget {
             height: 10,
             decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
         const SizedBox(width: 6),
-        Text(label,
-            style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
+        Flexible(
+          child: Text(label,
+              style: TextStyle(
+                  color: MedsColors.mutedOf(context), fontSize: 12)),
+        ),
       ],
     );
   }

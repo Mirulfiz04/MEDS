@@ -90,7 +90,7 @@ class HistorySummaryCard extends StatelessWidget {
             textAlign: TextAlign.center,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 10.5, color: MedsColors.mutedOf(context))),
+            style: TextStyle(fontSize: 12, color: MedsColors.mutedOf(context))),
         const SizedBox(height: 2),
         Text(value,
             textAlign: TextAlign.center,
@@ -103,7 +103,7 @@ class HistorySummaryCard extends StatelessWidget {
             textAlign: TextAlign.center,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 10, color: MedsColors.mutedOf(context))),
+            style: TextStyle(fontSize: 12, color: MedsColors.mutedOf(context))),
       ],
     );
   }

@@ -103,7 +103,7 @@ class SessionMetricCards extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                      fontSize: 10.5, height: 1.05, color: MedsColors.mutedOf(context))),
+                      fontSize: 12, height: 1.05, color: MedsColors.mutedOf(context))),
             ),
           ),
           const SizedBox(height: 4),
@@ -120,7 +120,7 @@ class SessionMetricCards extends StatelessWidget {
                   TextSpan(
                       text: ' $unit',
                       style: TextStyle(
-                          fontSize: 9.5,
+                          fontSize: 12,
                           fontWeight: FontWeight.normal,
                           color: MedsColors.mutedOf(context))),
               ],
@@ -134,7 +134,7 @@ class SessionMetricCards extends StatelessWidget {
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 9, color: MedsColors.mutedOf(context))),
+                style: TextStyle(fontSize: 12, color: MedsColors.mutedOf(context))),
         ],
       ),
     );

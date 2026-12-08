@@ -347,7 +347,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 'MEDS is for educational and wellbeing awareness only and is not '
                 'a medical diagnosis.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 11),
+                style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12),
               ),
             ],
           ),
@@ -673,7 +673,7 @@ class _StatusCard extends StatelessWidget {
                             const SizedBox(width: 3),
                             const Text('BPM',
                                 style:
-                                    TextStyle(color: Colors.white, fontSize: 11)),
+                                    TextStyle(color: Colors.white, fontSize: 12)),
                           ],
                         ),
                         caption: normal ? 'Normal Range' : (hr > 0 ? 'Out of range' : '—'),
@@ -735,7 +735,7 @@ class _StatusCard extends StatelessWidget {
               child: Text(state,
                   style: const TextStyle(
                       color: Colors.white,
-                      fontSize: 11,
+                      fontSize: 12,
                       fontWeight: FontWeight.w600)),
             ),
           ),
@@ -789,12 +789,12 @@ class _StatusCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label,
-            style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 11)),
+            style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 12)),
         const SizedBox(height: 3),
         valueRow,
         const SizedBox(height: 8),
         Text(caption,
-            style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 11)),
+            style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 12)),
         const SizedBox(height: 4),
         ClipRRect(
           borderRadius: BorderRadius.circular(6),
@@ -919,7 +919,7 @@ class _StatCard extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                    fontSize: 11, height: 1.1, color: MedsColors.mutedOf(context)),
+                    fontSize: 12, height: 1.1, color: MedsColors.mutedOf(context)),
               ),
             ),
           ),
@@ -937,7 +937,7 @@ class _StatCard extends StatelessWidget {
                   TextSpan(
                     text: ' $unit',
                     style: TextStyle(
-                        fontSize: 10,
+                        fontSize: 12,
                         fontWeight: FontWeight.normal,
                         color: MedsColors.mutedOf(context)),
                   ),
@@ -948,7 +948,7 @@ class _StatCard extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text('This Week',
-              style: TextStyle(fontSize: 10, color: MedsColors.mutedOf(context))),
+              style: TextStyle(fontSize: 12, color: MedsColors.mutedOf(context))),
         ],
       ),
     );
@@ -1035,7 +1035,7 @@ class _RecentSessionCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(sub,
                         style: TextStyle(
-                            color: MedsColors.mutedOf(context), fontSize: 11.5)),
+                            color: MedsColors.mutedOf(context), fontSize: 12)),
                   ],
                 ),
               ),
@@ -1118,7 +1118,7 @@ class _RecentSessionCard extends StatelessWidget {
           alignEnd ? CrossAxisAlignment.end : CrossAxisAlignment.start,
       children: [
         Text(label,
-            style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 11)),
+            style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
         const SizedBox(height: 5),
         value,
       ],
@@ -1195,7 +1195,7 @@ class _WeeklyTrendsCard extends StatelessWidget {
         ),
         const SizedBox(width: 5),
         Text(label,
-            style: TextStyle(fontSize: 11.5, color: MedsColors.mutedOf(context))),
+            style: TextStyle(fontSize: 12, color: MedsColors.mutedOf(context))),
       ],
     );
   }
@@ -1204,7 +1204,7 @@ class _WeeklyTrendsCard extends StatelessWidget {
       BuildContext context, List<FlSpot> hr, List<FlSpot> stress, double top) {
     final grid = Theme.of(context).dividerColor;
     const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    final muted = TextStyle(color: MedsColors.mutedOf(context), fontSize: 10);
+    final muted = TextStyle(color: MedsColors.mutedOf(context), fontSize: 11);
 
     return LineChartData(
       minX: 0,

@@ -869,19 +869,19 @@ class _BleDebugPanelState extends State<_BleDebugPanel> {
           _line('Last frame', ageSecs == null ? '—' : '${ageSecs}s ago'),
           const SizedBox(height: 8),
           Text('Raw frame',
-              style: TextStyle(fontSize: 11, color: MedsColors.mutedOf(context))),
+              style: TextStyle(fontSize: 12, color: MedsColors.mutedOf(context))),
           const SizedBox(height: 2),
           SelectableText(
             raw ?? '(no notifications yet)',
             style: const TextStyle(
-                fontFamily: 'monospace', fontSize: 11.5, height: 1.3),
+                fontFamily: 'monospace', fontSize: 12, height: 1.3),
           ),
           if (raw != null && !parses) ...[
             const SizedBox(height: 6),
             const Text(
               '⚠ Frame is not valid JSON — likely MTU truncation. Check '
               'NimBLEDevice::setMTU(247) on the ESP32.',
-              style: TextStyle(fontSize: 11, color: MedsColors.red),
+              style: TextStyle(fontSize: 12, color: MedsColors.red),
             ),
           ],
           Align(
