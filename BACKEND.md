@@ -78,8 +78,8 @@ RLS policies, after `supabase_setup_hardening.sql`:
 | Table | Normal user | Admin |
 |---|---|---|
 | `profiles` | Read and edit own row, but **cannot change `role` or `status`** | Read and edit every row |
-| `detection_sessions` | Read, create, edit, delete own | Read and edit every row |
-| `emotion_readings` | Read, insert, delete own; insert only into own sessions | Read every row |
+| `detection_sessions` | Read, create, edit, delete own (not `review_note`) | Read, edit and delete every row |
+| `emotion_readings` | Read, insert, delete own; insert only into own sessions | Read and delete every row |
 | `notifications` | Own only | Own only |
 | Storage `avatars` | Anyone can view; upload only into a folder named after own id | Same |
 | `rate_limit_events` | No access | No access |
