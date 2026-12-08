@@ -60,7 +60,8 @@ class VoiceClassifier {
     if (answerTime > Duration.zero) {
       await Future<void>.delayed(answerTime);
       return Float32List.fromList([
-        for (var i = 0; i < sampleRate * 3; i++) (i % 80 < 40 ? 0.3 : -0.3)
+        for (var i = 0; i < sampleRate * 3; i++)
+          (i % 80 < 40 ? 1 : -1) * (i % 8000 < 4000 ? 0.3 : 0.02)
       ]);
     }
     final recorder = _recorder ??= AudioRecorder();
