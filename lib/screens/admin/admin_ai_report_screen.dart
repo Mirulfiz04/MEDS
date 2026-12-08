@@ -207,7 +207,7 @@ ${contributors.isEmpty ? '  - none' : contributors}
                       const SizedBox(height: 2),
                       Text(it.$1,
                           style: TextStyle(
-                              color: MedsColors.mutedOf(context), fontSize: 11.5)),
+                              color: MedsColors.mutedOf(context), fontSize: 12)),
                     ],
                   ),
                 ),
@@ -260,7 +260,7 @@ ${contributors.isEmpty ? '  - none' : contributors}
                 'diagnosis.',
                 style: TextStyle(
                     color: MedsColors.mutedOf(context),
-                    fontSize: 11,
+                    fontSize: 12,
                     fontStyle: FontStyle.italic)),
             const SizedBox(height: 12),
             Row(

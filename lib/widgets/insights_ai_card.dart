@@ -240,7 +240,7 @@ class _FullInsightSheet extends StatelessWidget {
               Text(
                 'This is a wellness insight to support self-awareness — not a '
                 'medical diagnosis.',
-                style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 11),
+                style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12),
               ),
             ],
           ),

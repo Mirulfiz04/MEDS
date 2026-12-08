@@ -266,6 +266,7 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.ensureVisible(find.text('Manage Users'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Manage Users'));
       await tester.pump();
       expect(openedTab, 3); // Users tab

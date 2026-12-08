@@ -43,9 +43,11 @@ class EmotionDistributionCard extends StatelessWidget {
                     size: 16, color: MedsColors.coral),
               ),
               const SizedBox(width: 9),
-              const Text('Emotion Distribution',
-                  style:
-                      TextStyle(fontWeight: FontWeight.bold, fontSize: 15.5)),
+              const Flexible(
+                child: Text('Emotion Distribution',
+                    style: TextStyle(
+                        fontWeight: FontWeight.bold, fontSize: 15.5)),
+              ),
             ],
           ),
           const SizedBox(height: 16),
@@ -121,7 +123,7 @@ class EmotionDistributionCard extends StatelessWidget {
                       fontSize: 23, fontWeight: FontWeight.w800, height: 1.0)),
               Text(centerLabel,
                   style:
-                      TextStyle(color: MedsColors.mutedOf(context), fontSize: 11.5)),
+                      TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
             ],
           ),
         ],
@@ -162,7 +164,7 @@ class EmotionDistributionCard extends StatelessWidget {
                   fontSize: 13, fontWeight: FontWeight.bold, color: color)),
           const SizedBox(width: 6),
           Text('(${s.count})',
-              style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 11.5)),
+              style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
         ],
       ),
     );

@@ -183,7 +183,7 @@ class _AdminAiSessionScreenState extends State<AdminAiSessionScreen> {
                     style: const TextStyle(
                         color: _green,
                         fontWeight: FontWeight.bold,
-                        fontSize: 10)),
+                        fontSize: 12)),
               ),
             ],
           ),
@@ -207,7 +207,7 @@ class _AdminAiSessionScreenState extends State<AdminAiSessionScreen> {
           Text(value,
               style:
                   const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-          Text(label, style: const TextStyle(color: Colors.grey, fontSize: 11)),
+          Text(label, style: const TextStyle(color: Colors.grey, fontSize: 12)),
         ],
       ),
     );

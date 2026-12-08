@@ -57,7 +57,7 @@ class AdminEmotionDetailScreen extends StatelessWidget {
                       const SizedBox(height: 6),
                       Text('Based on $detections detections',
                           style: TextStyle(
-                              color: MedsColors.mutedOf(context), fontSize: 11.5)),
+                              color: MedsColors.mutedOf(context), fontSize: 12)),
                     ],
                   ),
                 ),
@@ -95,7 +95,7 @@ class AdminEmotionDetailScreen extends StatelessWidget {
               const SizedBox(width: 6),
               Text('(${s.count})',
                   style:
-                      TextStyle(color: MedsColors.mutedOf(context), fontSize: 11.5)),
+                      TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
             ],
           ),
           const SizedBox(height: 6),

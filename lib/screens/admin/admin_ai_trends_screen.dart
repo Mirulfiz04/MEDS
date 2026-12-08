@@ -205,7 +205,7 @@ class _AdminAiTrendsScreenState extends State<AdminAiTrendsScreen> {
           Text(
               '% of readings that were Happy or Surprise'
               '${_readings.length >= _readingCap ? ' · newest $_readingCap readings only, older ones are left out' : ''}',
-              style: const TextStyle(color: Colors.grey, fontSize: 11)),
+              style: const TextStyle(color: Colors.grey, fontSize: 12)),
           const SizedBox(height: 16),
           SizedBox(
             height: barAreaHeight + 44,
@@ -221,7 +221,7 @@ class _AdminAiTrendsScreenState extends State<AdminAiTrendsScreen> {
                         children: [
                           Text('${b.positivity}%',
                               style: const TextStyle(
-                                  fontSize: 10,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.bold)),
                           const SizedBox(height: 4),
                           TweenAnimationBuilder<double>(
@@ -241,7 +241,7 @@ class _AdminAiTrendsScreenState extends State<AdminAiTrendsScreen> {
                           Text(b.shortLabel,
                               textAlign: TextAlign.center,
                               style: const TextStyle(
-                                  color: Colors.grey, fontSize: 9)),
+                                  color: Colors.grey, fontSize: 12)),
                         ],
                       ),
                     ),

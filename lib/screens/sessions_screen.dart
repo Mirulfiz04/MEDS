@@ -280,12 +280,12 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
                             '${r.emotion}  ·  ${r.confidence.toStringAsFixed(0)}%'),
                         subtitle: Text(
                           'HR ${r.hr > 0 ? '${r.hr} bpm' : '—'}   SpO2 ${r.spo2 > 0 ? '${r.spo2}%' : '—'}',
-                          style: const TextStyle(fontSize: 11),
+                          style: const TextStyle(fontSize: 12),
                         ),
                         trailing: Text(
                           DateFormat('HH:mm:ss').format(r.createdAt.toLocal()),
                           style:
-                              const TextStyle(color: Colors.grey, fontSize: 11),
+                              const TextStyle(color: Colors.grey, fontSize: 12),
                         ),
                       )),
                 ],

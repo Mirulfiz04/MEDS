@@ -94,7 +94,7 @@ class _SessionAiSummaryCardState extends State<SessionAiSummaryCard> {
           const Text(
             'This is a wellness insight to support self-awareness — not a medical '
             'diagnosis.',
-            style: TextStyle(color: Colors.grey, fontSize: 11),
+            style: TextStyle(color: Colors.grey, fontSize: 12),
           ),
         ],
       ),

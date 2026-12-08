@@ -119,7 +119,7 @@ class HeartRateCard extends StatelessWidget {
             interval: 20,
             reservedSize: 26,
             getTitlesWidget: (v, _) => Text('${v.toInt()}',
-                style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 9)),
+                style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 11)),
           ),
         ),
       ),

@@ -119,7 +119,7 @@ class _RiskRow extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style:
-                        TextStyle(color: MedsColors.mutedOf(context), fontSize: 11.5),
+                        TextStyle(color: MedsColors.mutedOf(context), fontSize: 12),
                   ),
                 ],
               ),

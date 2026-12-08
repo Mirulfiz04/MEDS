@@ -59,7 +59,7 @@ class TintBadge extends StatelessWidget {
       ),
       child: Text(text,
           style: TextStyle(
-              color: color, fontWeight: FontWeight.w700, fontSize: 11.5)),
+              color: color, fontWeight: FontWeight.w700, fontSize: 12)),
     );
   }
 }

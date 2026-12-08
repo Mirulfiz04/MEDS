@@ -473,7 +473,7 @@ class _AiInsightPanel extends StatelessWidget {
           Text('Analytical indicator — not a medical diagnosis.',
               style: TextStyle(
                   color: MedsColors.mutedOf(context),
-                  fontSize: 11,
+                  fontSize: 12,
                   fontStyle: FontStyle.italic)),
           const SizedBox(height: 10),
           InkWell(

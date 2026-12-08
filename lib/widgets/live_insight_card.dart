@@ -44,7 +44,7 @@ class LiveInsightCard extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(LiveInsightRules.disclaimer,
                     style: TextStyle(
-                        color: MedsColors.mutedOf(context), fontSize: 11)),
+                        color: MedsColors.mutedOf(context), fontSize: 12)),
               ],
             ),
           ),

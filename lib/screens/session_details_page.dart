@@ -399,12 +399,12 @@ class SessionFullLogsPage extends StatelessWidget {
                     'HR ${validHr ? '${r.hr} bpm' : 'Not available'}   '
                     'SpO₂ ${validSpo2 ? '${r.spo2}%' : 'Not available'}   ·   '
                     '${r.sensorQuality}',
-                    style: const TextStyle(fontSize: 11.5),
+                    style: const TextStyle(fontSize: 12),
                   ),
                   trailing: Text(
                     DateFormat('HH:mm:ss').format(r.createdAt.toLocal()),
                     style: TextStyle(
-                        color: MedsColors.mutedOf(context), fontSize: 11.5),
+                        color: MedsColors.mutedOf(context), fontSize: 12),
                   ),
                 );
               },

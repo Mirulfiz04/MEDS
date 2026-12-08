@@ -72,7 +72,7 @@ class RecentReadingsCard extends StatelessWidget {
           SizedBox(
             width: 64,
             child: Text(DateFormat('HH:mm:ss').format(r.createdAt.toLocal()),
-                style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 11.5)),
+                style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
           ),
           Text(MedsColors.emoji(r.emotion), style: const TextStyle(fontSize: 15)),
           const SizedBox(width: 6),
@@ -89,7 +89,7 @@ class RecentReadingsCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('${r.confidence.round()}%',
-                    style: const TextStyle(fontSize: 11.5)),
+                    style: const TextStyle(fontSize: 12)),
                 const SizedBox(height: 3),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(4),
@@ -112,7 +112,7 @@ class RecentReadingsCard extends StatelessWidget {
               const SizedBox(width: 4),
               Text(validHr ? '${r.hr} BPM' : 'Not available',
                   style: TextStyle(
-                      fontSize: 11.5,
+                      fontSize: 12,
                       color: validHr ? null : MedsColors.mutedOf(context))),
             ],
           ),

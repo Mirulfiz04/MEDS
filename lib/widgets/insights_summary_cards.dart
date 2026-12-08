@@ -121,7 +121,7 @@ class _Card extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                      fontSize: 10.5, height: 1.05, color: MedsColors.mutedOf(context))),
+                      fontSize: 12, height: 1.05, color: MedsColors.mutedOf(context))),
             ),
           ),
           const SizedBox(height: 4),
@@ -137,7 +137,7 @@ class _Card extends StatelessWidget {
                   TextSpan(
                       text: ' $unit',
                       style: TextStyle(
-                          fontSize: 10,
+                          fontSize: 12,
                           fontWeight: FontWeight.normal,
                           color: MedsColors.mutedOf(context))),
               ],
@@ -153,7 +153,7 @@ class _Card extends StatelessWidget {
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 9.5, color: MedsColors.mutedOf(context))),
+                style: TextStyle(fontSize: 12, color: MedsColors.mutedOf(context))),
         ],
       ),
     );
@@ -177,7 +177,7 @@ class _Card extends StatelessWidget {
           child: Text('${d.pct.abs().round()}% vs last',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 9.5, color: color)),
+              style: TextStyle(fontSize: 12, color: color)),
         ),
       ],
     );

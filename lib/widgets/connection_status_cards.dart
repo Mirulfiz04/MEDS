@@ -71,7 +71,7 @@ class ConnectionStatusCards extends StatelessWidget {
           Text(s.label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 11.5)),
+              style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
           const SizedBox(height: 2),
           Text(s.status,
               maxLines: 1,

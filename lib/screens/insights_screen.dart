@@ -304,7 +304,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
       InsightsSummaryCards(data: data),
       const SizedBox(height: 8),
       Text('Based on ${data.validSessions} valid sessions',
-          style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 11.5)),
+          style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
       const SizedBox(height: 16),
       WeeklyTrendChart(
         points: data.trend,

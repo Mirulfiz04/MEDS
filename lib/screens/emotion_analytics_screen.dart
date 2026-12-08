@@ -319,7 +319,7 @@ class _EmotionAnalyticsScreenState extends State<EmotionAnalyticsScreen> {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                      fontSize: 10, height: 1.05, color: MedsColors.mutedOf(context))),
+                      fontSize: 12, height: 1.05, color: MedsColors.mutedOf(context))),
             ),
           ),
           const SizedBox(height: 4),
@@ -370,7 +370,7 @@ class _EmotionAnalyticsScreenState extends State<EmotionAnalyticsScreen> {
             ),
             const SizedBox(height: 12),
             Text('Beats per minute over time',
-                style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 11.5)),
+                style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
             const SizedBox(height: 8),
             SizedBox(height: 140, child: LineChart(_hrChart(a.hrTrend))),
           ],
@@ -393,7 +393,7 @@ class _EmotionAnalyticsScreenState extends State<EmotionAnalyticsScreen> {
                 style: TextStyle(
                     fontSize: 18, fontWeight: FontWeight.bold, color: color)),
             Text(label,
-                style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 10.5)),
+                style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
           ],
         ),
       ),
@@ -427,7 +427,7 @@ class _EmotionAnalyticsScreenState extends State<EmotionAnalyticsScreen> {
             reservedSize: 30,
             interval: (((hi + 6) - (lo - 6)) / 2).clamp(1, 999),
             getTitlesWidget: (v, _) => Text('${v.toInt()}',
-                style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 10)),
+                style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
           ),
         ),
       ),
@@ -510,7 +510,7 @@ class _EmotionAnalyticsScreenState extends State<EmotionAnalyticsScreen> {
                   const SizedBox(width: 8),
                   Text(DateFormat('HH:mm:ss').format(r.createdAt.toLocal()),
                       style:
-                          TextStyle(color: MedsColors.mutedOf(context), fontSize: 11)),
+                          TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
                 ],
               ),
             );

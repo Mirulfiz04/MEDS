@@ -381,7 +381,11 @@ class _AdminSessionDetailScreenState extends State<AdminSessionDetailScreen> {
                                   fontSize: 18, fontWeight: FontWeight.bold)),
                         ),
                         const SizedBox(width: 8),
-                        _statusPill(color),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 84),
+                          child: FittedBox(
+                              fit: BoxFit.scaleDown, child: _statusPill(color)),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 6),
@@ -476,7 +480,7 @@ class _AdminSessionDetailScreenState extends State<AdminSessionDetailScreen> {
           const SizedBox(width: 5),
           Text(_status.label,
               style: TextStyle(
-                  color: color, fontWeight: FontWeight.bold, fontSize: 11.5)),
+                  color: color, fontWeight: FontWeight.bold, fontSize: 12)),
         ],
       ),
     );
@@ -516,7 +520,7 @@ class _AdminSessionDetailScreenState extends State<AdminSessionDetailScreen> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style:
-                        TextStyle(color: MedsColors.mutedOf(context), fontSize: 11)),
+                        TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
               ],
             ),
           ),
@@ -625,7 +629,7 @@ class _AdminSessionDetailScreenState extends State<AdminSessionDetailScreen> {
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text('${_mmss(seg.startSec)} – ${_mmss(seg.endSec)}',
-                style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 10.5)),
+                style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
           ),
         ],
       ),
@@ -701,7 +705,7 @@ class _AdminSessionDetailScreenState extends State<AdminSessionDetailScreen> {
               children: [
                 Text(label,
                     style:
-                        TextStyle(color: MedsColors.mutedOf(context), fontSize: 11)),
+                        TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
                 const SizedBox(height: 1),
                 Text(value,
                     maxLines: 2,
@@ -730,7 +734,7 @@ class _AdminSessionDetailScreenState extends State<AdminSessionDetailScreen> {
               children: [
                 Text(label,
                     style:
-                        TextStyle(color: MedsColors.mutedOf(context), fontSize: 11)),
+                        TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
                 const SizedBox(height: 3),
                 Container(
                   padding:
@@ -743,7 +747,7 @@ class _AdminSessionDetailScreenState extends State<AdminSessionDetailScreen> {
                       style: TextStyle(
                           color: pillColor,
                           fontWeight: FontWeight.bold,
-                          fontSize: 11.5)),
+                          fontSize: 12)),
                 ),
               ],
             ),
@@ -791,7 +795,7 @@ class _AdminSessionDetailScreenState extends State<AdminSessionDetailScreen> {
                 Text('Wellness insight — not a medical diagnosis.',
                     style: TextStyle(
                         color: MedsColors.mutedOf(context),
-                        fontSize: 11,
+                        fontSize: 12,
                         fontStyle: FontStyle.italic)),
               ],
             ),

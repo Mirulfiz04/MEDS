@@ -124,7 +124,7 @@ class _ActivityRow extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                          color: MedsColors.mutedOf(context), fontSize: 11.5)),
+                          color: MedsColors.mutedOf(context), fontSize: 12)),
                 ],
               ),
             ),
@@ -136,10 +136,10 @@ class _ActivityRow extends StatelessWidget {
                 const SizedBox(height: 5),
                 Text(DateFormat('h:mm a').format(t),
                     style: const TextStyle(
-                        fontSize: 11, fontWeight: FontWeight.w600)),
+                        fontSize: 12, fontWeight: FontWeight.w600)),
                 Text(dateLabel,
                     style:
-                        TextStyle(color: MedsColors.mutedOf(context), fontSize: 10.5)),
+                        TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
               ],
             ),
             Icon(Icons.chevron_right, color: MedsColors.mutedOf(context), size: 20),

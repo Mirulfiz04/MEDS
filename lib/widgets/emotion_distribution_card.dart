@@ -87,7 +87,7 @@ class EmotionDistributionCard extends StatelessWidget {
                                   fontSize: 20, fontWeight: FontWeight.bold)),
                           Text('Readings',
                               style: TextStyle(
-                                  fontSize: 10.5, color: MedsColors.mutedOf(context))),
+                                  fontSize: 12, color: MedsColors.mutedOf(context))),
                         ],
                       ),
                     ],
@@ -130,7 +130,7 @@ class EmotionDistributionCard extends StatelessWidget {
                   fontWeight: FontWeight.bold, fontSize: 12.5)),
           const SizedBox(width: 6),
           Text('(${s.count})',
-              style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 11.5)),
+              style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
         ],
       ),
     );

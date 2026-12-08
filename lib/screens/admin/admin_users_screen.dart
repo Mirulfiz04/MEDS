@@ -474,7 +474,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
           label: 'Blocked Users'),
     ];
     return SizedBox(
-      height: 142,
+      height: MediaQuery.textScalerOf(context).scale(142),
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),

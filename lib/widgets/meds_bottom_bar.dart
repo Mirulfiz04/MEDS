@@ -36,7 +36,7 @@ class MedsBottomBar extends StatelessWidget {
                 padding: EdgeInsets.only(bottom: 8),
                 child: Text('Live',
                     style: TextStyle(
-                        fontSize: 11,
+                        fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: medsNavAccent)),
               ),
@@ -73,7 +73,7 @@ class MedsBottomBar extends StatelessWidget {
                 const SizedBox(height: 3),
                 Text(label,
                     style: TextStyle(
-                        fontSize: 11,
+                        fontSize: 12,
                         color: color,
                         fontWeight:
                             selected ? FontWeight.w600 : FontWeight.normal)),

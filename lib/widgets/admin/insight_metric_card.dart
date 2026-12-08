@@ -106,7 +106,7 @@ class MetricCaption extends StatelessWidget {
           child: Text(text,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 11.5)),
+              style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
         ),
       ],
     );

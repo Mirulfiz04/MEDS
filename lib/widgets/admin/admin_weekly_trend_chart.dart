@@ -126,7 +126,7 @@ class AdminWeeklyTrendChart extends StatelessWidget {
             decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
         const SizedBox(width: 6),
         Text(label,
-            style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 11.5)),
+            style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
       ],
     );
   }
@@ -142,7 +142,7 @@ class AdminWeeklyTrendChart extends StatelessWidget {
       );
 
   FlTitlesData _titles(BuildContext context) {
-    final axisStyle = TextStyle(color: MedsColors.mutedOf(context), fontSize: 10);
+    final axisStyle = TextStyle(color: MedsColors.mutedOf(context), fontSize: 11);
     return FlTitlesData(
       topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
       leftTitles: AxisTitles(
@@ -181,7 +181,7 @@ class AdminWeeklyTrendChart extends StatelessWidget {
                       style: axisStyle.copyWith(height: 1.1)),
                   if (p.dateLabel.isNotEmpty)
                     Text(p.dateLabel,
-                        style: axisStyle.copyWith(fontSize: 9, height: 1.1)),
+                        style: axisStyle.copyWith(fontSize: 11, height: 1.1)),
                 ],
               ),
             );

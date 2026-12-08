@@ -99,7 +99,7 @@ class LiveCameraPreviewCard extends StatelessWidget {
                     Text(paused ? 'PAUSED' : 'LIVE',
                         style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 11,
+                            fontSize: 12,
                             fontWeight: FontWeight.bold,
                             letterSpacing: 1)),
                   ],

@@ -99,7 +99,7 @@ class WeeklyOverviewCard extends StatelessWidget {
             children: [
               Text(label,
                   style: TextStyle(
-                      color: MedsColors.mutedOf(context), fontSize: 11.5)),
+                      color: MedsColors.mutedOf(context), fontSize: 12)),
               const SizedBox(height: 2),
               Text(value,
                   maxLines: 1,
@@ -110,7 +110,7 @@ class WeeklyOverviewCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(sub,
                     style: TextStyle(
-                        color: MedsColors.mutedOf(context), fontSize: 11)),
+                        color: MedsColors.mutedOf(context), fontSize: 12)),
               ],
             ],
           ),

@@ -80,7 +80,7 @@ class HrTrendChart extends StatelessWidget {
     final spots = [
       for (final p in points) FlSpot(p.seconds, p.bpm.toDouble().clamp(40, 120)),
     ];
-    final axis = TextStyle(color: MedsColors.mutedOf(context), fontSize: 10);
+    final axis = TextStyle(color: MedsColors.mutedOf(context), fontSize: 11);
 
     return LineChartData(
       minX: 0,

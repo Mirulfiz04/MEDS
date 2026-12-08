@@ -67,7 +67,7 @@ class UserListCard extends StatelessWidget {
                           padding: EdgeInsets.only(left: 6),
                           child: Text('you',
                               style: TextStyle(
-                                  color: MedsColors.mutedOf(context), fontSize: 11)),
+                                  color: MedsColors.mutedOf(context), fontSize: 12)),
                         ),
                     ],
                   ),
@@ -91,7 +91,7 @@ class UserListCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                              color: MedsColors.mutedOf(context), fontSize: 11.5),
+                              color: MedsColors.mutedOf(context), fontSize: 12),
                         ),
                       ),
                     ],
@@ -100,13 +100,21 @@ class UserListCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                RoleBadge(role: user.role),
-                const SizedBox(height: 6),
-                StatusBadge(status: user.status),
-              ],
+            // Capped so large text cannot squeeze the name away.
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 96),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    RoleBadge(role: user.role),
+                    const SizedBox(height: 6),
+                    StatusBadge(status: user.status),
+                  ],
+                ),
+              ),
             ),
             SizedBox(
               width: 28,

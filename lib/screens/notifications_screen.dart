@@ -119,14 +119,14 @@ class _NotificationTile extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(item.metadata['evidence'] as String,
                         style: TextStyle(
-                            fontSize: 11,
+                            fontSize: 12,
                             fontStyle: FontStyle.italic,
                             color: MedsColors.mutedOf(context))),
                   ],
                   const SizedBox(height: 6),
                   Text(time,
                       style: TextStyle(
-                          fontSize: 11, color: MedsColors.mutedOf(context))),
+                          fontSize: 12, color: MedsColors.mutedOf(context))),
                 ],
               ),
             ),

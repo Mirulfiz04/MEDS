@@ -61,7 +61,7 @@ class AdminBottomNavigation extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 10.5,
+                  fontSize: 12,
                   color: color,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.normal,
                 ),

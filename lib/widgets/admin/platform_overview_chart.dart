@@ -129,7 +129,7 @@ class PlatformOverviewChart extends StatelessWidget {
     final maxY = (maxSessions <= 0 ? 4 : (maxSessions * 1.25).ceil()).toDouble();
     final yInterval = (maxY / 4).clamp(1, double.infinity).toDouble();
 
-    final axisStyle = TextStyle(color: MedsColors.mutedOf(context), fontSize: 10.5);
+    final axisStyle = TextStyle(color: MedsColors.mutedOf(context), fontSize: 11);
 
     return LineChartData(
       minX: 0,
@@ -198,7 +198,7 @@ class PlatformOverviewChart extends StatelessWidget {
                   style: const TextStyle(
                       color: Colors.white70,
                       fontWeight: FontWeight.w500,
-                      fontSize: 11),
+                      fontSize: 12),
                 ),
               ],
             );

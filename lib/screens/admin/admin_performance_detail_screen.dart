@@ -180,12 +180,17 @@ class _MetricDetailCard extends StatelessWidget {
                         fontWeight: FontWeight.bold,
                         fontSize: 12)),
                 const SizedBox(width: 6),
-                Text(comparison,
-                    style:
-                        TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
+                Flexible(
+                  child: Text(comparison,
+                      style: TextStyle(
+                          color: MedsColors.mutedOf(context), fontSize: 12)),
+                ),
               ] else
-                Text('No change data for this period',
-                    style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
+                Flexible(
+                  child: Text('No change data for this period',
+                      style: TextStyle(
+                          color: MedsColors.mutedOf(context), fontSize: 12)),
+                ),
             ],
           ),
           const SizedBox(height: 10),

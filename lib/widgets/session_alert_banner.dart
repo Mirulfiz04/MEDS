@@ -129,7 +129,7 @@ class StatusIndicatorRow extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                     color: color,
-                    fontSize: 11.5,
+                    fontSize: 12,
                     fontWeight: FontWeight.w600)),
           ),
           const SizedBox(width: 4),

@@ -124,7 +124,7 @@ class HeartRateChart extends StatelessWidget {
           axisNameWidget: Padding(
             padding: EdgeInsets.only(bottom: 4),
             child: Text('BPM',
-                style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 10)),
+                style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 11)),
           ),
           axisNameSize: 16,
           sideTitles: SideTitles(
@@ -132,7 +132,7 @@ class HeartRateChart extends StatelessWidget {
             interval: 20,
             reservedSize: 30,
             getTitlesWidget: (v, _) => Text('${v.toInt()}',
-                style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 10)),
+                style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 11)),
           ),
         ),
         bottomTitles: AxisTitles(
@@ -150,7 +150,7 @@ class HeartRateChart extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(DateFormat('HH:mm:ss').format(pts[i].time.toLocal()),
                     style:
-                        TextStyle(color: MedsColors.mutedOf(context), fontSize: 9)),
+                        TextStyle(color: MedsColors.mutedOf(context), fontSize: 11)),
               );
             },
           ),

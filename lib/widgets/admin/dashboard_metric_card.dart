@@ -103,22 +103,25 @@ class MetricTrendPill extends StatelessWidget {
         : '${up ? '↑' : '↓'} ${percent.abs().toStringAsFixed(0)}%';
     return Row(
       children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.14),
-            borderRadius: BorderRadius.circular(8),
+        Flexible(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(text,
+                maxLines: 1,
+                style: TextStyle(
+                    color: color, fontWeight: FontWeight.bold, fontSize: 12)),
           ),
-          child: Text(text,
-              style: TextStyle(
-                  color: color, fontWeight: FontWeight.bold, fontSize: 11)),
         ),
         const SizedBox(width: 6),
         Flexible(
           child: Text(comparison,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 11)),
+              style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
         ),
       ],
     );
@@ -145,14 +148,14 @@ class MetricNewPill extends StatelessWidget {
           ),
           child: Text(count > 0 ? '↑ $count' : '0 new',
               style: TextStyle(
-                  color: color, fontWeight: FontWeight.bold, fontSize: 11)),
+                  color: color, fontWeight: FontWeight.bold, fontSize: 12)),
         ),
         const SizedBox(width: 6),
         Flexible(
           child: Text(comparison,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 11)),
+              style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
         ),
       ],
     );

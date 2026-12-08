@@ -296,7 +296,7 @@ class _AdminSessionsScreenState extends State<AdminSessionsScreen> {
       ),
     ];
     return SizedBox(
-      height: 150,
+      height: MediaQuery.textScalerOf(context).scale(150),
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),

@@ -64,7 +64,7 @@ class SessionSummaryCard extends StatelessWidget {
                   Text('STATUS',
                       style: TextStyle(
                           color: MedsColors.mutedOf(context),
-                          fontSize: 11,
+                          fontSize: 12,
                           letterSpacing: 1)),
                   Text(st.label,
                       style: TextStyle(
@@ -132,7 +132,7 @@ class SessionSummaryCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
           Text(label,
-              style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 10)),
+              style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
         ],
       ),
     );
@@ -150,7 +150,7 @@ class SessionSummaryCard extends StatelessWidget {
             children: [
               Text(label,
                   style: TextStyle(
-                      color: MedsColors.mutedOf(context), fontSize: 10, letterSpacing: 1)),
+                      color: MedsColors.mutedOf(context), fontSize: 12, letterSpacing: 1)),
               const SizedBox(height: 2),
               Text(value,
                   maxLines: 1,

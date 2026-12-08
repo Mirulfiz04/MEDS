@@ -62,7 +62,7 @@ class EmotionDistributionChart extends StatelessWidget {
                       const SizedBox(height: 6),
                       Text('$totalDetections valid detections',
                           style: TextStyle(
-                              color: MedsColors.mutedOf(context), fontSize: 11.5)),
+                              color: MedsColors.mutedOf(context), fontSize: 12)),
                     ],
                   ),
                 ),
