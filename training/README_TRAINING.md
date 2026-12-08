@@ -84,10 +84,12 @@ center-crop, which is fine for the centered burst selfies.
 python train_meds.py
 ```
 
-- Writes `model.tflite` + `labels.txt` straight into `../meds_app/assets/`
-  (and a backup in `training/output/`).
+- Writes `model.tflite` + `labels.txt` straight into `../assets/`
+  (and a backup in `training/output/`). This **replaces the app's model**; to
+  compare first, add `--out output/candidate`.
 - Prints the test accuracy at the end.
 - Quick trial run first: `python train_meds.py --subset 0.3 --epochs-head 3 --epochs-fine 3`
+  (runs with `--subset` or `--safe` write only to `training/output/`).
 
 ### Knobs to push accuracy higher
 
@@ -125,7 +127,7 @@ After training, `training/output/reports/` will contain:
 | `summary_dashboard.png` | **One page** combining training curves, confusion matrix, per-class F1, and before/after — drop this straight into your report. |
 
 **How the before/after works:** at the start of the run the script reads the
-`model.tflite` currently in `meds_app/assets` (your *old* model) into memory
+`model.tflite` currently in `assets` (your *old* model) into memory
 *before* it gets overwritten, runs it on the same test set, and handles its
 different label order automatically. Options:
 - `--no-baseline` — skip the comparison.
@@ -164,10 +166,10 @@ machine before attempting anything heavier.
 
 ## 4. Put it in the app
 
-The scripts already copy the files into `meds_app/assets/`. Just rebuild:
+The scripts already copy the files into `assets/`. Just rebuild:
 
 ```powershell
-cd ..\meds_app
+cd ..
 flutter clean
 flutter pub get
 flutter run
@@ -193,14 +195,14 @@ python train_voice.py                              # ~1 h on CPU
 python train_voice.py --subset 0.3 --epochs 3      # quick trial
 ```
 
-Writes `voice_model.tflite` + `voice_labels.txt` into `../meds_app/assets/`
+Writes `voice_model.tflite` + `voice_labels.txt` into `../assets/`
 and reports into `output_voice/reports/`. The test set is **different
 speakers** from training (RAVDESS actors 21–24, CREMA-D actors with id % 7 == 0),
 so the score shows how it does on a voice it has never heard. The first run
 caches the audio in `../voice_data/cache_16k.npz`; delete it after adding data.
 
 `trim()` / `prepare()` in `train_voice.py` must stay identical to
-`trimSilence()` / `fitToClip()` in `meds_app/lib/services/voice_classifier.dart`
+`trimSilence()` / `fitToClip()` in `lib/services/voice_classifier.dart`
 (`test/voice_check_in_test.dart` checks they agree).
 
 ## Notes
@@ -209,5 +211,5 @@ caches the audio in `../voice_data/cache_16k.npz`; delete it after adding data.
 - `labels.txt` is rewritten in the model's real output order
   (`angry, disgust, fear, happy, neutral, sad, surprise`). Keep both files together.
 - To undo your face additions later: `python add_my_face.py --reset`
-- Your old model is at `meds_app/assets/model.tflite` — back it up first if you
-  want to keep it (`copy ..\meds_app\assets\model.tflite model_backup.tflite`).
+- Your old model is at `assets/model.tflite` — back it up first if you
+  want to keep it (`copy ..\assets\model.tflite model_backup.tflite`).
