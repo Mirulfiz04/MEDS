@@ -28,7 +28,7 @@ class SessionStat {
   }) {
     final confident =
         readings.where((r) => r.confidence >= minConfidence).toList();
-    final hr = readings.where((r) => r.hr > 0).map((r) => r.hr).toList();
+    final hr = readings.where((r) => r.hasUsableHr).map((r) => r.hr).toList();
 
     final valid = confident.length >= 3 && hr.isNotEmpty;
 

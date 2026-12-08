@@ -395,7 +395,7 @@ class _Bucket {
   }
 
   int get avgHr {
-    final hr = readings.where((r) => r.hr > 0).map((r) => r.hr).toList();
+    final hr = readings.where((r) => r.hasUsableHr).map((r) => r.hr).toList();
     if (hr.isEmpty) return 0;
     return (hr.reduce((a, b) => a + b) / hr.length).round();
   }

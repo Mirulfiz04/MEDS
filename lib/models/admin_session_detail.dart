@@ -81,14 +81,14 @@ class SessionDetailData {
             ? Duration.zero
             : sorted.last.createdAt.difference(origin));
 
-    final hr = sorted.where((r) => r.hr > 0).map((r) => r.hr).toList();
+    final hr = sorted.where((r) => r.hasUsableHr).map((r) => r.hr).toList();
     final avgBpm =
         hr.isEmpty ? 0 : (hr.reduce((a, b) => a + b) / hr.length).round();
     final peakBpm = hr.isEmpty ? 0 : hr.reduce((a, b) => a > b ? a : b);
 
     final hrTrend = <HrPoint>[
       for (final r in sorted)
-        if (r.hr > 0)
+        if (r.hasUsableHr)
           HrPoint(
             r.createdAt.difference(origin).inSeconds
                 .clamp(0, 1 << 31)
@@ -156,7 +156,7 @@ class SessionDetailData {
           ..sort((a, b) => b.value.compareTo(a.value)))
         .first
         .key;
-    final hr = last.where((r) => r.hr > 0).map((r) => r.hr).toList();
+    final hr = last.where((r) => r.hasUsableHr).map((r) => r.hr).toList();
     final avgHr = hr.isEmpty ? 0 : hr.reduce((a, b) => a + b) / hr.length;
 
     if (_stress.contains(dom) || avgHr >= 100) return 'Stressed';

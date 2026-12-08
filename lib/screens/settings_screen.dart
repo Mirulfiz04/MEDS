@@ -541,8 +541,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   List<Widget> _buildWifiSensor() {
     return [
       const Text(
-        'ESP32 heart-rate sensor address. With the sensor on your home Wi-Fi, '
-        'enter the IP shown on its Serial Monitor (e.g. 192.168.1.50).',
+        'ESP32 heart-rate sensor address. Join the MEDS_ESP32 Wi-Fi '
+        'on this phone, then use 192.168.4.1.',
         style: TextStyle(color: Colors.grey, fontSize: 12),
       ),
       const SizedBox(height: 12),
@@ -556,7 +556,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               decoration: const InputDecoration(
                 labelText: 'Sensor IP or host',
                 prefixIcon: Icon(Icons.router_outlined),
-                hintText: '192.168.1.50',
+                hintText: '192.168.4.1',
               ),
             ),
           ),
