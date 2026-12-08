@@ -41,7 +41,10 @@ class AdminBottomNavigation extends StatelessWidget {
     final selected = index == i;
     final color = selected ? medsNavAccent : medsNavMuted;
     return Expanded(
-      child: InkWell(
+      child: Semantics(
+        button: true,
+        selected: selected,
+        child: InkWell(
         onTap: () => onSelect(i),
         customBorder: const StadiumBorder(),
         child: Padding(
@@ -65,6 +68,7 @@ class AdminBottomNavigation extends StatelessWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }

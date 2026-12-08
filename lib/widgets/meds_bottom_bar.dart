@@ -57,6 +57,8 @@ class MedsBottomBar extends StatelessWidget {
     return Expanded(
       child: Semantics(
         identifier: id,
+        button: true,
+        selected: selected,
         child: InkWell(
           onTap: () => onSelect(i),
           customBorder: const StadiumBorder(),
