@@ -11,6 +11,7 @@ import '../services/sensor_config.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ui_kit.dart';
 import 'notification_settings_screen.dart';
+import '../widgets/meds_loader.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -343,7 +344,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: medsGreen))
+          ? const Center(child: MedsLoader(color: medsGreen))
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
@@ -433,7 +434,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   height: 18,
                                   width: 18,
                                   child:
-                                      CircularProgressIndicator(strokeWidth: 2),
+                                      MedsLoader(strokeWidth: 2),
                                 )
                               : const Icon(Icons.save_outlined),
                           label: const Text('Save changes'),
@@ -575,7 +576,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ? const SizedBox(
                   height: 18,
                   width: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                  child: MedsLoader(strokeWidth: 2),
                 )
               : const Icon(Icons.wifi_tethering),
           label: Text(_testingSensor ? 'Testing…' : 'Test connection'),
@@ -605,7 +606,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ? const SizedBox(
                   height: 18,
                   width: 18,
-                  child: CircularProgressIndicator(
+                  child: MedsLoader(
                       strokeWidth: 2, color: Colors.white),
                 )
               : const Icon(Icons.bluetooth_searching),
@@ -682,7 +683,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 backgroundColor: medsGreen.withValues(alpha: 0.15),
                 backgroundImage: hasAvatar ? NetworkImage(url) : null,
                 child: _avatarBusy
-                    ? const CircularProgressIndicator(color: medsGreen)
+                    ? const MedsLoader(color: medsGreen)
                     : (!hasAvatar
                         ? const Icon(Icons.person, size: 54, color: medsGreen)
                         : null),

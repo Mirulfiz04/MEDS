@@ -6,6 +6,7 @@ import '../services/email_export_service.dart';
 import '../services/export_history_service.dart';
 import '../services/file_share_service.dart';
 import '../theme/app_theme.dart';
+import 'meds_loader.dart';
 
 /// Builds the files to attach, honouring the user's format choice.
 typedef ExportBuilder = Future<List<ExportFile>> Function({
@@ -332,7 +333,7 @@ class _EmailExportSheetState extends State<_EmailExportSheet> {
                         ? const SizedBox(
                             width: 18,
                             height: 18,
-                            child: CircularProgressIndicator(
+                            child: MedsLoader(
                                 strokeWidth: 2, color: Colors.white),
                           )
                         : const Icon(Icons.send_rounded),

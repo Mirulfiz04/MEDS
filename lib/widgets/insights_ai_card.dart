@@ -5,6 +5,7 @@ import '../models/emotion_reading.dart';
 import '../services/ai_service.dart';
 import '../theme/app_theme.dart';
 import 'ui_kit.dart';
+import 'meds_loader.dart';
 
 const Color _accent = Color(0xFF6A5AE0);
 
@@ -131,7 +132,7 @@ class _InsightsAiCardState extends State<InsightsAiCard> {
             SizedBox(
                 height: 18,
                 width: 18,
-                child: CircularProgressIndicator(strokeWidth: 2, color: _accent)),
+                child: MedsLoader(strokeWidth: 2, color: _accent)),
             SizedBox(width: 12),
             Expanded(child: Text('Generating your wellness insight…')),
           ]),

@@ -9,6 +9,7 @@ import '../theme/app_theme.dart';
 import '../widgets/ai_insight_card.dart';
 import '../widgets/emotion_distribution_card.dart';
 import '../widgets/ui_kit.dart';
+import '../widgets/meds_loader.dart';
 
 const Color _accent = Color(0xFF6A5AE0);
 
@@ -135,7 +136,7 @@ class _EmotionAnalyticsScreenState extends State<EmotionAnalyticsScreen> {
         ],
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: _accent))
+          ? const Center(child: MedsLoader(color: _accent))
           : RefreshIndicator(
               onRefresh: _load,
               color: _accent,

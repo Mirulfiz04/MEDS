@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../services/auth_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/ui_kit.dart';
+import '../../widgets/meds_loader.dart';
 
 /// Accent colour — shared with the login screen via `authAccent`.
 const Color _accent = authAccent;
@@ -431,7 +432,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ? const SizedBox(
                             height: 20,
                             width: 20,
-                            child: CircularProgressIndicator(
+                            child: MedsLoader(
                                 strokeWidth: 2, color: Colors.white),
                           )
                         : const Text('Create Account'),

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The mark of docs/design/mockups/icon_concept.svg; 1024 units fill the visible 72dp. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="18" android:translateY="18" android:scaleX="0.0703125" android:scaleY="0.0703125">
+        <path android:pathData="M512,780 C330,650 230,560 230,430 C230,340 300,270 390,270 C445,270 490,300 512,345 C534,300 579,270 634,270 C724,270 794,340 794,430 C794,560 694,650 512,780 Z"
+            android:strokeColor="#FFFFFF" android:strokeWidth="44" android:strokeLineJoin="round"/>
+        <path android:pathData="M300,470 H410 L450,400 L500,540 L540,450 H580 Q640,520 700,450"
+            android:strokeColor="#FFFFFF" android:strokeWidth="40" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    </group>
+</vector>

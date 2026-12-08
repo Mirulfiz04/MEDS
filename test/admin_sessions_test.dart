@@ -11,6 +11,7 @@ import 'package:meds_flutter_no_python/screens/admin/admin_sessions_screen.dart'
 import 'package:meds_flutter_no_python/services/admin_sessions_service.dart';
 import 'package:meds_flutter_no_python/theme/app_theme.dart';
 import 'package:meds_flutter_no_python/widgets/admin/dashboard_metric_card.dart';
+import 'package:meds_flutter_no_python/widgets/meds_loader.dart';
 
 final _now = DateTime(2026, 6, 21, 14);
 
@@ -136,7 +137,7 @@ void main() {
       await tester.pumpWidget(_wrap(AdminSessionsScreen(source: source)));
       await tester.pump();
 
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(MedsLoader), findsOneWidget);
 
       gate.complete();
       await tester.pumpAndSettle();

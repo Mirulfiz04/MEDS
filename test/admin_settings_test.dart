@@ -8,6 +8,7 @@ import 'package:meds_flutter_no_python/models/user_profile.dart';
 import 'package:meds_flutter_no_python/screens/admin/admin_settings_screen.dart';
 import 'package:meds_flutter_no_python/theme/app_theme.dart';
 import 'package:meds_flutter_no_python/widgets/admin/setting_row.dart';
+import 'package:meds_flutter_no_python/widgets/meds_loader.dart';
 
 UserProfile _admin() => const UserProfile(
     id: 'a', name: 'Admin User', email: 'admin@example.com', role: 'admin');
@@ -44,7 +45,7 @@ void main() {
         _wrap(AdminSettingsScreen(profileLoader: () => gate.future)));
     await tester.pump();
 
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(MedsLoader), findsOneWidget);
 
     gate.complete(_admin());
     await tester.pumpAndSettle();

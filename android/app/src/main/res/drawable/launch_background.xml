@@ -1,12 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Modify this file to customize your launch splash screen -->
+<!-- Shown before Flutter draws (Android 11 and older; Android 12+ uses values-v31). -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@android:color/white" />
-
-    <!-- You can insert your own image assets here -->
-    <!-- <item>
-        <bitmap
-            android:gravity="center"
-            android:src="@mipmap/launch_image" />
-    </item> -->
+    <item android:drawable="@color/meds_launch_background" />
+    <item android:drawable="@drawable/meds_launch_tile" android:gravity="center"
+        android:width="288dp" android:height="288dp" />
 </layer-list>
