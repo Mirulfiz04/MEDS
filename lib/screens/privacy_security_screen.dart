@@ -244,7 +244,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen> {
                     final r = snap.data;
                     if (r == null) {
                       return const Text(
-                          'Send your sessions & readings as PDF + CSV to any email');
+                          'Email your sessions & readings as PDF + CSV to yourself');
                     }
                     final when =
                         DateFormat('d MMM yyyy').format(r.sentAt.toLocal());

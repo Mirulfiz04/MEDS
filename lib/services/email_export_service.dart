@@ -22,11 +22,10 @@ class EmailExportService {
 
   SupabaseClient get _client => Supabase.instance.client;
 
-  /// Sends [files] to [toEmail]. Throws [EmailExportException] on failure.
+  /// Sends [files] to [toEmail], the signed-in account's own address. Throws
+  /// [EmailExportException] on failure.
   Future<void> send({
     required String toEmail,
-    required String subject,
-    String? message,
     required List<ExportFile> files,
   }) async {
     if (_client.auth.currentUser == null) {
@@ -38,8 +37,6 @@ class EmailExportService {
 
     final payload = {
       'to': toEmail.trim(),
-      'subject': subject,
-      'message': message ?? '',
       'attachments': [
         for (final f in files)
           {
