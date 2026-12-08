@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../services/device_connection_controller.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ui_kit.dart';
+import 'settings_screen.dart';
 
 const Color _accent = Color(0xFF6A5AE0);
 
@@ -174,6 +175,13 @@ class _ConnectedDevicesScreenState extends State<ConnectedDevicesScreen> {
                 'Live heart-rate readings appear during an active session, not '
                 'here.',
                 style: TextStyle(color: MedsColors.muted, fontSize: 12),
+              ),
+              const SizedBox(height: 8),
+              TextButton.icon(
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                    builder: (_) => const SettingsScreen(sensorOnly: true))),
+                icon: const Icon(Icons.bluetooth),
+                label: const Text('Bluetooth or simulated sensor'),
               ),
             ],
           );
