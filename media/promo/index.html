@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  /* Tokens mirror lib/theme/app_theme.dart (MedsColors) */
+  :root{--green:#00DC64;--blue:#2E9BF0;--purple:#8B5CF6;--amber:#FFA62B;--coral:#FF6B6B;--bg:#0A0A19;--surf:#15162A;--muted:#7A8699;--text:#F4F6FB}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg)}
+  #root{position:relative;width:1920px;height:1080px;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--text);
+    background:radial-gradient(1200px 700px at 20% 10%,#16183a 0%,var(--bg) 60%)}
+  .scene{position:absolute;inset:0;opacity:0}
+  .h{position:absolute;left:0;right:0;text-align:center;font-weight:700;letter-spacing:-.03em}
+  .sub{position:absolute;left:0;right:0;text-align:center;color:var(--muted);font-size:34px;font-weight:500}
+  .card{position:absolute;background:var(--surf);border-radius:36px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+  .pill{position:absolute;padding:14px 30px;border-radius:999px;font-size:30px;font-weight:600;color:#06121a}
+  .g{color:var(--green)}
+  .bar{position:absolute;width:22px;border-radius:11px;background:var(--purple);bottom:0}
+  .dot{position:absolute;border-radius:50%}
+  .tag{position:absolute;bottom:58px;left:0;right:0;text-align:center;font-size:26px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="25" data-width="1920" data-height="1080">
+
+  <!-- S1 0-4 hook -->
+  <div id="s1" class="scene clip" data-start="0" data-duration="4.4" data-track-index="0">
+    <div class="dot" id="logoDot" style="left:880px;top:250px;width:160px;height:160px;background:linear-gradient(135deg,#00DC64,#00B488)"></div>
+    <div class="h" id="s1t" style="top:470px;font-size:120px">Your face, your voice,<br><span class="g">your heartbeat.</span></div>
+    <div class="sub" id="s1s" style="top:820px">MEDS puts the signals side by side.</div>
+  </div>
+
+  <!-- S2 4-9 camera -->
+  <div id="s2" class="scene clip" data-start="4" data-duration="5.4" data-track-index="1">
+    <div class="h" style="top:90px;font-size:76px">Camera: <span class="g">facial expression</span></div>
+    <div class="card" style="left:640px;top:250px;width:640px;height:640px">
+      <svg id="face" viewBox="0 0 200 200" style="position:absolute;inset:60px;width:520px;height:520px">
+        <circle cx="100" cy="100" r="70" fill="#1d2040" stroke="#2E9BF0" stroke-width="2"/>
+        <circle cx="78" cy="88" r="7" fill="#F4F6FB"/><circle cx="122" cy="88" r="7" fill="#F4F6FB"/>
+        <path id="mouth" d="M70 125 Q100 128 130 125" fill="none" stroke="#F4F6FB" stroke-width="6" stroke-linecap="round"/>
+      </svg>
+      <div id="scan" style="position:absolute;left:40px;right:40px;top:40px;height:4px;background:var(--green);box-shadow:0 0 24px var(--green)"></div>
+    </div>
+    <div class="pill" id="p1" style="left:1340px;top:330px;background:#9AA6B8">Neutral · 71%</div>
+    <div class="pill" id="p2" style="left:1340px;top:330px;background:var(--green);opacity:0">Happy · 64%</div>
+    <div class="sub" style="top:940px;font-size:30px">Runs on your phone with a TFLite model.</div>
+  </div>
+
+  <!-- S3 9-13.5 voice -->
+  <div id="s3" class="scene clip" data-start="9" data-duration="4.9" data-track-index="2">
+    <div class="h" style="top:110px;font-size:76px">Voice: <span style="color:var(--purple)">tone of speech</span></div>
+    <div class="card" style="left:360px;top:300px;width:1200px;height:440px"></div>
+    <div id="bars" style="position:absolute;left:420px;top:340px;width:1080px;height:360px"></div>
+    <div class="sub" style="top:800px;font-size:30px">Analysed on-device from a short mic clip.</div>
+  </div>
+
+  <!-- S4 13.5-17.5 heart -->
+  <div id="s4" class="scene clip" data-start="13.5" data-duration="4.9" data-track-index="3">
+    <div class="h" style="top:110px;font-size:76px">Heart rate: <span style="color:var(--coral)">from a sensor</span></div>
+    <div class="card" style="left:360px;top:300px;width:1200px;height:440px"></div>
+    <svg viewBox="0 0 1080 360" style="position:absolute;left:420px;top:380px;width:810px;height:270px">
+      <path id="ecg" fill="none" stroke="#FF6B6B" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"
+        d="M0 190 H180 l20 -20 l20 20 H330 l25 40 l35 -190 l40 230 l25 -80 H600 l20 -25 l25 25 H800 l25 40 l35 -190 l40 230 l25 -80 H1080"/>
+    </svg>
+    <div id="bpm" style="position:absolute;left:1270px;top:430px;font-size:96px;font-weight:700;color:var(--coral)">72<span style="font-size:36px"> bpm</span></div>
+    <div class="sub" style="top:800px;font-size:30px">ESP32 sensor today, smartwatch next.</div>
+  </div>
+
+  <!-- S5 17.5-21.5 combine -->
+  <div id="s5" class="scene clip" data-start="17.5" data-duration="4.4" data-track-index="4">
+    <div class="h" style="top:80px;font-size:76px">One combined <span class="g">signal</span></div>
+    <div class="dot" id="c1" style="left:300px;top:420px;width:120px;height:120px;background:var(--blue)"></div>
+    <div class="dot" id="c2" style="left:300px;top:580px;width:120px;height:120px;background:var(--purple)"></div>
+    <div class="dot" id="c3" style="left:300px;top:740px;width:120px;height:120px;background:var(--coral)"></div>
+    <div class="card" id="res" style="left:900px;top:380px;width:720px;height:440px;opacity:0">
+      <div style="position:absolute;left:50px;top:44px;font-size:30px;color:var(--muted)">Session summary</div>
+      <div style="position:absolute;left:50px;top:110px;font-size:64px;font-weight:700">Signals suggest <span class="g">calm</span></div>
+      <div style="position:absolute;left:50px;top:230px;font-size:30px;color:var(--muted);line-height:1.5">Face · voice · heart rate<br>Not a diagnosis. An aid for reflection.</div>
+    </div>
+  </div>
+
+  <!-- S6 21.5-25 privacy + CTA -->
+  <div id="s6" class="scene clip" data-start="21.5" data-duration="3.5" data-track-index="5">
+    <div class="dot" id="logo2" style="left:880px;top:200px;width:160px;height:160px;background:linear-gradient(135deg,#00DC64,#00B488)"></div>
+    <div class="h" id="s6t" style="top:420px;font-size:110px">MEDS</div>
+    <div class="sub" id="s6s" style="top:590px;color:var(--text);font-size:44px">Face and voice analysis runs on your device.</div>
+    <div class="pill" id="cta" style="left:690px;top:720px;width:540px;text-align:center;background:var(--green);font-size:38px">Try the tester build</div>
+    <div class="tag">Expressions are not feelings. MEDS shows signals, not diagnoses.</div>
+  </div>
+</div>
+
+<script>
+window.__timelines = window.__timelines || {};
+const tl = gsap.timeline({ paused: true });
+const fade=(id,a,b)=>{tl.to(id,{opacity:1,duration:.5},a).to(id,{opacity:0,duration:.5},b-.5)};
+// S1
+fade("#s1",0,4.4);
+tl.from("#logoDot",{scale:0,duration:.7,ease:"back.out(2)"},.1)
+  .from("#s1t",{y:40,opacity:0,duration:.8},.5).from("#s1s",{opacity:0,duration:.6},1.8);
+// S2
+fade("#s2",4,9.4);
+tl.from("#s2 .card",{scale:.9,opacity:0,duration:.6},4.2)
+  .fromTo("#scan",{top:40},{top:590,duration:1.6,ease:"sine.inOut",repeat:1,yoyo:true},4.8)
+  .to("#mouth",{attr:{d:"M66 118 Q100 156 134 118"},duration:.8},6.4)
+  .to("#p1",{opacity:0,duration:.3},6.5).to("#p2",{opacity:1,duration:.4},6.7);
+// S3
+fade("#s3",9,13.9);
+const bars=document.getElementById("bars");
+for(let i=0;i<40;i++){const b=document.createElement("div");b.className="bar";b.style.left=(i*27)+"px";b.style.height="20px";b.style.bottom="100px";bars.appendChild(b);}
+document.querySelectorAll(".bar").forEach((b,i)=>{
+  const h=40+Math.abs(Math.sin(i*.55)*220)*(0.4+0.6*Math.abs(Math.sin(i*.23)));
+  tl.to(b,{height:h,y:0,duration:.5,ease:"sine.inOut",repeat:3,yoyo:true},9.4+i*.02);
+});
+// S4
+fade("#s4",13.5,18.4);
+tl.fromTo("#ecg",{strokeDasharray:2600,strokeDashoffset:2600},{strokeDashoffset:0,duration:2.6,ease:"none"},14)
+  .from("#bpm",{opacity:0,scale:.8,duration:.5},14.8);
+// S5
+fade("#s5",17.5,21.9);
+tl.to("#c1",{x:700,y:220,duration:1,ease:"power2.inOut"},18.2).to("#c2",{x:700,y:60,duration:1,ease:"power2.inOut"},18.3)
+  .to("#c3",{x:700,y:-100,duration:1,ease:"power2.inOut"},18.4)
+  .to(["#c1","#c2","#c3"],{opacity:0,duration:.3},19.3)
+  .to("#res",{opacity:1,scale:1,duration:.6},19.3).from("#res",{scale:.85,duration:.6},19.3);
+// S6
+fade("#s6",21.5,25);
+tl.from("#logo2",{scale:0,duration:.6,ease:"back.out(2)"},21.8).from("#s6t",{y:30,opacity:0,duration:.5},22)
+  .from("#s6s",{opacity:0,duration:.5},22.5).from("#cta",{opacity:0,y:20,duration:.5},23);
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>
