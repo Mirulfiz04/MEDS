@@ -136,8 +136,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp build/app/outputs/flutter-apk/app-release.apk "meds-${GITHUB_REF_NAME}.apk"
-          gh release create "$GITHUB_REF_NAME" "meds-${GITHUB_REF_NAME}.apk" --title "MEDS $GITHUB_REF_NAME" --generate-notes
+          apk="meds-${GITHUB_REF_NAME}.apk"
+          cp build/app/outputs/flutter-apk/app-release.apk "$apk"
+          # A re-run finds the Release already there: replace the APK instead of failing.
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$apk" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$apk" --title "MEDS $GITHUB_REF_NAME" --generate-notes
+          fi
 
   deploy-functions:
     name: Deploy Supabase Edge Functions
