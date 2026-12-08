@@ -256,13 +256,18 @@ class SupabaseService implements NotificationRepo {
     }
   }
 
-  /// Deletes a session and its readings (own row via RLS; admins via the admin
-  /// policy). Returns true on success.
+  /// Deletes a session and its readings. Returns true only if the session row
+  /// really went: a delete that row-level security filters out still "succeeds"
+  /// with no rows (today only the owner may delete).
   Future<bool> deleteSessionAndReadings(String sessionId) async {
     try {
       await _db.from('emotion_readings').delete().eq('session_id', sessionId);
-      await _db.from('detection_sessions').delete().eq('session_id', sessionId);
-      return true;
+      final deleted = await _db
+          .from('detection_sessions')
+          .delete()
+          .eq('session_id', sessionId)
+          .select('session_id');
+      return deleted.isNotEmpty;
     } catch (_) {
       return false;
     }
