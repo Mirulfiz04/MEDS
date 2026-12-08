@@ -103,7 +103,7 @@ create policy "profiles_update" on public.profiles for update
 create policy "profiles_delete" on public.profiles for delete
   using (id = (select auth.uid()) or (select public.is_admin()));
 
--- detection_sessions (admins read + update all; delete stays own-only)
+-- detection_sessions (admins read, update and delete all)
 drop policy if exists "sessions_select_own"   on public.detection_sessions;
 drop policy if exists "sessions_admin_select" on public.detection_sessions;
 drop policy if exists "sessions_insert_own"   on public.detection_sessions;

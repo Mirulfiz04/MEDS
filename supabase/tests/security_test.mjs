@@ -128,8 +128,13 @@ r = await as(B, `update public.detection_sessions set status = 'completed' where
 check(r.affectedRows === 1, "admin can heal another user's session");
 await rejects(A, `update public.detection_sessions set user_id = '${B}' where session_id = '${sA}'`,
   "user cannot hand a session to someone else");
+r = await as(A, `delete from public.detection_sessions where session_id = $1`, [sB]);
+let r2 = await as(A, `delete from public.emotion_readings where session_id = $1`, [sB]);
+check(r.affectedRows === 0 && r2.affectedRows === 0, "user cannot delete someone else's session or readings");
+// Same order as the app: readings first, then the session.
+r2 = await as(B, `delete from public.emotion_readings where session_id = $1`, [sA]);
 r = await as(B, `delete from public.detection_sessions where session_id = $1`, [sA]);
-check(r.affectedRows === 0, "session delete stays owner-only");
+check(r2.affectedRows === 1 && r.affectedRows === 1, "admin can delete a user's session and its readings");
 
 // --- 4. storage -------------------------------------------------------------
 await as(A, `insert into storage.objects (bucket_id, name) values ('avatars', '${A}/avatar.png')`);
