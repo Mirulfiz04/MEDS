@@ -75,6 +75,11 @@ def make_ds(directory, batch, shuffle, subset=1.0, val_split=None):
     return ds
 
 
+def safe_out(out, subset):
+    """A trial (--subset) model must not replace the app's one."""
+    return LOCAL_OUT if subset < 1.0 and out == DEFAULT_OUT else out
+
+
 def compute_class_weights(data_dir):
     counts = []
     for c in CLASS_ORDER:
@@ -695,7 +700,7 @@ def main():
         baseline_bytes, baseline_labels = capture_baseline(base_model, base_labels)
 
     # A trial model must not replace the app's one (the baseline above is still read from it).
-    if args.subset < 1.0 and args.out == DEFAULT_OUT:
+    if safe_out(args.out, args.subset) != args.out:
         args.out = LOCAL_OUT
         print(f"      Trial run (--subset): the app's model is left alone, writing to {LOCAL_OUT}")
 
@@ -852,7 +857,7 @@ def main():
 
     size_mb = len(tflite) / 1e6
     print(f"\n[done] Wrote model.tflite ({size_mb:.1f} MB) + labels.txt to:")
-    print(f"       {args.out}   (your Flutter app)")
+    print(f"       {args.out}")
     print(f"       {LOCAL_OUT} (local backup)")
     print("\nNext: rebuild the app.  cd .. && flutter clean && flutter run")
 

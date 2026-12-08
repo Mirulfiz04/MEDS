@@ -276,6 +276,11 @@ def tflite_predict(tfl_bytes, X):
 #  Main                                                                        #
 # --------------------------------------------------------------------------- #
 
+def safe_out(out, subset):
+    """A trial (--subset) model must not replace the app's one."""
+    return LOCAL_OUT if subset < 1.0 and out == DEFAULT_OUT else out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default=DEFAULT_DATA)
@@ -285,8 +290,7 @@ def main():
     ap.add_argument("--subset", type=float, default=1.0, help="fraction of TRAIN clips (quick trials)")
     ap.add_argument("--dropout", type=float, default=0.3)
     args = ap.parse_args()
-    if args.subset < 1.0 and args.out == DEFAULT_OUT:
-        args.out = LOCAL_OUT  # a trial model must not replace the app's one
+    args.out = safe_out(args.out, args.subset)
 
     os.makedirs(LOCAL_OUT, exist_ok=True)
     reports = os.path.join(LOCAL_OUT, "reports")
