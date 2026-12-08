@@ -362,7 +362,7 @@ class DataExportService {
                 '${s.duration.inMinutes}m ${s.duration.inSeconds.remainder(60)}s',
                 s.dominantEmotion,
                 s.averageBpm > 0 ? '${s.averageBpm}' : '—',
-                s.finalState,
+                s.stateLabel,
                 s.status,
               ],
           ],

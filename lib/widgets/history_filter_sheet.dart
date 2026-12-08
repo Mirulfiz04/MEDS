@@ -11,8 +11,9 @@ const _states = [
   'Excited',
   'Low Mood',
   'Neutral',
-  'Alert',
-  'Relaxed',
+  'Body: Alert',
+  'Body: Calm',
+  'Body: Relaxed',
 ];
 const _statuses = ['completed', 'active', 'cancelled'];
 

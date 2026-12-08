@@ -11,9 +11,11 @@ import 'package:meds_flutter_no_python/services/baseline_emotion_probe.dart';
 import 'package:meds_flutter_no_python/services/baseline_measurement_service.dart';
 import 'package:meds_flutter_no_python/services/device_check_service.dart';
 import 'package:meds_flutter_no_python/services/emotion_fusion.dart';
+import 'package:meds_flutter_no_python/viewmodels/history_view_model.dart';
 import 'package:meds_flutter_no_python/viewmodels/live_session_controller.dart';
 import 'package:meds_flutter_no_python/viewmodels/session_readiness_controller.dart';
 
+import 'history_test.dart' show FakeRepo;
 import 'live_session_test.dart' show FakeStore, sr;
 
 /// A session where only the chosen devices pass their checks.
@@ -349,6 +351,40 @@ void main() {
     expect(c.currentState, 'Content');
     c.onEmotion(EmotionResult.empty, faceVisible: false);
     expect(c.currentState, '—');
+  });
+
+  test('one failed capture keeps the face, a dead camera does not', () {
+    final c = live(FakeStore(), face: true)
+      ..onEmotion(heard('Happy'), faceVisible: true);
+    ticks(c, 3);
+    c.onCaptureFailed();
+    expect(c.emotion.label, 'Happy');
+    ticks(c, 3);
+    c.onCaptureFailed();
+    expect(c.emotion.label, 'Detecting...');
+  });
+
+  test('History filters a body Calm apart from an emotion Calm', () async {
+    final body = SessionSummary.fromSession(session(), [row(hr: 70)]);
+    final face = SessionSummary.fromSession(
+        session(), [row(emotion: 'Neutral', confidence: 90, hr: 70)]);
+    final vm = HistoryViewModel(
+        repository: FakeRepo([body, face]),
+        clock: () => DateTime.utc(2026, 1, 1, 12));
+    await vm.load();
+    vm.setFilters(const HistoryFilters(state: 'Calm'));
+    expect(vm.visible, [face]);
+    vm.setFilters(const HistoryFilters(state: 'Body: Calm'));
+    expect(vm.visible, [body]);
+  });
+
+  test('history leaves out the pulse from the whole prompt', () {
+    final s = SessionSummary.fromSession(session(), [
+      row(hr: 70, second: 0),
+      row(hr: 100, second: 22), // prompt on screen
+      row(emotion: 'Sad', confidence: 80, hr: 100, second: 40),
+    ]);
+    expect(s.finalState, 'Calm');
   });
 
   test('old face frames are not averaged into a new one', () {

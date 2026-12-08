@@ -144,7 +144,8 @@ class SessionSummary {
             r.hr > 0 &&
             !spoken.any((t) {
               final after = r.createdAt.difference(t).inSeconds;
-              return after >= -10 && after <= 30;
+              // Before: prompt on screen (15 s) and the answer.
+              return after >= -20 && after <= 30;
             }))
           r.hr
     ];
@@ -194,7 +195,7 @@ class SessionSummary {
     final haystack = [
       sessionId,
       dominantEmotion,
-      finalState,
+      stateLabel,
       DateFormat('dd MMM yyyy').format(local),
       DateFormat('EEEE').format(local),
       DateFormat('h:mm a').format(local),

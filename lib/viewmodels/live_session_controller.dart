@@ -113,6 +113,9 @@ class LiveSessionController extends ChangeNotifier {
   /// Session time of the last answer.
   Duration? lastVoiceElapsed;
 
+  static const Duration _faceHold = Duration(seconds: 5);
+  Duration _lastFrameAt = Duration.zero;
+
   // A held heart rate gives no body word after this long without a good one.
   static const Duration _hrHold = Duration(seconds: 10);
   Duration? _lastGoodHr;
@@ -330,7 +333,7 @@ class LiveSessionController extends ChangeNotifier {
           : _fusion.process(result, _classifier.labels, sensor, body: _body);
       onEmotion(fused?.emotion ?? result, faceVisible: faceVisible, fused: fused);
     } catch (_) {
-      if (!_disposed) onEmotion(EmotionResult.empty, faceVisible: false);
+      if (!_disposed) onCaptureFailed();
     } finally {
       _classifying = false;
     }
@@ -390,6 +393,7 @@ class LiveSessionController extends ChangeNotifier {
   void onEmotion(EmotionResult display,
       {required bool faceVisible, MultimodalResult? fused}) {
     emotion = display;
+    if (faceVisible) _lastFrameAt = elapsed;
     if (fused != null) multi = fused;
     if (display.label == 'Detecting...') multi = null; // the face is gone
     _faceVisible = faceVisible;
@@ -407,6 +411,11 @@ class LiveSessionController extends ChangeNotifier {
     _recomputeInsight();
     notifyListeners();
   }
+
+  /// One bad frame keeps the last result; a camera that stays broken does not.
+  void onCaptureFailed() => onEmotion(
+      elapsed - _lastFrameAt <= _faceHold ? emotion : EmotionResult.empty,
+      faceVisible: false);
 
   void onSensor(ProcessedSensorReading reading) {
     sensor = reading;
