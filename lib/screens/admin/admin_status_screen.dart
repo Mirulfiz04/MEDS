@@ -5,6 +5,7 @@ import '../../services/admin_service.dart';
 import '../../services/sensor_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/ui_kit.dart';
+import '../../widgets/meds_loader.dart';
 
 enum _Health { checking, ok, warn, fail }
 
@@ -155,7 +156,7 @@ class _AdminStatusScreenState extends State<AdminStatusScreen> {
       appBar: AppBar(
         title: const Text('System Status'),
         actions: [
-          IconButton(icon: const Icon(Icons.refresh), onPressed: _runAll),
+          IconButton(tooltip: 'Refresh', icon: const Icon(Icons.refresh), onPressed: _runAll),
         ],
       ),
       body: ListView(
@@ -222,7 +223,7 @@ class _CheckRow extends StatelessWidget {
         return const SizedBox(
             height: 18,
             width: 18,
-            child: CircularProgressIndicator(strokeWidth: 2));
+            child: MedsLoader(strokeWidth: 2));
       case _Health.ok:
         return const Icon(Icons.check_circle, color: MedsColors.green);
       case _Health.warn:
@@ -241,7 +242,7 @@ class _CheckRow extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         child: Row(
           children: [
-            Icon(icon, color: MedsColors.muted),
+            Icon(icon, color: MedsColors.mutedOf(context)),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -251,8 +252,8 @@ class _CheckRow extends StatelessWidget {
                       style: const TextStyle(fontWeight: FontWeight.w600)),
                   const SizedBox(height: 2),
                   Text(check.detail,
-                      style: const TextStyle(
-                          color: MedsColors.muted, fontSize: 12)),
+                      style: TextStyle(
+                          color: MedsColors.mutedOf(context), fontSize: 12)),
                 ],
               ),
             ),

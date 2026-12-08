@@ -25,8 +25,16 @@ abstract final class MedsColors {
   static const darkBg = Color(0xFF0A0A19);
   static const darkSurface = Color(0xFF15162A);
 
-  // Secondary / muted text that reads well on both themes.
+  /// The one interactive accent; green is kept for "good" states.
+  static const accent = Color(0xFF6A5AE0);
+  static const accentOnDark = Color(0xFFA99FF7);
+
+  // Secondary text. No single grey reaches 4.5:1 on both white and the dark
+  // surface, so use [mutedOf]; [muted] is the dark-theme value.
   static const muted = Color(0xFF7A8699);
+  static const mutedOnLight = Color(0xFF5F6B7D);
+  static Color mutedOf(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? muted : mutedOnLight;
 
   /// A cheerful gradient for hero headers and the primary action.
   static const heroGradient = LinearGradient(
@@ -70,9 +78,7 @@ abstract final class MedsColors {
 }
 
 /// Accent colour for the authentication screens (login & register).
-/// Matches the purple mockup. 👉 Change to `MedsColors.greenDark` to use the
-/// app's brand green across both auth screens.
-const Color authAccent = MedsColors.purple;
+const Color authAccent = MedsColors.accent;
 
 /// Soft, theme-aware card shadow. Subtle on light, near-invisible on dark.
 List<BoxShadow> softShadow(BuildContext context) {
@@ -109,7 +115,7 @@ InputDecorationTheme _inputTheme(Color fill, Color focus) => InputDecorationThem
 
 /// Light theme — the bright, friendly default.
 ThemeData buildLightTheme() {
-  const primary = MedsColors.greenDark;
+  const primary = MedsColors.accent;
   const surface = Colors.white;
   final scheme = const ColorScheme.light(
     primary: primary,
@@ -128,8 +134,8 @@ ThemeData buildLightTheme() {
 ThemeData buildDarkTheme() {
   const surface = MedsColors.darkSurface;
   final scheme = const ColorScheme.dark(
-    primary: medsGreen,
-    onPrimary: Colors.black,
+    primary: MedsColors.accentOnDark,
+    onPrimary: MedsColors.darkSurface,
     secondary: MedsColors.blue,
     onSecondary: Colors.white,
     surface: surface,
@@ -137,7 +143,7 @@ ThemeData buildDarkTheme() {
     error: MedsColors.red,
   );
   return _base(scheme, MedsColors.darkBg,
-      inputFill: const Color(0xFF1E2036), focus: medsGreen, dividerColor: Colors.white12);
+      inputFill: const Color(0xFF1E2036), focus: MedsColors.accentOnDark, dividerColor: Colors.white12);
 }
 
 /// Builds a complete, polished theme from a colour scheme so light and dark
@@ -218,7 +224,9 @@ ThemeData _base(
         (states) => IconThemeData(
           color: states.contains(WidgetState.selected)
               ? scheme.primary
-              : MedsColors.muted,
+              : (scheme.brightness == Brightness.dark
+          ? MedsColors.muted
+          : MedsColors.mutedOnLight),
         ),
       ),
       labelTextStyle: WidgetStateProperty.resolveWith(
@@ -227,14 +235,18 @@ ThemeData _base(
           fontWeight: FontWeight.w600,
           color: states.contains(WidgetState.selected)
               ? scheme.primary
-              : MedsColors.muted,
+              : (scheme.brightness == Brightness.dark
+          ? MedsColors.muted
+          : MedsColors.mutedOnLight),
         ),
       ),
     ),
     bottomNavigationBarTheme: BottomNavigationBarThemeData(
       backgroundColor: scheme.surface,
       selectedItemColor: scheme.primary,
-      unselectedItemColor: MedsColors.muted,
+      unselectedItemColor: (scheme.brightness == Brightness.dark
+          ? MedsColors.muted
+          : MedsColors.mutedOnLight),
       type: BottomNavigationBarType.fixed,
     ),
     snackBarTheme: SnackBarThemeData(

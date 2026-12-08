@@ -1,0 +1,30 @@
+# Device flows on an Android emulator. The tests and the pipeline live in the public repo
+# https://github.com/Mirulfiz04/meds-e2e - this file only says when to run them.
+# Without secrets only the signed-out flows run. To add the signed-in ones:
+#   Settings -> Secrets and variables -> Actions
+#     secrets:  MAESTRO_TEST_EMAIL, MAESTRO_TEST_PASSWORD   (a DEDICATED test account)
+#     variable: MAESTRO_DEDICATED_ACCOUNT = yes             (also runs the session flow, which CLEARS that account's history)
+# The flows talk to the real Supabase project.
+name: Maestro (device flows)
+
+on:
+  push:
+    branches: ['**'] # every new branch and every commit, so branch PRs are covered too
+  pull_request: # only forks need this, see the job's `if`
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: maestro-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  maestro:
+    # A same-repo PR already ran on push; don't run twice.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    uses: Mirulfiz04/meds-e2e/.github/workflows/e2e.yml@main
+    secrets: # only these two; never `inherit`
+      MAESTRO_TEST_EMAIL: ${{ secrets.MAESTRO_TEST_EMAIL }}
+      MAESTRO_TEST_PASSWORD: ${{ secrets.MAESTRO_TEST_PASSWORD }}

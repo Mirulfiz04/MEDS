@@ -8,6 +8,7 @@ import '../../services/ai_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/insight_bullets.dart';
 import '../../widgets/ui_kit.dart';
+import '../../widgets/meds_loader.dart';
 
 /// Admin "Detailed AI Report": turns the platform's aggregated statistics into
 /// a written, shareable report (executive summary, emotional climate,
@@ -168,7 +169,7 @@ ${contributors.isEmpty ? '  - none' : contributors}
       ),
       body: _loading && _stats == null
           ? const Center(
-              child: CircularProgressIndicator(color: MedsColors.purple))
+              child: MedsLoader(color: MedsColors.purple))
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
@@ -206,8 +207,8 @@ ${contributors.isEmpty ? '  - none' : contributors}
                               fontWeight: FontWeight.w800, fontSize: 20)),
                       const SizedBox(height: 2),
                       Text(it.$1,
-                          style: const TextStyle(
-                              color: MedsColors.muted, fontSize: 11.5)),
+                          style: TextStyle(
+                              color: MedsColors.mutedOf(context), fontSize: 12)),
                     ],
                   ),
                 ),
@@ -242,25 +243,25 @@ ${contributors.isEmpty ? '  - none' : contributors}
           ),
           const SizedBox(height: 14),
           if (_reportLoading)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 24),
               child: Center(
                 child: Column(children: [
-                  CircularProgressIndicator(color: MedsColors.purple),
+                  MedsLoader(color: MedsColors.purple),
                   SizedBox(height: 12),
                   Text('Writing the report…',
-                      style: TextStyle(color: MedsColors.muted, fontSize: 13)),
+                      style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13)),
                 ]),
               ),
             )
           else if (_report != null) ...[
             _reportBody(_report!),
             const SizedBox(height: 12),
-            const Text('AI wellness insight for administrators — not a medical '
+            Text('AI wellness insight for administrators — not a medical '
                 'diagnosis.',
                 style: TextStyle(
-                    color: MedsColors.muted,
-                    fontSize: 11,
+                    color: MedsColors.mutedOf(context),
+                    fontSize: 12,
                     fontStyle: FontStyle.italic)),
             const SizedBox(height: 12),
             Row(
@@ -285,12 +286,12 @@ ${contributors.isEmpty ? '  - none' : contributors}
               ],
             ),
           ] else ...[
-            const Text(
+            Text(
               'Generate a written, shareable report from the platform data '
               'above: an executive summary, the emotional climate, engagement, '
               'key findings, concerns, and recommendations.',
               style: TextStyle(
-                  color: MedsColors.muted, fontSize: 13, height: 1.4),
+                  color: MedsColors.mutedOf(context), fontSize: 13, height: 1.4),
             ),
             if (_error != null) ...[
               const SizedBox(height: 12),

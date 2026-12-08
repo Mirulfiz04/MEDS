@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ui_kit.dart';
 
-const Color _accent = Color(0xFF6A5AE0);
+const Color _accent = MedsColors.accent;
 const String _supportEmail = 'support@meds-app.example';
 
 class HelpSupportScreen extends StatelessWidget {
@@ -133,7 +133,7 @@ class _ContactRow extends StatelessWidget {
                       fontWeight: FontWeight.w600, fontSize: 14)),
               const SizedBox(height: 2),
               Text(subtitle,
-                  style: const TextStyle(color: MedsColors.muted, fontSize: 12.5)),
+                  style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12.5)),
             ],
           ),
         ),

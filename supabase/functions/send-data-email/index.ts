@@ -17,8 +17,6 @@ const MAX_EMAILS_PER_HOUR = 10;
 // else is refused: otherwise any account could mail arbitrary files (phishing,
 // malware) from MEDS's verified sender address.
 const MAX_ATTACHMENTS = 5;
-const MAX_SUBJECT_CHARS = 150;
-const MAX_MESSAGE_CHARS = 1_000;
 const SAFE_FILENAME = /^[\w.-]{1,80}\.(pdf|csv)$/i;
 
 const corsHeaders = {
@@ -60,18 +58,19 @@ Deno.serve(async (req: Request) => {
     if (!body) return json({ error: "Invalid request body." }, 400);
 
     const to = String(body.to ?? "").trim();
-    const subject = String(body.subject ?? "MEDS data export");
-    const message = String(body.message ?? "");
+    // Fixed here: `subject` and `message` from the request are not used.
+    const subject = "Your MEDS data export";
     const attachments: Attachment[] = Array.isArray(body.attachments)
       ? body.attachments
       : [];
 
     if (!isEmail(to)) return json({ error: "Invalid recipient email." }, 400);
+    // Exports go to the signed-in account's own confirmed address.
+    if (!user.email_confirmed_at || to.toLowerCase() !== user.email?.toLowerCase()) {
+      return json({ error: "You can only send exports to your own account email." }, 403);
+    }
     if (attachments.length === 0) {
       return json({ error: "No attachments to send." }, 400);
-    }
-    if (subject.length > MAX_SUBJECT_CHARS || message.length > MAX_MESSAGE_CHARS) {
-      return json({ error: "Subject or message too long." }, 413);
     }
     if (
       attachments.length > MAX_ATTACHMENTS ||
@@ -107,7 +106,7 @@ Deno.serve(async (req: Request) => {
     }
 
     // --- Send --------------------------------------------------------------
-    const html = buildHtml(user.email ?? "a MEDS user", message);
+    const html = buildHtml(user.email!);
     const provider = (Deno.env.get("EMAIL_PROVIDER") ?? "resend").toLowerCase();
 
     if (provider === "sendgrid") {
@@ -118,7 +117,8 @@ Deno.serve(async (req: Request) => {
 
     return json({ ok: true, sentTo: to }, 200);
   } catch (e) {
-    return json({ error: (e as Error)?.message ?? "Unexpected error." }, 500);
+    console.error(e); // may quote the mail provider; keep it out of the reply
+    return json({ error: "Could not send the email. Please try again later." }, 500);
   }
 });
 
@@ -218,12 +218,7 @@ function json(payload: unknown, status: number): Response {
   });
 }
 
-function buildHtml(senderEmail: string, message: string): string {
-  const note = message.trim().length > 0
-    ? `<p style="margin:0 0 16px;padding:12px 14px;background:#f4f6fb;border-radius:10px;color:#1b2333;">${
-      escapeHtml(message)
-    }</p>`
-    : "";
+function buildHtml(senderEmail: string): string {
   return `
   <div style="font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;color:#1b2333;">
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
@@ -231,7 +226,6 @@ function buildHtml(senderEmail: string, message: string): string {
       <strong style="color:#00a84b;font-size:16px;">MEDS</strong>
     </div>
     <h2 style="margin:0 0 8px;font-size:19px;">Your MEDS data export</h2>
-    ${note}
     <p style="margin:0 0 16px;line-height:1.5;">
       The attached files were exported from MEDS by <strong>${
     escapeHtml(senderEmail)

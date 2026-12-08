@@ -144,7 +144,7 @@ class DataExportService {
         _sectionTitle('Summary'),
         _kvBlock({
           'Dominant emotion':
-              '${a.dominantEmotion}  (${a.dominantPercent}%, ${a.dominantCount} of ${a.totalReadings})',
+              '${a.dominantEmotion}  (${a.dominantPercent}%, ${a.dominantCount} of ${a.emotionReadings})',
           'Heart rate': hrText,
           'Wellness / stress indicator': a.stressIndicator,
           'Avg face confidence': '${a.avgConfidence}%',
@@ -209,8 +209,8 @@ class DataExportService {
     if (uid == null) {
       throw StateError('You must be signed in to export your data.');
     }
-    final sessions = await _svc.fetchSessions(limit: 500);
-    final readings = await _svc.fetchReadingsForUser(uid, limit: 20000);
+    final sessions = await _svc.fetchSessions();
+    final readings = await _svc.fetchReadingsForUser(uid);
 
     final bySession = <String, List<EmotionReading>>{};
     for (final r in readings) {
@@ -256,10 +256,10 @@ class DataExportService {
       throw StateError('You must be signed in to export your data.');
     }
 
-    final allSessions = await _svc.fetchSessions(limit: 500);
+    final allSessions = await _svc.fetchSessions();
     final sessions =
         allSessions.where((s) => sessionIds.contains(s.sessionId)).toList();
-    final allReadings = await _svc.fetchReadingsForUser(uid, limit: 20000);
+    final allReadings = await _svc.fetchReadingsForUser(uid);
     final readings = allReadings
         .where((r) => r.sessionId != null && sessionIds.contains(r.sessionId))
         .toList();
@@ -325,13 +325,13 @@ class DataExportService {
   }) async {
     final totalReadings = readings.length;
     final counts = <String, int>{};
-    for (final r in readings) {
+    for (final r in readings.where((r) => r.hasEmotion)) {
       counts[r.emotion] = (counts[r.emotion] ?? 0) + 1;
     }
     final topEmotion = counts.entries.isEmpty
         ? '—'
         : counts.entries.reduce((a, b) => a.value >= b.value ? a : b).key;
-    final validHr = readings.where((r) => r.hr > 0).map((r) => r.hr).toList();
+    final validHr = readings.where((r) => r.hasUsableHr).map((r) => r.hr).toList();
     final avgHr = validHr.isEmpty
         ? '—'
         : '${(validHr.reduce((a, b) => a + b) / validHr.length).round()} bpm';
@@ -362,7 +362,7 @@ class DataExportService {
                 '${s.duration.inMinutes}m ${s.duration.inSeconds.remainder(60)}s',
                 s.dominantEmotion,
                 s.averageBpm > 0 ? '${s.averageBpm}' : '—',
-                s.finalState,
+                s.stateLabel,
                 s.status,
               ],
           ],

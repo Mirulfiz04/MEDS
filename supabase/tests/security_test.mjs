@@ -34,6 +34,13 @@ await db.exec(`
   alter default privileges in schema public grant all on sequences to anon, authenticated;
 `);
 
+const handMade = `
+  -- policies made by hand in the dashboard; hardening must remove them
+  create policy "allow_all" on public.emotion_readings using (true) with check (true);
+  create policy "Allow public insert emotion readings" on public.emotion_readings for insert with check (true);
+  create policy "Allow public read emotion readings" on public.emotion_readings for select using (true);
+`;
+
 const files = [
   "supabase_setup.sql", "supabase_setup_emotion_readings.sql",
   "supabase_setup_sessions.sql", "supabase_setup_admin.sql",
@@ -43,9 +50,12 @@ const files = [
   "supabase_setup_admin_user_mgmt.sql",
   "supabase_setup_hardening.sql", "supabase_setup_hardening.sql", // re-run safe?
   "supabase_setup_review_fixes.sql", "supabase_setup_review_fixes.sql",
+  "supabase_setup_session_times.sql",
+  "supabase_setup_session_modules.sql",
 ];
 for (const f of files) {
-  try { await db.exec(readFileSync(`${APP}/${f}`, "utf8")); }
+  try { await db.exec(readFileSync(`${APP}/${f}`, "utf8"));
+    if (f === "supabase_setup_emotion_readings.sql") await db.exec(handMade); }
   catch (e) { console.error(`FAILED in ${f}:`, e.message); process.exit(1); }
 }
 console.log("ok  all setup files + hardening (twice) ran");
@@ -129,6 +139,14 @@ let n = (await as(A, `select count(*)::int c from public.emotion_readings`)).row
 check(n === 2, "user reads only own readings");
 n = (await as(B, `select count(*)::int c from public.emotion_readings`)).rows[0].c;
 check(n === 3, "admin reads all readings");
+const extra = (await db.query(`select policyname from pg_policies where tablename = 'emotion_readings'
+  and permissive = 'PERMISSIVE'
+  and policyname not in ('readings_select', 'readings_insert', 'readings_delete')`)).rows;
+check(extra.length === 0, "no other policies remain on readings");
+await db.exec(`set role anon`);
+const seen = await db.query(`select * from public.emotion_readings`).then((x) => x.rows.length, () => 0);
+await db.exec(`reset role`);
+check(seen === 0, "signed-out callers read no readings");
 n = (await as(A, `select count(*)::int c from public.profiles`)).rows[0].c;
 check(n === 1, "user reads only own profile");
 n = (await as(B, `select count(*)::int c from public.profiles`)).rows[0].c;
@@ -140,8 +158,13 @@ r = await as(B, `update public.detection_sessions set status = 'completed' where
 check(r.affectedRows === 1, "admin can heal another user's session");
 await rejects(A, `update public.detection_sessions set user_id = '${B}' where session_id = '${sA}'`,
   "user cannot hand a session to someone else");
+r = await as(A, `delete from public.detection_sessions where session_id = $1`, [sB]);
+let r2 = await as(A, `delete from public.emotion_readings where session_id = $1`, [sB]);
+check(r.affectedRows === 0 && r2.affectedRows === 0, "user cannot delete someone else's session or readings");
+// Same order as the app: readings first, then the session.
+r2 = await as(B, `delete from public.emotion_readings where session_id = $1`, [sA]);
 r = await as(B, `delete from public.detection_sessions where session_id = $1`, [sA]);
-check(r.affectedRows === 0, "session delete stays owner-only");
+check(r2.affectedRows === 1 && r.affectedRows === 1, "admin can delete a user's session and its readings");
 
 // --- 4. storage -------------------------------------------------------------
 await as(A, `insert into storage.objects (bucket_id, name) values ('avatars', '${A}/avatar.png')`);
@@ -163,11 +186,67 @@ await assert.rejects(() => db.query(`select public.take_rate_limit('ai', 5)`));
 await db.exec(`reset role`);
 console.log("ok  signed-out (anon) callers cannot use the limiter");
 
+check(await take(A, "other", 5) === false, "rate limit refuses unknown kinds");
+n = (await db.query(`select count(*)::int c from public.rate_limit_events where kind = 'other'`)).rows[0].c;
+check(n === 0, "refused kinds store nothing");
+const many = [];
+for (let i = 0; i < 12; i++) many.push(await take(C, "email", 1000000));
+check(many.filter(Boolean).length === 10, "rate limit maximum is capped on the server");
+
+// --- review note ------------------------------------------------------------
+const sN = (await as(A, `insert into public.detection_sessions (user_id, review_note) values ($1, 'mine') returning session_id`, [A])).rows[0].session_id;
+const note = () => one(`select review_note, flagged_for_review, ai_summary_status, notes from public.detection_sessions where session_id = '${sN}'`);
+check((await note()).review_note === null, "user cannot set a review note on insert");
+await as(B, `update public.detection_sessions set review_note = 'follow up' where session_id = $1`, [sN]);
+await as(A, `update public.detection_sessions set review_note = '', flagged_for_review = true,
+  ai_summary_status = 'completed', notes = 'n' where session_id = $1`, [sN]);
+const s = await note();
+check(s.review_note === "follow up", "user cannot change the admin's review note");
+check(s.flagged_for_review === true && s.ai_summary_status === "completed" && s.notes === "n",
+  "the user's normal session saves still work");
+
 // --- 6. admin delete still works, only for admins ---------------------------
 await rejects(A, `select public.admin_delete_user('${C}')`, "non-admin cannot delete users");
 await as(B, `select public.admin_delete_user($1)`, [C]);
 n = (await db.query(`select count(*)::int c from auth.users where id = '${C}'`)).rows[0].c;
 check(n === 0, "admin delete removes the auth login");
+
+// --- session times (issue #14) ----------------------------------------------
+const times = async (id) => one(`select end_time >= start_time as ok, end_time = start_time as zero,
+  end_time from public.detection_sessions where session_id = '${id}'`);
+const sT = (await as(A, `insert into public.detection_sessions (user_id) values ($1) returning session_id`, [A])).rows[0].session_id;
+await as(A, `update public.detection_sessions set end_time = now() - interval '1 hour', status = 'completed' where session_id = $1`, [sT]);
+check((await times(sT)).ok, "an end time before the start is corrected when saved");
+await as(A, `update public.detection_sessions set end_time = start_time + interval '5 minutes' where session_id = $1`, [sT]);
+check((await times(sT)).zero === false && (await times(sT)).ok, "a normal end time is kept as sent");
+// A row stored before the fix: write it with the trigger off, then run the file.
+await db.exec(`alter table public.detection_sessions disable trigger sessions_fix_end_time;
+  update public.detection_sessions set end_time = start_time - interval '1 hour' where session_id = '${sT}';
+  alter table public.detection_sessions enable trigger sessions_fix_end_time;`);
+await db.exec(readFileSync(`${APP}/supabase_setup_session_times.sql`, "utf8"));
+check((await times(sT)).zero, "an already stored bad row is repaired");
+
+// --- limits and consent date ------------------------------------------------
+await as(A, `update public.profiles set name = repeat('n', 5000), consent_at = '2000-01-01' where id = $1`, [A]);
+p = await one(`select length(name) len, consent_at > now() - interval '1 hour' fresh from public.profiles where id = '${A}'`);
+check(p.len === 100 && p.fresh === true, "long names are cut and consent cannot be back-dated");
+await rejects(A, `insert into public.emotion_readings (emotion, confidence, user_id) values (repeat('e', 33), 0.5, '${A}')`,
+  "oversized emotion text is refused");
+
+// --- blocked users with a still-valid token ---------------------------------
+await db.exec(`update public.profiles set status = 'blocked' where id = '${A}'`);
+await rejects(A, `insert into public.detection_sessions (user_id) values ('${A}')`,
+  "blocked user cannot add data");
+r = await as(A, `delete from public.profiles where id = $1`, [A]);
+r2 = await as(A, `update public.detection_sessions set notes = 'x' where user_id = $1`, [A]);
+check(r.affectedRows === 0 && r2.affectedRows === 0, "blocked user cannot delete the profile or edit rows");
+check(await take(A, "email", 10) === false, "blocked user gets no email or AI allowance");
+await db.exec(`update public.profiles set status = 'blocked' where id = '${B}'`);
+n = (await as(B, `select count(*)::int c from public.profiles`)).rows[0].c;
+check(n === 1, "blocked admin sees only own profile");
+
+// the checks below need both test users active again
+await db.exec(`update public.profiles set status = 'active' where id in ('${A}', '${B}')`);
 
 // --- 7. review fixes (supabase_setup_review_fixes.sql) -----------------------
 await as(A, `update public.profiles set email = 'b@x.io' where id = $1`, [A]);

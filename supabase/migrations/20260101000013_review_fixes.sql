@@ -1,6 +1,6 @@
 -- ============================================================
 --  MEDS — Backend review fixes  (run AFTER supabase_setup_hardening.sql)
---  Safe to re-run. Why each part exists: docs/backend/REVIEW.md.
+--  Safe to re-run.
 --  Run in: Supabase Dashboard → SQL Editor → New query.
 -- ============================================================
 
@@ -9,27 +9,8 @@
 -- Users could set their profile email to anyone's address. The admin page
 -- shows it, and "make yourself admin" in supabase_setup_admin.sql matched on
 -- it, so a user who copied the owner's email would be promoted too.
-create or replace function public.guard_profile_privileges()
-returns trigger
-language plpgsql
-security definer
-set search_path = public
-as $$
-begin
-  if auth.uid() is null or public.is_admin() then
-    return new;
-  end if;
-  new.email := (select u.email from auth.users u where u.id = new.id);
-  if tg_op = 'INSERT' then
-    new.role   := 'user';
-    new.status := 'active';
-  else
-    new.role   := old.role;
-    new.status := old.status;
-  end if;
-  return new;
-end;
-$$;
+-- The lock lives in guard_profile_privileges() in supabase_setup_hardening.sql
+-- (one definition, so running either file never undoes the other).
 
 
 -- 2. AVATARS: NO LISTING OF EVERY USER'S FOLDER (review B3) -------------
@@ -113,8 +94,9 @@ alter table public.emotion_readings add constraint emotion_readings_values_check
   confidence between 0 and 100
 ) not valid;
 
-alter table public.emotion_readings drop constraint if exists emotion_readings_source_check;
-alter table public.emotion_readings add constraint emotion_readings_source_check check (
+-- Not "..._source_check": supabase_setup_session_modules.sql owns that name.
+alter table public.emotion_readings drop constraint if exists emotion_readings_sensor_source_check;
+alter table public.emotion_readings add constraint emotion_readings_sensor_source_check check (
   sensor_source in ('esp32', 'ble_hr', 'health_store', 'simulated')
 ) not valid;
 

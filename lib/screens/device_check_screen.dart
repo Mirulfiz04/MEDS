@@ -7,6 +7,7 @@ import '../theme/app_theme.dart';
 import '../widgets/animated_fun.dart';
 import '../widgets/ui_kit.dart';
 import 'dashboard_screen.dart';
+import '../widgets/meds_loader.dart';
 
 enum _CheckStatus { checking, ok, warn, fail }
 
@@ -249,7 +250,7 @@ class _DeviceCheckScreenState extends State<DeviceCheckScreen> {
                   ? const SizedBox(
                       height: 18,
                       width: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: MedsLoader(strokeWidth: 2),
                     )
                   : const Icon(Icons.play_arrow),
               label: Text(_stillChecking
@@ -281,7 +282,7 @@ class _CheckRow extends StatelessWidget {
           key: ValueKey('checking'),
           height: 18,
           width: 18,
-          child: CircularProgressIndicator(strokeWidth: 2),
+          child: MedsLoader(strokeWidth: 2),
         );
       case _CheckStatus.ok:
         return const Icon(Icons.check_circle,
@@ -303,7 +304,7 @@ class _CheckRow extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         child: Row(
           children: [
-            Icon(icon, color: MedsColors.muted),
+            Icon(icon, color: MedsColors.mutedOf(context)),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -313,8 +314,8 @@ class _CheckRow extends StatelessWidget {
                       style: const TextStyle(fontWeight: FontWeight.w600)),
                   const SizedBox(height: 2),
                   Text(item.detail,
-                      style: const TextStyle(
-                          color: MedsColors.muted, fontSize: 12)),
+                      style: TextStyle(
+                          color: MedsColors.mutedOf(context), fontSize: 12)),
                 ],
               ),
             ),

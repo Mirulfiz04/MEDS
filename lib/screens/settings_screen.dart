@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../models/user_profile.dart';
@@ -11,9 +11,12 @@ import '../services/sensor_config.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ui_kit.dart';
 import 'notification_settings_screen.dart';
+import '../widgets/meds_loader.dart';
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key});
+  /// Only the sensor card, for users coming from Connected Devices.
+  final bool sensorOnly;
+  const SettingsScreen({super.key, this.sensorOnly = false});
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -52,7 +55,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   void initState() {
     super.initState();
-    _load();
+    if (!widget.sensorOnly) _load();
   }
 
   @override
@@ -235,7 +238,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       );
       if (picked == null) return;
       setState(() => _avatarBusy = true);
-      final url = await _auth.uploadAvatar(File(picked.path));
+      final url = await _auth.uploadAvatar(picked);
       if (!mounted) return;
       setState(() => _profile = _profile?.copyWith(avatarUrl: url));
       _snack('Profile picture updated');
@@ -340,10 +343,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.sensorOnly) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Sensor connection')),
+        body: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [_buildSensorCard()]),
+      );
+    }
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: medsGreen))
+          ? const Center(child: MedsLoader(color: medsGreen))
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
@@ -433,7 +444,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   height: 18,
                                   width: 18,
                                   child:
-                                      CircularProgressIndicator(strokeWidth: 2),
+                                      MedsLoader(strokeWidth: 2),
                                 )
                               : const Icon(Icons.save_outlined),
                           label: const Text('Save changes'),
@@ -492,6 +503,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Widget _buildSensorCard() {
+    // The ESP32 (Wi-Fi hotspot / Bluetooth) is only reachable from the phone app.
+    if (kIsWeb) {
+      return const _Card(
+        child: ListTile(
+          leading: Icon(Icons.phone_android),
+          title: Text('Sensor setup is in the Android app'),
+          subtitle: Text('Pair the MEDS sensor or a smartwatch from your phone.'),
+        ),
+      );
+    }
     return _Card(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -530,8 +551,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   List<Widget> _buildWifiSensor() {
     return [
       const Text(
-        'ESP32 heart-rate sensor address. With the sensor on your home Wi-Fi, '
-        'enter the IP shown on its Serial Monitor (e.g. 192.168.1.50).',
+        'ESP32 heart-rate sensor address. Join the MEDS_ESP32 Wi-Fi '
+        'on this phone, then use 192.168.4.1.',
         style: TextStyle(color: Colors.grey, fontSize: 12),
       ),
       const SizedBox(height: 12),
@@ -545,7 +566,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               decoration: const InputDecoration(
                 labelText: 'Sensor IP or host',
                 prefixIcon: Icon(Icons.router_outlined),
-                hintText: '192.168.1.50',
+                hintText: '192.168.4.1',
               ),
             ),
           ),
@@ -565,7 +586,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ? const SizedBox(
                   height: 18,
                   width: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                  child: MedsLoader(strokeWidth: 2),
                 )
               : const Icon(Icons.wifi_tethering),
           label: Text(_testingSensor ? 'Testing…' : 'Test connection'),
@@ -595,7 +616,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ? const SizedBox(
                   height: 18,
                   width: 18,
-                  child: CircularProgressIndicator(
+                  child: MedsLoader(
                       strokeWidth: 2, color: Colors.white),
                 )
               : const Icon(Icons.bluetooth_searching),
@@ -672,7 +693,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 backgroundColor: medsGreen.withValues(alpha: 0.15),
                 backgroundImage: hasAvatar ? NetworkImage(url) : null,
                 child: _avatarBusy
-                    ? const CircularProgressIndicator(color: medsGreen)
+                    ? const MedsLoader(color: medsGreen)
                     : (!hasAvatar
                         ? const Icon(Icons.person, size: 54, color: medsGreen)
                         : null),

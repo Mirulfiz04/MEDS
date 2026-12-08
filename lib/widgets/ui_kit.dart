@@ -118,7 +118,7 @@ class EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -140,8 +140,8 @@ class EmptyState extends StatelessWidget {
               const SizedBox(height: 8),
               Text(message!,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                      color: MedsColors.muted, fontSize: 14, height: 1.4)),
+                  style: TextStyle(
+                      color: MedsColors.mutedOf(context), fontSize: 14, height: 1.4)),
             ],
             if (action != null) ...[
               const SizedBox(height: 18),
@@ -179,7 +179,7 @@ class Pill extends StatelessWidget {
           ],
           Text(text,
               style: TextStyle(
-                  color: color, fontWeight: FontWeight.bold, fontSize: 11)),
+                  color: color, fontWeight: FontWeight.bold, fontSize: 12)),
         ],
       ),
     );

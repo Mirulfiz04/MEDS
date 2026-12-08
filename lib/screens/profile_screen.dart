@@ -15,8 +15,9 @@ import 'help_support_screen.dart';
 import 'notification_settings_screen.dart';
 import 'personal_information_screen.dart';
 import 'privacy_security_screen.dart';
+import '../widgets/meds_loader.dart';
 
-const Color _accent = Color(0xFF6A5AE0);
+const Color _accent = MedsColors.accent;
 
 /// The Profile tab: account header, settings menu and secure logout.
 ///
@@ -61,10 +62,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
               child: const Text('Cancel')),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: MedsColors.red),
-            child: const Text('Log Out'),
+          Semantics(
+            identifier: 'logout_confirm',
+            child: FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              style: FilledButton.styleFrom(backgroundColor: MedsColors.red),
+              child: const Text('Log Out'),
+            ),
           ),
         ],
       ),
@@ -117,7 +121,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       return const [
         SizedBox(
           height: 320,
-          child: Center(child: CircularProgressIndicator(color: _accent)),
+          child: Center(child: MedsLoader(color: _accent)),
         ),
       ];
     }
@@ -187,16 +191,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
       const SizedBox(height: 8),
       SizedBox(
         width: double.infinity,
-        child: FilledButton(
-          onPressed: _logout,
-          style: FilledButton.styleFrom(
-            backgroundColor: MedsColors.red.withValues(alpha: 0.12),
-            foregroundColor: MedsColors.red,
-            elevation: 0,
-            padding: const EdgeInsets.symmetric(vertical: 16),
+        child: Semantics(
+          identifier: 'logout',
+          child: FilledButton(
+            onPressed: _logout,
+            style: FilledButton.styleFrom(
+              backgroundColor: MedsColors.red.withValues(alpha: 0.12),
+              foregroundColor: MedsColors.red,
+              elevation: 0,
+              padding: const EdgeInsets.symmetric(vertical: 16),
+            ),
+            child: const Text('Log Out',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
           ),
-          child: const Text('Log Out',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
         ),
       ),
     ];

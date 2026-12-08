@@ -50,7 +50,13 @@ class AiSummaryService {
       return insight;
     } catch (e) {
       debugPrint('AiSummaryService: generation failed: $e');
-      await _fail(sessionId, e.toString(), userId);
+      // Only AiException text is written for people to read.
+      await _fail(
+          sessionId,
+          e is AiException
+              ? e.message
+              : 'AI insight could not be generated. Please try again.',
+          userId);
       return null;
     }
   }

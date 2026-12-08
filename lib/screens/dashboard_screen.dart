@@ -221,7 +221,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
     _cameraController = controller;
   }
 
+  // A slow sensor can take longer than the 1 s poll: never overlap requests.
+  bool _fetching = false;
+
   Future<void> _fetchSensor() async {
+    if (_fetching) return;
+    _fetching = true;
     try {
       final raw = await _sensorService.fetchReading();
       final processed = _sensorFilter.process(raw);
@@ -255,6 +260,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
               'connect Wi-Fi to MEDS_ESP32. Sensor address: ${sensorConfig.baseUrl}';
         });
       }
+    } finally {
+      _fetching = false;
     }
   }
 
@@ -496,7 +503,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         ),
                         const Text(
                           'Face + heart rate combined',
-                          style: TextStyle(color: Colors.grey, fontSize: 11),
+                          style: TextStyle(color: Colors.grey, fontSize: 12),
                         ),
                       ],
                     ),
@@ -793,7 +800,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     'Disclaimer: MEDS is for educational and wellbeing awareness '
                     'only and is not a medical diagnosis.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.grey, fontSize: 11),
+                    style: TextStyle(color: Colors.grey, fontSize: 12),
                   ),
                 ],
               ),

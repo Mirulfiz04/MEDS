@@ -115,7 +115,7 @@ class WeeklyTrendChart extends StatelessWidget {
             decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
         const SizedBox(width: 6),
         Text(label,
-            style: const TextStyle(color: Colors.white70, fontSize: 11.5)),
+            style: const TextStyle(color: Colors.white70, fontSize: 12)),
       ],
     );
   }
@@ -132,7 +132,7 @@ class WeeklyTrendChart extends StatelessWidget {
         stress.add(FlSpot(i.toDouble(), 40 + (p.stress! - 1) / 4 * 60));
       }
     }
-    const white = TextStyle(color: Colors.white70, fontSize: 10);
+    const white = TextStyle(color: Colors.white70, fontSize: 11);
 
     return LineChartData(
       minX: 0,

@@ -50,3 +50,8 @@ app.*.map.json
 
 # Database schema dumps (the supabase_setup_*.sql files are the shared ones)
 Multimodal_Emotional_Detection_System*.sql
+
+# Release signing (see docs/RELEASE.md). Never commit the keystore or its passwords.
+key.properties
+*.jks
+*.keystore

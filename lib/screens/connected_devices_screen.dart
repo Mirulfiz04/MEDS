@@ -4,8 +4,10 @@ import 'package:intl/intl.dart';
 import '../services/device_connection_controller.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ui_kit.dart';
+import '../widgets/meds_loader.dart';
+import 'settings_screen.dart';
 
-const Color _accent = Color(0xFF6A5AE0);
+const Color _accent = MedsColors.accent;
 
 /// Shows + manages the ESP32 heart-rate sensor connection. No live HR values
 /// here — connectivity status only.
@@ -141,7 +143,7 @@ class _ConnectedDevicesScreenState extends State<ConnectedDevicesScreen> {
                       ? const SizedBox(
                           height: 18,
                           width: 18,
-                          child: CircularProgressIndicator(
+                          child: MedsLoader(
                               strokeWidth: 2, color: Colors.white))
                       : const Icon(Icons.wifi_tethering),
                   label: Text(connecting ? 'Connecting…' : 'Connect Device'),
@@ -174,6 +176,13 @@ class _ConnectedDevicesScreenState extends State<ConnectedDevicesScreen> {
                 'Live heart-rate readings appear during an active session, not '
                 'here.',
                 style: TextStyle(color: MedsColors.muted, fontSize: 12),
+              ),
+              const SizedBox(height: 8),
+              TextButton.icon(
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                    builder: (_) => const SettingsScreen(sensorOnly: true))),
+                icon: const Icon(Icons.bluetooth),
+                label: const Text('Bluetooth or simulated sensor'),
               ),
             ],
           );

@@ -4,6 +4,7 @@ import '../../services/admin_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/ui_kit.dart';
 import '../emotion_analytics_screen.dart';
+import '../../widgets/meds_loader.dart';
 
 class AdminAnalyticsScreen extends StatefulWidget {
   const AdminAnalyticsScreen({super.key});
@@ -50,12 +51,12 @@ class _AdminAnalyticsScreenState extends State<AdminAnalyticsScreen> {
       appBar: AppBar(
         title: const Text('Analytics Dashboard'),
         actions: [
-          IconButton(icon: const Icon(Icons.refresh), onPressed: _load),
+          IconButton(tooltip: 'Refresh', icon: const Icon(Icons.refresh), onPressed: _load),
         ],
       ),
       body: _loading
           ? const Center(
-              child: CircularProgressIndicator(color: Color(0xFF00DC64)))
+              child: MedsLoader(color: Color(0xFF00DC64)))
           : s == null
               ? const Center(
                   child: Text('Could not load analytics',
@@ -73,7 +74,8 @@ class _AdminAnalyticsScreenState extends State<AdminAnalyticsScreen> {
                         crossAxisCount: 2,
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
-                        childAspectRatio: 1.55,
+                        childAspectRatio:
+                            1.55 / MediaQuery.textScalerOf(context).scale(1),
                         mainAxisSpacing: 12,
                         crossAxisSpacing: 12,
                         children: [
@@ -233,7 +235,7 @@ class _AdminAnalyticsScreenState extends State<AdminAnalyticsScreen> {
                           ? '${(pct * 100).toStringAsFixed(0)}%'
                           : '',
                       titleStyle: const TextStyle(
-                          fontSize: 11, fontWeight: FontWeight.bold),
+                          fontSize: 12, fontWeight: FontWeight.bold),
                     );
                   }).toList(),
                 )),
@@ -270,7 +272,7 @@ class _AdminAnalyticsScreenState extends State<AdminAnalyticsScreen> {
         ),
         const SizedBox(height: 8),
         Text('Based on the latest ${s.emotionSampleSize} readings',
-            style: const TextStyle(color: Colors.grey, fontSize: 11)),
+            style: const TextStyle(color: Colors.grey, fontSize: 12)),
       ],
     );
   }
@@ -295,7 +297,7 @@ class _AdminAnalyticsScreenState extends State<AdminAnalyticsScreen> {
               style:
                   const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
           Text(label,
-              style: const TextStyle(color: MedsColors.muted, fontSize: 12)),
+              style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
         ],
       ),
     );

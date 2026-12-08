@@ -63,7 +63,7 @@ class SessionReadinessController extends ChangeNotifier {
   /// Re-runs camera, sensor (when enabled) and system checks (not the baseline).
   Future<void> runChecks() async {
     await Future.wait([
-      _runCamera(),
+      if (state.useCamera) _runCamera(),
       if (state.useSensor) _runSensor(),
       if (state.useVoice) _runVoice(),
       _runSystem(),
@@ -94,9 +94,23 @@ class SessionReadinessController extends ChangeNotifier {
     await _readSensor();
   }
 
+  /// Turns face recognition on/off. Like the other two, the last chosen signal
+  /// cannot be switched off.
+  void setUseCamera(bool value) {
+    if (!value && !state.useSensor && !state.useVoice) return;
+    state.useCamera = value;
+    _notify();
+    if (value) {
+      _runCamera();
+    } else {
+      emotionProbe?.stop();
+    }
+  }
+
   /// Toggles the heart-rate sensor on/off (camera-only mode). Re-checks the
   /// sensor when turning it back on.
   void setUseSensor(bool value) {
+    if (!value && !state.useCamera && !state.useVoice) return;
     state.useSensor = value;
     _notify();
     if (value) _runSensor();
@@ -105,6 +119,7 @@ class SessionReadinessController extends ChangeNotifier {
   /// Turns voice recognition on/off for the session. Checks the microphone
   /// and the voice model when turning it on.
   void setUseVoice(bool value) {
+    if (!value && !state.useCamera && !state.useSensor) return;
     state.useVoice = value;
     _notify();
     if (value) _runVoice();
@@ -235,7 +250,8 @@ class SessionReadinessController extends ChangeNotifier {
     _notify();
     try {
       final result = await baselineService.measure(
-        emotionProbe: emotionProbe,
+        // The probe opens the front camera: never with Face off.
+        emotionProbe: state.useCamera ? emotionProbe : null,
         onTick: (bpm, progress) {
           state
             ..currentBpm = bpm

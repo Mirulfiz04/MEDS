@@ -20,6 +20,8 @@ security definer
 set search_path = public
 as $$
 begin
+  -- Cut, not rejected: a rejected name would make sign-up fail.
+  new.name := left(new.name, 100);
   if auth.uid() is null or public.is_admin() then
     return new;
   end if;
@@ -29,9 +31,13 @@ begin
   if tg_op = 'INSERT' then
     new.role   := 'user';
     new.status := 'active';
+    new.consent_at := case when new.consent_at is not null then now() end;
   else
     new.role   := old.role;
     new.status := old.status;
+    -- the server records when consent was first given; it cannot be re-dated
+    new.consent_at := coalesce(old.consent_at,
+      case when new.consent_at is not null then now() end);
   end if;
   return new;
 end;
@@ -78,6 +84,36 @@ create trigger profiles_sync_ban
   when (old.status is distinct from new.status)
   execute function public.sync_profile_ban();
 
+-- A login token stays valid for up to an hour after a block, so check here too.
+create or replace function public.is_active()
+returns boolean language sql security definer stable set search_path = public as $$
+  select not exists (select 1 from public.profiles
+    where id = auth.uid() and status = 'blocked');
+$$;
+
+create or replace function public.is_admin()
+returns boolean language sql security definer stable set search_path = public as $$
+  select exists (select 1 from public.profiles
+    where id = auth.uid() and role = 'admin' and status is distinct from 'blocked');
+$$;
+
+-- Restrictive policies only narrow access: blocked users keep reading their own
+-- rows but cannot change anything.
+do $$
+declare t text;
+begin
+  foreach t in array array['public.profiles', 'public.detection_sessions',
+    'public.emotion_readings', 'public.notifications', 'storage.objects']
+  loop
+    execute format('drop policy if exists active_insert on %s', t);
+    execute format('drop policy if exists active_update on %s', t);
+    execute format('drop policy if exists active_delete on %s', t);
+    execute format('create policy active_insert on %s as restrictive for insert with check ((select public.is_active()))', t);
+    execute format('create policy active_update on %s as restrictive for update using ((select public.is_active()))', t);
+    execute format('create policy active_delete on %s as restrictive for delete using ((select public.is_active()))', t);
+  end loop;
+end $$;
+
 
 -- 3. FASTER ROW-LEVEL SECURITY --------------------------------
 -- `(select auth.uid())` / `(select public.is_admin())` are evaluated ONCE per
@@ -106,7 +142,7 @@ create policy "profiles_update" on public.profiles for update
 create policy "profiles_delete" on public.profiles for delete
   using (id = (select auth.uid()) or (select public.is_admin()));
 
--- detection_sessions (admins read + update all; delete stays own-only)
+-- detection_sessions (admins read, update and delete all)
 drop policy if exists "sessions_select_own"   on public.detection_sessions;
 drop policy if exists "sessions_admin_select" on public.detection_sessions;
 drop policy if exists "sessions_insert_own"   on public.detection_sessions;
@@ -126,9 +162,9 @@ create policy "sessions_update" on public.detection_sessions for update
   using      (user_id = (select auth.uid()) or (select public.is_admin()))
   with check (user_id = (select auth.uid()) or (select public.is_admin()));
 create policy "sessions_delete" on public.detection_sessions for delete
-  using (user_id = (select auth.uid()));
+  using (user_id = (select auth.uid()) or (select public.is_admin()));
 
--- emotion_readings (admins read all; write / delete own only)
+-- emotion_readings (admins read + delete all; write own only)
 drop policy if exists "readings_select_own"   on public.emotion_readings;
 drop policy if exists "readings_admin_select" on public.emotion_readings;
 drop policy if exists "readings_insert_own"   on public.emotion_readings;
@@ -136,6 +172,10 @@ drop policy if exists "readings_delete_own"   on public.emotion_readings;
 drop policy if exists "readings_select" on public.emotion_readings;
 drop policy if exists "readings_insert" on public.emotion_readings;
 drop policy if exists "readings_delete" on public.emotion_readings;
+-- made by hand in the dashboard, so no setup file creates them
+drop policy if exists "allow_all" on public.emotion_readings;
+drop policy if exists "Allow public insert emotion readings" on public.emotion_readings;
+drop policy if exists "Allow public read emotion readings" on public.emotion_readings;
 
 create policy "readings_select" on public.emotion_readings for select
   using (user_id = (select auth.uid()) or (select public.is_admin()));
@@ -148,7 +188,7 @@ create policy "readings_insert" on public.emotion_readings for insert
         and s.user_id = (select auth.uid())))
   );
 create policy "readings_delete" on public.emotion_readings for delete
-  using (user_id = (select auth.uid()));
+  using (user_id = (select auth.uid()) or (select public.is_admin()));
 
 -- notifications (own only)
 drop policy if exists "notifications_select_own" on public.notifications;
@@ -190,6 +230,33 @@ create policy "avatars_update_own" on storage.objects for update
 create policy "avatars_delete_own" on storage.objects for delete
   using (bucket_id = 'avatars'
     and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+
+-- review_note is written by admins only; other saves keep the stored value.
+create or replace function public.guard_session_fields()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+  new.notes := left(new.notes, 5000);
+  if auth.uid() is not null and not public.is_admin() then
+    new.review_note := case when tg_op = 'UPDATE' then old.review_note end;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists sessions_guard_fields on public.detection_sessions;
+create trigger sessions_guard_fields
+  before insert or update on public.detection_sessions
+  for each row execute function public.guard_session_fields();
+
+
+-- App labels are a few letters; the API must not accept megabytes.
+alter table public.emotion_readings drop constraint if exists emotion_readings_text_check;
+alter table public.emotion_readings add constraint emotion_readings_text_check
+  check (length(emotion) <= 32 and length(sensor_quality) <= 32) not valid;
 
 
 -- 4. INDEXES FOR THE APP'S REAL QUERIES -----------------------
@@ -247,9 +314,11 @@ declare
   uid  uuid := auth.uid();
   used int;
 begin
-  if uid is null then
+  if uid is null or not public.is_active() or kind is null or kind not in ('ai', 'email') then
     return false;
   end if;
+  -- Callers may ask for less, never more (same numbers as the Edge Functions).
+  max_per_hour := least(max_per_hour, case kind when 'ai' then 30 else 10 end);
   -- One user's calls run one at a time, so the count can't be raced.
   perform pg_advisory_xact_lock(hashtext(uid::text || ':' || kind));
   -- Keep the table small: drop this user's entries older than a day.

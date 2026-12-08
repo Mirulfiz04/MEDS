@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../meds_bottom_bar.dart' show medsNavAccent, medsNavMuted;
+import '../../theme/app_theme.dart';
+import '../meds_bottom_bar.dart' show medsNavAccent;
 
 /// Admin bottom navigation: Dashboard · Sessions · Insights · Users · Settings.
 /// Mirrors the user-side bottom bar styling so both shells feel consistent.
@@ -31,17 +32,20 @@ class AdminBottomNavigation extends StatelessWidget {
       child: Row(
         children: [
           for (var i = 0; i < _items.length; i++)
-            _item(i, _items[i].$1, _items[i].$2, _items[i].$3),
+            _item(context, i, _items[i].$1, _items[i].$2, _items[i].$3),
         ],
       ),
     );
   }
 
-  Widget _item(int i, IconData icon, IconData activeIcon, String label) {
+  Widget _item(BuildContext context, int i, IconData icon, IconData activeIcon, String label) {
     final selected = index == i;
-    final color = selected ? medsNavAccent : medsNavMuted;
+    final color = selected ? medsNavAccent : MedsColors.mutedOf(context);
     return Expanded(
-      child: InkWell(
+      child: Semantics(
+        button: true,
+        selected: selected,
+        child: InkWell(
         onTap: () => onSelect(i),
         customBorder: const StadiumBorder(),
         child: Padding(
@@ -57,7 +61,7 @@ class AdminBottomNavigation extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 10.5,
+                  fontSize: 12,
                   color: color,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.normal,
                 ),
@@ -65,6 +69,7 @@ class AdminBottomNavigation extends StatelessWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }

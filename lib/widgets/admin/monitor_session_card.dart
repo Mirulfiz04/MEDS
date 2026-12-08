@@ -84,9 +84,9 @@ class MonitorSessionCard extends StatelessWidget {
                     spacing: 14,
                     runSpacing: 4,
                     children: [
-                      _meta(Icons.calendar_today_outlined, MedsColors.muted,
+                      _meta(Icons.calendar_today_outlined, MedsColors.mutedOf(context),
                           DateFormat('d MMM yyyy').format(item.start)),
-                      _meta(Icons.schedule, MedsColors.muted,
+                      _meta(Icons.schedule, MedsColors.mutedOf(context),
                           DateFormat('h:mm a').format(item.start)),
                     ],
                   ),
@@ -107,7 +107,7 @@ class MonitorSessionCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 6),
-            const Icon(Icons.chevron_right, color: MedsColors.muted),
+            Icon(Icons.chevron_right, color: MedsColors.mutedOf(context)),
           ],
         ),
       ),
@@ -157,8 +157,12 @@ class MonitorSessionCard extends StatelessWidget {
       children: [
         Icon(icon, size: 14, color: color),
         const SizedBox(width: 4),
-        Text(text,
-            style: const TextStyle(fontSize: 12.5, color: MedsColors.lightText)),
+        Flexible(
+          child: Text(text,
+              overflow: TextOverflow.ellipsis,
+              style:
+                  const TextStyle(fontSize: 12.5, color: MedsColors.lightText)),
+        ),
       ],
     );
   }
@@ -186,7 +190,7 @@ class _StatusBadge extends StatelessWidget {
           const SizedBox(width: 5),
           Text(status.label,
               style: TextStyle(
-                  color: color, fontWeight: FontWeight.bold, fontSize: 11.5)),
+                  color: color, fontWeight: FontWeight.bold, fontSize: 12)),
         ],
       ),
     );
