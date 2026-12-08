@@ -122,6 +122,7 @@ check(n === 2, "user reads only own readings");
 n = (await as(B, `select count(*)::int c from public.emotion_readings`)).rows[0].c;
 check(n === 3, "admin reads all readings");
 const extra = (await db.query(`select policyname from pg_policies where tablename = 'emotion_readings'
+  and permissive = 'PERMISSIVE'
   and policyname not in ('readings_select', 'readings_insert', 'readings_delete')`)).rows;
 check(extra.length === 0, "no other policies remain on readings");
 await db.exec(`set role anon`);
@@ -191,5 +192,17 @@ await rejects(A, `select public.admin_delete_user('${C}')`, "non-admin cannot de
 await as(B, `select public.admin_delete_user($1)`, [C]);
 n = (await db.query(`select count(*)::int c from auth.users where id = '${C}'`)).rows[0].c;
 check(n === 0, "admin delete removes the auth login");
+
+// --- blocked users with a still-valid token ---------------------------------
+await db.exec(`update public.profiles set status = 'blocked' where id = '${A}'`);
+await rejects(A, `insert into public.detection_sessions (user_id) values ('${A}')`,
+  "blocked user cannot add data");
+r = await as(A, `delete from public.profiles where id = $1`, [A]);
+r2 = await as(A, `update public.detection_sessions set notes = 'x' where user_id = $1`, [A]);
+check(r.affectedRows === 0 && r2.affectedRows === 0, "blocked user cannot delete the profile or edit rows");
+check(await take(A, "email", 10) === false, "blocked user gets no email or AI allowance");
+await db.exec(`update public.profiles set status = 'blocked' where id = '${B}'`);
+n = (await as(B, `select count(*)::int c from public.profiles`)).rows[0].c;
+check(n === 1, "blocked admin sees only own profile");
 
 console.log("\nALL CHECKS PASSED");

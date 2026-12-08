@@ -75,6 +75,36 @@ create trigger profiles_sync_ban
   when (old.status is distinct from new.status)
   execute function public.sync_profile_ban();
 
+-- A login token stays valid for up to an hour after a block, so check here too.
+create or replace function public.is_active()
+returns boolean language sql security definer stable set search_path = public as $$
+  select not exists (select 1 from public.profiles
+    where id = auth.uid() and status = 'blocked');
+$$;
+
+create or replace function public.is_admin()
+returns boolean language sql security definer stable set search_path = public as $$
+  select exists (select 1 from public.profiles
+    where id = auth.uid() and role = 'admin' and status is distinct from 'blocked');
+$$;
+
+-- Restrictive policies only narrow access: blocked users keep reading their own
+-- rows but cannot change anything.
+do $$
+declare t text;
+begin
+  foreach t in array array['public.profiles', 'public.detection_sessions',
+    'public.emotion_readings', 'public.notifications', 'storage.objects']
+  loop
+    execute format('drop policy if exists active_insert on %s', t);
+    execute format('drop policy if exists active_update on %s', t);
+    execute format('drop policy if exists active_delete on %s', t);
+    execute format('create policy active_insert on %s as restrictive for insert with check ((select public.is_active()))', t);
+    execute format('create policy active_update on %s as restrictive for update using ((select public.is_active()))', t);
+    execute format('create policy active_delete on %s as restrictive for delete using ((select public.is_active()))', t);
+  end loop;
+end $$;
+
 
 -- 3. FASTER ROW-LEVEL SECURITY --------------------------------
 -- `(select auth.uid())` / `(select public.is_admin())` are evaluated ONCE per
@@ -268,7 +298,7 @@ declare
   uid  uuid := auth.uid();
   used int;
 begin
-  if uid is null or kind is null or kind not in ('ai', 'email') then
+  if uid is null or not public.is_active() or kind is null or kind not in ('ai', 'email') then
     return false;
   end if;
   -- Callers may ask for less, never more (same numbers as the Edge Functions).
