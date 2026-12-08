@@ -100,6 +100,12 @@ python train_meds.py
 | `--dropout 0.4` | More regularization if train ≫ test accuracy. |
 | `--tta` | Average each test image with its mirror in the reports. Off by default, because the app does not do this (`ttaEnabled = false` in `emotion_classifier.dart`), so the default numbers match what users get. |
 
+The model converts its input to greyscale **inside the network** (`to_grey3` in
+`train_meds.py`): FER2013 is greyscale, while selfies and the live camera are
+colour. The input the app sends is unchanged (224x224 RGB in [-1, 1]).
+The report also lists FER2013-only accuracy next to the overall figure (which
+includes your own selfies).
+
 ### Proof-of-training reports (great for your paper)
 
 After training, `training/output/reports/` will contain:

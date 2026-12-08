@@ -86,6 +86,14 @@ def compute_class_weights(data_dir):
     return {i: float(w) for i, w in enumerate(weights)}, counts
 
 
+def to_grey3(x):
+    """RGB in [-1, 1] -> grey, copied into 3 channels. FER2013 is greyscale but
+    the selfies and the app's camera frames are colour; doing this INSIDE the model
+    makes every input look like FER2013 and keeps the app's input contract
+    (224x224x3, [-1, 1]) unchanged. The luma weights sum to 0.9999, so [-1, 1] stays inside [-1, 1]."""
+    return tf.tile(tf.image.rgb_to_grayscale(x), [1, 1, 1, 3])
+
+
 def build_model(n_classes, base_name="mobilenetv2", dropout=0.3):
     """Transfer-learning model. All supported backbones consume [-1, 1] input,
     so the exported tflite keeps the contract the Flutter app expects.
@@ -100,7 +108,8 @@ def build_model(n_classes, base_name="mobilenetv2", dropout=0.3):
         base = keras.applications.MobileNetV2(**kw)   # default, smallest, proven
     base.trainable = False
     inputs = keras.Input(shape=(IMG, IMG, 3))   # expects values already in [-1, 1]
-    x = base(inputs, training=False)
+    x = layers.Lambda(to_grey3, name="grey")(inputs)
+    x = base(x, training=False)
     x = layers.Dropout(dropout)(x)
     outputs = layers.Dense(n_classes, activation="softmax")(x)
     return keras.Model(inputs, outputs), base
@@ -696,6 +705,11 @@ def main():
     # classes alphabetically (angry, disgust, part of fear), so scores meant nothing.
     test_ds = make_ds(test_dir, args.batch, shuffle=False, subset=1.0)
 
+    # Used to score FER2013 images separately from the selfies; same order
+    # as the predictions because the test set is not shuffled.
+    test_paths = getattr(test_ds, "file_paths", None)
+
+
     # Augmentation (train only) + normalize to [-1, 1] in the data pipeline so the
     # exported model's input contract stays [-1, 1] with no extra layers.
     aug = keras.Sequential([
@@ -773,6 +787,13 @@ def main():
     y_true, y_pred, probs = predict_dataset(model, test_ds, tta=tta)
     acc = float((y_true == y_pred).mean())
     print(f"      Test accuracy: {acc * 100:.2f}%")
+    fer_note = ""
+    if test_paths is not None and len(test_paths) == len(y_true):
+        fer = np.array([not os.path.basename(p).startswith("myface_") for p in test_paths])
+        if fer.any():
+            fer_note = (f"FER2013-only accuracy: {float((y_true[fer] == y_pred[fer]).mean()) * 100:.2f}% "
+                        f"({int(fer.sum())} imgs; the rest are your own selfies)")
+            print("      " + fer_note)
     cm = confusion(y_true, y_pred, len(CLASS_ORDER))
     np.savetxt(os.path.join(reports, "confusion_matrix.csv"), cm, fmt="%d", delimiter=",",
                header=",".join(CLASS_ORDER), comments="")
@@ -784,6 +805,9 @@ def main():
     f1, recall = write_report(cm, CLASS_ORDER, acc,
                               os.path.join(reports, "classification_report.txt"),
                               y_true=y_true, probs=probs)
+    if fer_note:
+        with open(os.path.join(reports, "classification_report.txt"), "a", encoding="utf-8") as f:
+            f.write("\n" + fer_note + "\n")
     plot_bars(CLASS_ORDER, list(f1), "Per-emotion F1 score", "F1",
               os.path.join(reports, "per_class_f1.png"))
     plot_bars(CLASS_ORDER, list(recall), "Per-emotion recall (detection rate)", "recall",
