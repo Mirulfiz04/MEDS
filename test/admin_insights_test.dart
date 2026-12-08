@@ -236,9 +236,11 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('does not overflow on a small screen', (tester) async {
+    testWidgets('does not overflow on a small screen at 130% text', (tester) async {
       await tester.binding.setSurfaceSize(const Size(320, 640));
       addTearDown(() => tester.binding.setSurfaceSize(null));
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
       final vm = AdminInsightsViewModel(source: FakeInsightsSource(_populated()));
       await tester.pumpWidget(_wrap(AdminInsightsScreen(viewModel: vm)));
