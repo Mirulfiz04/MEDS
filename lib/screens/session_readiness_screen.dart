@@ -369,13 +369,16 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
                   'Keep at least one on.',
                   style: TextStyle(fontSize: 12, color: MedsColors.muted)),
             ),
+            // container: without it the id lands on the whole card.
             Semantics(
+              container: true,
               identifier: 'face_switch',
               child: option(Icons.face_retouching_natural, 'Face recognition',
                   'Camera reads your facial emotion', s.useCamera,
                   _c.setUseCamera),
             ),
             Semantics(
+              container: true,
               identifier: 'heart_sensor_switch',
               child: option(Icons.favorite, 'Heart-rate sensor',
                   'ESP32 sensor + baseline reading', s.useSensor,

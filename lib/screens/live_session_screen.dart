@@ -232,13 +232,16 @@ class _LiveSessionScreenState extends State<LiveSessionScreen>
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
+                // container: without it both ids merge into one wide node.
                 Semantics(
+                  container: true,
                   identifier: 'voice_skip',
                   child: TextButton(
                       onPressed: _c.skipVoicePrompt, child: const Text('Skip')),
                 ),
                 const SizedBox(width: 12),
                 Semantics(
+                  container: true,
                   identifier: 'voice_check_now',
                   child: FilledButton(
                       onPressed: _c.recording ? _voiceCheckIn : null,
