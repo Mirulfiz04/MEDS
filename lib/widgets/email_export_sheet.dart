@@ -62,25 +62,14 @@ class _EmailExportSheet extends StatefulWidget {
 }
 
 class _EmailExportSheetState extends State<_EmailExportSheet> {
-  final _formKey = GlobalKey<FormState>();
-  final _emailCtrl = TextEditingController();
-  final _messageCtrl = TextEditingController();
-
   bool _includePdf = true;
   bool _includeCsv = true;
   bool _sending = false;
   String? _statusText;
   String? _error;
 
-  static final _emailRe =
-      RegExp(r'^[\w.+-]+@([\w-]+\.)+[\w-]{2,}$', caseSensitive: false);
-
-  @override
-  void dispose() {
-    _emailCtrl.dispose();
-    _messageCtrl.dispose();
-    super.dispose();
-  }
+  /// The account's own address: the only one email can be sent to.
+  String get _myEmail => widget.myEmail?.trim() ?? '';
 
   List<String> get _formats =>
       [if (_includePdf) 'PDF', if (_includeCsv) 'CSV'];
@@ -97,13 +86,11 @@ class _EmailExportSheetState extends State<_EmailExportSheet> {
 
   Future<void> _send() async {
     setState(() => _error = null);
-    if (!(_formKey.currentState?.validate() ?? false)) return;
     if (!_includePdf && !_includeCsv) {
       setState(() => _error = 'Choose at least one format (PDF or CSV).');
       return;
     }
-    FocusScope.of(context).unfocus();
-    final recipient = _emailCtrl.text.trim();
+    final recipient = _myEmail;
     setState(() {
       _sending = true;
       _statusText = 'Preparing your files…';
@@ -117,8 +104,6 @@ class _EmailExportSheetState extends State<_EmailExportSheet> {
       setState(() => _statusText = 'Sending to $recipient…');
       await EmailExportService().send(
         toEmail: recipient,
-        subject: widget.subject,
-        message: _messageCtrl.text.trim(),
         files: files,
       );
       await _record('email', recipient);
@@ -153,7 +138,6 @@ class _EmailExportSheetState extends State<_EmailExportSheet> {
       setState(() => _error = 'Choose at least one format (PDF or CSV).');
       return;
     }
-    FocusScope.of(context).unfocus();
     setState(() {
       _sending = true;
       _statusText = 'Preparing your files…';
@@ -166,7 +150,6 @@ class _EmailExportSheetState extends State<_EmailExportSheet> {
       final result = await FileShareService().share(
         files,
         subject: widget.subject,
-        text: _messageCtrl.text.trim().isEmpty ? null : _messageCtrl.text.trim(),
       );
       if (result.status == ShareResultStatus.dismissed) {
         // User backed out of the share sheet — leave the sheet open.
@@ -207,170 +190,137 @@ class _EmailExportSheetState extends State<_EmailExportSheet> {
         ),
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
         child: SingleChildScrollView(
-          child: Form(
-            key: _formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    margin: const EdgeInsets.only(bottom: 14),
-                    decoration: BoxDecoration(
-                      color: MedsColors.mutedOf(context).withValues(alpha: .4),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 14),
+                  decoration: BoxDecoration(
+                    color: MedsColors.mutedOf(context).withValues(alpha: .4),
+                    borderRadius: BorderRadius.circular(2),
                   ),
                 ),
-                Row(children: [
-                  const Icon(Icons.mark_email_read_outlined,
-                      color: MedsColors.greenDark),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(widget.title,
-                        style: const TextStyle(
-                            fontSize: 18, fontWeight: FontWeight.bold)),
-                  ),
-                ]),
-                const SizedBox(height: 4),
-                Text(
-                  'Enter any email address. The data is sent from the MEDS '
-                  'server as a PDF report and/or a CSV spreadsheet.',
-                  style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13),
+              ),
+              Row(children: [
+                const Icon(Icons.mark_email_read_outlined,
+                    color: MedsColors.greenDark),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(widget.title,
+                      style: const TextStyle(
+                          fontSize: 18, fontWeight: FontWeight.bold)),
                 ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _emailCtrl,
-                  keyboardType: TextInputType.emailAddress,
-                  autofillHints: const [AutofillHints.email],
-                  enabled: !_sending,
-                  decoration: const InputDecoration(
-                    labelText: 'Recipient email',
-                    hintText: 'name@example.com',
-                    prefixIcon: Icon(Icons.alternate_email),
-                  ),
-                  validator: (v) {
-                    final s = (v ?? '').trim();
-                    if (s.isEmpty) return 'Enter an email address';
-                    if (!_emailRe.hasMatch(s)) return 'Enter a valid email address';
-                    return null;
-                  },
-                ),
-                if (widget.myEmail != null && widget.myEmail!.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: ActionChip(
-                      avatar: const Icon(Icons.person_outline, size: 18),
-                      label: Text('Send to me (${widget.myEmail})'),
-                      onPressed: _sending
-                          ? null
-                          : () => setState(() => _emailCtrl.text = widget.myEmail!),
-                    ),
-                  ),
-                ],
+              ]),
+              const SizedBox(height: 4),
+              Text(
+                'The MEDS server emails a PDF report and/or a CSV spreadsheet '
+                'to your account address. To send them to someone else, use '
+                'Share as file.',
+                style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13),
+              ),
+              const SizedBox(height: 8),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                leading: const Icon(Icons.alternate_email,
+                    color: MedsColors.greenDark),
+                title: const Text('Send to'),
+                subtitle: Text(_myEmail.isEmpty
+                    ? 'No email on this account'
+                    : _myEmail),
+              ),
+              const SizedBox(height: 4),
+              _FormatToggle(
+                icon: Icons.picture_as_pdf_outlined,
+                label: 'PDF report',
+                subtitle: 'Formatted, easy to read',
+                value: _includePdf,
+                onChanged: _sending
+                    ? null
+                    : (v) => setState(() => _includePdf = v),
+              ),
+              _FormatToggle(
+                icon: Icons.table_chart_outlined,
+                label: 'CSV spreadsheet',
+                subtitle: 'Raw rows for Excel / Sheets',
+                value: _includeCsv,
+                onChanged: _sending
+                    ? null
+                    : (v) => setState(() => _includeCsv = v),
+              ),
+              if (_error != null) ...[
                 const SizedBox(height: 12),
-                TextFormField(
-                  controller: _messageCtrl,
-                  enabled: !_sending,
-                  maxLines: 2,
-                  decoration: const InputDecoration(
-                    labelText: 'Message (optional)',
-                    hintText: 'Add a short note for the recipient',
-                    prefixIcon: Icon(Icons.notes_outlined),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: MedsColors.red.withValues(alpha: .1),
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                ),
-                const SizedBox(height: 12),
-                _FormatToggle(
-                  icon: Icons.picture_as_pdf_outlined,
-                  label: 'PDF report',
-                  subtitle: 'Formatted, easy to read',
-                  value: _includePdf,
-                  onChanged: _sending
-                      ? null
-                      : (v) => setState(() => _includePdf = v),
-                ),
-                _FormatToggle(
-                  icon: Icons.table_chart_outlined,
-                  label: 'CSV spreadsheet',
-                  subtitle: 'Raw rows for Excel / Sheets',
-                  value: _includeCsv,
-                  onChanged: _sending
-                      ? null
-                      : (v) => setState(() => _includeCsv = v),
-                ),
-                if (_error != null) ...[
-                  const SizedBox(height: 12),
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: MedsColors.red.withValues(alpha: .1),
-                      borderRadius: BorderRadius.circular(12),
+                  child: Row(children: [
+                    const Icon(Icons.error_outline,
+                        color: MedsColors.red, size: 20),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(_error!,
+                          style: const TextStyle(color: MedsColors.red)),
                     ),
-                    child: Row(children: [
-                      const Icon(Icons.error_outline,
-                          color: MedsColors.red, size: 20),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(_error!,
-                            style: const TextStyle(color: MedsColors.red)),
-                      ),
-                    ]),
-                  ),
-                ],
-                const SizedBox(height: 18),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    onPressed: _sending ? null : _send,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: MedsColors.greenDark,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                    ),
-                    icon: _sending
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: MedsLoader(
-                                strokeWidth: 2, color: Colors.white),
-                          )
-                        : const Icon(Icons.send_rounded),
-                    label: Text(_sending
-                        ? (_statusText ?? 'Sending…')
-                        : 'Send email'),
-                  ),
+                  ]),
                 ),
-                const SizedBox(height: 6),
-                Row(children: [
-                  const Expanded(child: Divider()),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: Text('or',
-                        style: TextStyle(
-                            color: MedsColors.mutedOf(context).withValues(alpha: .8),
-                            fontSize: 12)),
-                  ),
-                  const Expanded(child: Divider()),
-                ]),
-                const SizedBox(height: 6),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    onPressed: _sending ? null : _shareAsFile,
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: MedsColors.blue,
-                      side: const BorderSide(color: MedsColors.blue),
-                      padding: const EdgeInsets.symmetric(vertical: 13),
-                    ),
-                    icon: const Icon(Icons.ios_share_outlined),
-                    label: const Text('Share as file (works offline)'),
-                  ),
-                ),
-                const SizedBox(height: 4),
               ],
-            ),
+              const SizedBox(height: 18),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: _sending || _myEmail.isEmpty ? null : _send,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: MedsColors.greenDark,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
+                  icon: _sending
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: MedsLoader(
+                              strokeWidth: 2, color: Colors.white),
+                        )
+                      : const Icon(Icons.send_rounded),
+                  label: Text(_sending
+                      ? (_statusText ?? 'Sending…')
+                      : 'Send email'),
+                ),
+              ),
+              const SizedBox(height: 6),
+              Row(children: [
+                const Expanded(child: Divider()),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Text('or',
+                      style: TextStyle(
+                          color: MedsColors.mutedOf(context).withValues(alpha: .8),
+                          fontSize: 12)),
+                ),
+                const Expanded(child: Divider()),
+              ]),
+              const SizedBox(height: 6),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: _sending ? null : _shareAsFile,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: MedsColors.blue,
+                    side: const BorderSide(color: MedsColors.blue),
+                    padding: const EdgeInsets.symmetric(vertical: 13),
+                  ),
+                  icon: const Icon(Icons.ios_share_outlined),
+                  label: const Text('Share as file (works offline)'),
+                ),
+              ),
+              const SizedBox(height: 4),
+            ],
           ),
         ),
       ),
