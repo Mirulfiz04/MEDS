@@ -202,6 +202,11 @@ void addHeartRate(int bpm) {
 void processHeartRate(uint32_t irValue) {
   if (!isFingerDetected(irValue)) return;
 
+  // No accepted beat for a while: the pulse has moved, so start a new average.
+  if (rateCount >= 3 && millis() - lastGoodBeatTime > HR_TIMEOUT_MS) {
+    resetHeartRate();
+  }
+
   if (checkForBeat(irValue)) {
     long now = millis();
     if (lastBeat > 0) {
@@ -221,12 +226,11 @@ void processHeartRate(uint32_t irValue) {
 
         if (accept) {
           addHeartRate(bpm);
-          lastBeat = now;
         }
       }
-    } else {
-      lastBeat = now;
     }
+    // Every detected beat, or one rejected beat stretches every later interval.
+    lastBeat = now;
   }
 }
 
