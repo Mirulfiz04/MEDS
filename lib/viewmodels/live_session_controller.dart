@@ -303,8 +303,8 @@ class LiveSessionController extends ChangeNotifier {
         if (!_disposed) notifyListeners();
       });
       if (audio == null || _disposed) return null;
-      final result = _voice.classify(audio);
-      if (result.probabilities.isEmpty) return null;
+      final result = await _voice.classify(audio);
+      if (_disposed || result.probabilities.isEmpty) return null;
       onVoice(result);
       return result;
     } catch (e) {
