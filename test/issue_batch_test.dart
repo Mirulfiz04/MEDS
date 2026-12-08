@@ -52,10 +52,10 @@ void main() {
     final store = _FailingStore();
     final c = make(store: store)..beginForTest();
     c.onEmotion(er('Happy', 0.9), faceVisible: true);
-    await c.saveForTest();
-    await c.saveForTest();
+    await c.saveReadingForTest();
+    await c.saveReadingForTest();
     store.failing = false;
-    await c.saveForTest();
+    await c.saveReadingForTest();
 
     expect(c.unsavedCount, 2);
     expect(c.savedCount, 1);
