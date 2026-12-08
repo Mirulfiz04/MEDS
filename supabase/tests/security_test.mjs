@@ -156,6 +156,25 @@ await assert.rejects(() => db.query(`select public.take_rate_limit('ai', 5)`));
 await db.exec(`reset role`);
 console.log("ok  signed-out (anon) callers cannot use the limiter");
 
+check(await take(A, "other", 5) === false, "rate limit refuses unknown kinds");
+n = (await db.query(`select count(*)::int c from public.rate_limit_events where kind = 'other'`)).rows[0].c;
+check(n === 0, "refused kinds store nothing");
+const many = [];
+for (let i = 0; i < 12; i++) many.push(await take(C, "email", 1000000));
+check(many.filter(Boolean).length === 10, "rate limit maximum is capped on the server");
+
+// --- review note ------------------------------------------------------------
+const sN = (await as(A, `insert into public.detection_sessions (user_id, review_note) values ($1, 'mine') returning session_id`, [A])).rows[0].session_id;
+const note = () => one(`select review_note, flagged_for_review, ai_summary_status, notes from public.detection_sessions where session_id = '${sN}'`);
+check((await note()).review_note === null, "user cannot set a review note on insert");
+await as(B, `update public.detection_sessions set review_note = 'follow up' where session_id = $1`, [sN]);
+await as(A, `update public.detection_sessions set review_note = '', flagged_for_review = true,
+  ai_summary_status = 'completed', notes = 'n' where session_id = $1`, [sN]);
+const s = await note();
+check(s.review_note === "follow up", "user cannot change the admin's review note");
+check(s.flagged_for_review === true && s.ai_summary_status === "completed" && s.notes === "n",
+  "the user's normal session saves still work");
+
 // --- 6. admin delete still works, only for admins ---------------------------
 await rejects(A, `select public.admin_delete_user('${C}')`, "non-admin cannot delete users");
 await as(B, `select public.admin_delete_user($1)`, [C]);

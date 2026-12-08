@@ -189,6 +189,26 @@ create policy "avatars_delete_own" on storage.objects for delete
     and (storage.foldername(name))[1] = (select auth.uid())::text);
 
 
+-- review_note is written by admins only; other saves keep the stored value.
+create or replace function public.guard_session_fields()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+  if auth.uid() is not null and not public.is_admin() then
+    new.review_note := case when tg_op = 'UPDATE' then old.review_note end;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists sessions_guard_fields on public.detection_sessions;
+create trigger sessions_guard_fields
+  before insert or update on public.detection_sessions
+  for each row execute function public.guard_session_fields();
+
+
 -- 4. INDEXES FOR THE APP'S REAL QUERIES -----------------------
 -- Each one matches a "filter + newest first" query in the app, so Postgres
 -- reads only the rows it returns instead of scanning + sorting the table.
@@ -244,9 +264,11 @@ declare
   uid  uuid := auth.uid();
   used int;
 begin
-  if uid is null then
+  if uid is null or kind is null or kind not in ('ai', 'email') then
     return false;
   end if;
+  -- Callers may ask for less, never more (same numbers as the Edge Functions).
+  max_per_hour := least(max_per_hour, case kind when 'ai' then 30 else 10 end);
   -- One user's calls run one at a time, so the count can't be raced.
   perform pg_advisory_xact_lock(hashtext(uid::text || ':' || kind));
   -- Keep the table small: drop this user's entries older than a day.
