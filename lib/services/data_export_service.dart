@@ -331,7 +331,7 @@ class DataExportService {
     final topEmotion = counts.entries.isEmpty
         ? '—'
         : counts.entries.reduce((a, b) => a.value >= b.value ? a : b).key;
-    final validHr = readings.where((r) => r.hr > 0).map((r) => r.hr).toList();
+    final validHr = readings.where((r) => r.hasUsableHr).map((r) => r.hr).toList();
     final avgHr = validHr.isEmpty
         ? '—'
         : '${(validHr.reduce((a, b) => a + b) / validHr.length).round()} bpm';

@@ -81,7 +81,7 @@ class RealDeviceCheckService implements DeviceCheckService {
           .fetchReading();
       final processed = SensorFilter().process(raw);
       final q = processed.sensorQuality;
-      final noFinger = raw.status == 'no_finger' || q == 'NO FINGER';
+      final noFinger = q == 'NO FINGER'; // SensorFilter maps every no-finger status
       return (
         connection: SensorConnection.connected,
         finger: noFinger ? FingerDetection.notDetected : FingerDetection.detected,

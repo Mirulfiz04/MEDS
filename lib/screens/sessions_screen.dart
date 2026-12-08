@@ -6,6 +6,7 @@ import '../services/supabase_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/session_ai_summary_card.dart';
 import '../widgets/ui_kit.dart';
+import '../widgets/meds_loader.dart';
 
 class SessionsScreen extends StatefulWidget {
   const SessionsScreen({super.key});
@@ -50,7 +51,7 @@ class _SessionsScreenState extends State<SessionsScreen> {
         ],
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: Color(0xFF00DC64)))
+          ? const Center(child: MedsLoader(color: Color(0xFF00DC64)))
           : _sessions.isEmpty
               ? const EmptyState(
                   icon: Icons.event_note_outlined,
@@ -220,7 +221,7 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Session details')),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: Color(0xFF00DC64)))
+          ? const Center(child: MedsLoader(color: Color(0xFF00DC64)))
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
@@ -279,7 +280,7 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
                         title: Text(
                             '${r.emotion}  ·  ${r.confidence.toStringAsFixed(0)}%'),
                         subtitle: Text(
-                          'HR ${r.hr > 0 ? '${r.hr} bpm' : '—'}   SpO2 ${r.spo2 > 0 ? '${r.spo2}%' : '—'}',
+                          'HR ${r.hasUsableHr ? '${r.hr} bpm' : '—'}   SpO2 ${r.spo2 > 0 ? '${r.spo2}%' : '—'}',
                           style: const TextStyle(fontSize: 11),
                         ),
                         trailing: Text(
@@ -387,7 +388,7 @@ class _SessionDetailLoaderScreenState extends State<SessionDetailLoaderScreen> {
     }
     if (_session == null) {
       return const Scaffold(
-        body: Center(child: CircularProgressIndicator(color: Color(0xFF00DC64))),
+        body: Center(child: MedsLoader(color: Color(0xFF00DC64))),
       );
     }
     return SessionDetailScreen(

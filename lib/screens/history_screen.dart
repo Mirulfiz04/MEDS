@@ -15,6 +15,7 @@ import '../widgets/ui_kit.dart';
 import 'notifications_screen.dart';
 import 'session_details_page.dart';
 import 'session_readiness_screen.dart';
+import '../widgets/meds_loader.dart';
 
 const Color _accent = Color(0xFF6A5AE0);
 
@@ -451,7 +452,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
         children: const [
           SizedBox(
             height: 320,
-            child: Center(child: CircularProgressIndicator(color: _accent)),
+            child: Center(child: MedsLoader(color: _accent)),
           ),
         ],
       );
@@ -546,7 +547,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       child: SizedBox(
                           height: 22,
                           width: 22,
-                          child: CircularProgressIndicator(
+                          child: MedsLoader(
                               strokeWidth: 2, color: _accent))),
                 )
               : const SizedBox(height: 8);

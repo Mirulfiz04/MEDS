@@ -48,7 +48,7 @@ class HistorySummaryCard extends StatelessWidget {
               label: 'Most Frequent',
               value: summary.topEmotion,
               sub: summary.topEmotionPercent > 0
-                  ? '${summary.topEmotionPercent}% of time'
+                  ? '${summary.topEmotionPercent}% of sessions'
                   : '—',
               small: true,
             ),

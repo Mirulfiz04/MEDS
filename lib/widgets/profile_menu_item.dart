@@ -31,8 +31,7 @@ class ProfileMenuItem extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Semantics(
-        button: true,
-        label: title,
+        button: true, // the label is the title Text below
         child: AppCard(
           onTap: onTap,
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),

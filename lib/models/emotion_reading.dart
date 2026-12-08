@@ -27,6 +27,17 @@ class EmotionReading {
     this.sessionId,
   });
 
+  /// The one rule for whether a stored heart rate is a real measurement.
+  bool get hasUsableHr => hr > 0 && _hrQualities.contains(sensorQuality);
+
+  static const _hrQualities = {'GOOD', 'HOLDING HR'};
+
+  /// What to save: values left over from an earlier reading become 0.
+  static ({int hr, int spo2}) storable(int hr, int spo2, String quality) => (
+        hr: _hrQualities.contains(quality) ? hr : 0,
+        spo2: quality == 'DISCONNECTED' || quality == 'NO FINGER' ? 0 : spo2,
+      );
+
   factory EmotionReading.fromJson(Map<String, dynamic> json) {
     return EmotionReading(
       id: json['id'] as int,

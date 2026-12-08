@@ -4,6 +4,7 @@ import '../main.dart';
 import '../services/auth_service.dart';
 import '../theme/app_theme.dart';
 import 'admin/admin_shell.dart';
+import '../widgets/meds_loader.dart';
 
 /// After sign-in, loads the user's profile and routes to the correct app:
 /// the admin panel for `role = 'admin'`, a blocked notice for disabled
@@ -50,7 +51,7 @@ class _RoleRouterState extends State<RoleRouter> {
   Widget build(BuildContext context) {
     if (_loading) {
       return const Scaffold(
-        body: Center(child: CircularProgressIndicator(color: medsGreen)),
+        body: Center(child: MedsLoader(color: medsGreen)),
       );
     }
     // An administrator can disable an account by blocking OR deactivating it;

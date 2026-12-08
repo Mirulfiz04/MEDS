@@ -4,7 +4,8 @@
 #   1. flutter         -> analyze + all tests in test/
 #   2. python          -> the training-script self-checks in training/test_*.py
 #   3. edge-functions  -> type-checks the Supabase Edge Functions
-#   The three run in parallel. If any fails, the PR shows a red X.
+#   database        -> the Supabase access rules, tested in an in-memory Postgres (supabase/tests)
+#   They run in parallel. If any fails, the PR shows a red X.
 #   ios-build -> (experimental) compiles the iOS app on a macOS runner; never fails the run.
 #
 # CD (Continuous Delivery) - only after a push to main, and only if CI is green:
@@ -65,6 +66,23 @@ jobs:
           deno-version: v2.x
       - run: deno check supabase/functions/*/index.ts
 
+  # Runs the supabase_setup*.sql files in an in-memory Postgres (PGlite, no Docker) and checks the access rules.
+  database:
+    name: Supabase database (security tests)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: supabase/tests
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: supabase/tests/package-lock.json
+      - run: npm ci
+      - run: npm test
+
   # Experimental: a compile check on a macOS runner (free on public repos). A red
   # X here does NOT fail the run; delete `continue-on-error` once it is green.
   ios-build:
@@ -80,6 +98,7 @@ jobs:
           cache: true
       # shortcut: the repo has no ios/ folder, so one is generated here only to prove the Dart code and plugins compile (no camera/mic permission strings, no signing); commit a real ios/ folder before shipping to an iPhone.
       - run: flutter create --platforms=ios --project-name meds_flutter_no_python .
+      - run: sh tool/ios_icon.sh
       # google_mlkit_face_detection needs iOS 15.5+.
       - run: sed -i '' "s/^# platform :ios, .*/platform :ios, '15.5'/" ios/Podfile
       - run: flutter build ios --release --no-codesign
@@ -88,7 +107,7 @@ jobs:
   android-apk:
     name: Build Android APK + AAB
     if: github.event_name == 'push'
-    needs: [flutter, python, edge-functions]
+    needs: [flutter, python, edge-functions, database]
     runs-on: ubuntu-latest
     permissions:
       contents: write # create the GitHub Release on v* tags
@@ -148,7 +167,7 @@ jobs:
   deploy-functions:
     name: Deploy Supabase Edge Functions
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' # not on v* tags
-    needs: [flutter, python, edge-functions]
+    needs: [flutter, python, edge-functions, database]
     runs-on: ubuntu-latest
     env:
       # Repo Settings -> Secrets and variables -> Actions. Never put the token in this file.

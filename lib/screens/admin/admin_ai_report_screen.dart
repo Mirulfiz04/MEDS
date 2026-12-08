@@ -8,6 +8,7 @@ import '../../services/ai_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/insight_bullets.dart';
 import '../../widgets/ui_kit.dart';
+import '../../widgets/meds_loader.dart';
 
 /// Admin "Detailed AI Report": turns the platform's aggregated statistics into
 /// a written, shareable report (executive summary, emotional climate,
@@ -168,7 +169,7 @@ ${contributors.isEmpty ? '  - none' : contributors}
       ),
       body: _loading && _stats == null
           ? const Center(
-              child: CircularProgressIndicator(color: MedsColors.purple))
+              child: MedsLoader(color: MedsColors.purple))
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
@@ -246,7 +247,7 @@ ${contributors.isEmpty ? '  - none' : contributors}
               padding: EdgeInsets.symmetric(vertical: 24),
               child: Center(
                 child: Column(children: [
-                  CircularProgressIndicator(color: MedsColors.purple),
+                  MedsLoader(color: MedsColors.purple),
                   SizedBox(height: 12),
                   Text('Writing the report…',
                       style: TextStyle(color: MedsColors.muted, fontSize: 13)),

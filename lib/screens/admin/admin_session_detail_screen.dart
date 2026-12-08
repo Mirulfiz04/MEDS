@@ -14,6 +14,7 @@ import '../../widgets/admin/hr_trend_chart.dart';
 import '../../widgets/admin/monitor_session_card.dart' show sessionStatusColor;
 import '../../widgets/ui_kit.dart';
 import '../emotion_analytics_screen.dart';
+import '../../widgets/meds_loader.dart';
 
 /// Admin "Session Details" — a rich, read-only view of one monitoring session.
 /// Opened (pushed) from Monitor Sessions / the dashboard / insights. Distinct
@@ -225,7 +226,7 @@ class _AdminSessionDetailScreenState extends State<AdminSessionDetailScreen> {
                             const Padding(
                               padding: EdgeInsets.symmetric(vertical: 50),
                               child: Center(
-                                  child: CircularProgressIndicator(
+                                  child: MedsLoader(
                                       color: MedsColors.purple)),
                             )
                           else ...[

@@ -607,6 +607,15 @@ class _LiveSessionScreenState extends State<LiveSessionScreen>
                 style:
                     const TextStyle(color: MedsColors.muted, fontSize: 11)),
           ),
+          if (_c.unsavedCount > 0)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                  '${_c.unsavedCount} reading(s) not saved. Check your '
+                  'connection.',
+                  style:
+                      const TextStyle(color: MedsColors.red, fontSize: 11)),
+            ),
         ],
       ),
     );

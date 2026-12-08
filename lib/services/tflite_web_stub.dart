@@ -7,7 +7,18 @@ class Interpreter {
   static Future<Interpreter> fromAsset(String asset) async =>
       throw UnsupportedError('The voice check-in is available in the Android app.');
 
-  void run(Object input, Object output) {}
+  int get address => 0;
 
   void close() {}
+}
+
+class IsolateInterpreter {
+  IsolateInterpreter._();
+
+  static Future<IsolateInterpreter> create({required int address}) async =>
+      throw UnsupportedError('The voice check-in is available in the Android app.');
+
+  Future<void> run(Object input, Object output) async {}
+
+  Future<void> close() async {}
 }

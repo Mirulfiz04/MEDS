@@ -9,6 +9,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/admin/user_badges.dart';
 import '../../widgets/ui_kit.dart';
 import '../emotion_analytics_screen.dart';
+import '../../widgets/meds_loader.dart';
 
 /// Read-only profile + activity summary for one user. Never shows passwords or
 /// raw authentication data — only profile fields and aggregated session stats.
@@ -78,7 +79,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
                 padding: EdgeInsets.symmetric(vertical: 40),
                 child: Center(
                     child:
-                        CircularProgressIndicator(color: MedsColors.purple)),
+                        MedsLoader(color: MedsColors.purple)),
               )
             else ...[
               _statsGrid(_stats ?? UserDetailStats.empty),
