@@ -204,11 +204,11 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
   }
 
   MapEntry<String, int>? get _dominant {
-    if (_readings.isEmpty) return null;
     final counts = <String, int>{};
-    for (final r in _readings) {
+    for (final r in _readings.where((r) => r.hasEmotion)) {
       counts[r.emotion] = (counts[r.emotion] ?? 0) + 1;
     }
+    if (counts.isEmpty) return null;
     return counts.entries.reduce((a, b) => a.value >= b.value ? a : b);
   }
 

@@ -378,16 +378,17 @@ class _Bucket {
   int get total => readings.length;
 
   int get positivity {
-    if (readings.isEmpty) return 0;
+    final emotional = readings.where((r) => r.hasEmotion).length;
+    if (emotional == 0) return 0;
     final pos = readings
         .where((r) => _AdminAiTrendsScreenState._positive.contains(r.emotion))
         .length;
-    return (pos / total * 100).round();
+    return (pos / emotional * 100).round();
   }
 
   String get dominant {
     final counts = <String, int>{};
-    for (final r in readings) {
+    for (final r in readings.where((r) => r.hasEmotion)) {
       counts[r.emotion] = (counts[r.emotion] ?? 0) + 1;
     }
     if (counts.isEmpty) return '—';

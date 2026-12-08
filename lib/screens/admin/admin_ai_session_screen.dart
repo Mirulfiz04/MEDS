@@ -82,11 +82,11 @@ class _AdminAiSessionScreenState extends State<AdminAiSessionScreen> {
   }
 
   String? _dominant(List<EmotionReading> rs) {
-    if (rs.isEmpty) return null;
     final counts = <String, int>{};
-    for (final r in rs) {
+    for (final r in rs.where((r) => r.hasEmotion)) {
       counts[r.emotion] = (counts[r.emotion] ?? 0) + 1;
     }
+    if (counts.isEmpty) return null;
     return counts.entries.reduce((a, b) => a.value >= b.value ? a : b).key;
   }
 

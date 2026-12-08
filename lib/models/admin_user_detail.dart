@@ -44,7 +44,7 @@ class UserDetailStats {
         hr.isEmpty ? 0 : (hr.reduce((a, b) => a + b) / hr.length).round();
 
     final counts = <String, int>{};
-    for (final r in readings) {
+    for (final r in readings.where((r) => r.hasEmotion)) {
       counts[r.emotion] = (counts[r.emotion] ?? 0) + 1;
     }
     final dominant = counts.isEmpty
