@@ -203,13 +203,16 @@ void main() {
       expect(a.cameraQuality, '—');
     });
 
-    test('with the camera on, nothing is saved before the first face', () async {
-      // Admin, insights and export don't skip empty-emotion rows yet.
+    test('with the camera on, heart rate is still saved while there is no face',
+        () async {
       final store = FakeStore();
       final c = live(store, face: true, hr: true);
+      await c.saveReadingForTest(); // no face, no heart rate: nothing to keep
+      expect(store.readings, isEmpty);
+
       c.onSensor(sr(78, 'GOOD'));
       await c.saveReadingForTest();
-      expect(store.readings, isEmpty);
+      expect(store.readings, [EmotionReading.noEmotion]);
     });
 
     test('closing a session that never loaded a model does not throw', () {

@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:meds_flutter_no_python/theme/app_theme.dart';
+import 'package:meds_flutter_no_python/models/emotion_result.dart';
 import 'package:meds_flutter_no_python/models/session_readiness.dart';
+import 'package:meds_flutter_no_python/services/baseline_emotion_probe.dart';
 import 'package:meds_flutter_no_python/services/baseline_history_service.dart';
 import 'package:meds_flutter_no_python/services/baseline_measurement_service.dart';
 import 'package:meds_flutter_no_python/services/device_check_service.dart';
@@ -289,4 +293,67 @@ void main() {
     expect(c.state.voiceTest, VoiceTest.tooQuiet);
     expect(c.canStart, isTrue);
   });
+
+  test('a face is reported only when the camera really sees one', () async {
+    // A clear face, no face, and a face below the live screen's confidence floor.
+    for (final (confidence, seen) in [(90.0, true), (null, false), (20.0, false)]) {
+      final probe = _FaceProbe(confidence);
+      final c = SessionReadinessController(
+        deviceService: MockDeviceCheckService(),
+        baselineService: const MockBaselineMeasurementService(),
+        emotionProbe: probe,
+      );
+      await fullyReady(c);
+      expect(c.state.faceVisible, seen);
+      expect(c.state.faceWarning, !seen);
+      expect(c.canStart, isTrue); // a warning, never a block
+      expect(probe.open, isFalse);
+    }
+  });
+
+  test('releasing the camera waits for the face check to let go', () async {
+    final gate = Completer<void>();
+    final probe = _FaceProbe(null, gate: gate.future);
+    final c = SessionReadinessController(
+      deviceService: MockDeviceCheckService(),
+      baselineService: const MockBaselineMeasurementService(),
+      emotionProbe: probe,
+    );
+    final checks = c.runChecks();
+    while (probe.samples == 0) {
+      await pumpEventQueue();
+    }
+    final release = c.releaseCamera();
+    gate.complete();
+    await release;
+    expect(probe.open, isFalse);
+    expect(probe.samples, 1); // it gave up instead of looking again
+    await checks;
+    expect(probe.open, isFalse);
+  });
+}
+
+class _FaceProbe implements BaselineEmotionProbe {
+  _FaceProbe(this.confidence, {this.gate});
+  final double? confidence; // null: no face found
+  final Future<void>? gate;
+  bool open = false;
+  int samples = 0;
+
+  @override
+  Future<void> start() async => open = true;
+  @override
+  Future<EmotionResult?> sample() async {
+    samples++;
+    await gate;
+    final c = confidence;
+    return c == null
+        ? null
+        : EmotionResult(label: 'Neutral', confidence: c, probabilities: [1]);
+  }
+
+  @override
+  Future<void> stop() async => open = false;
+  @override
+  Future<void> dispose() async => open = false;
 }

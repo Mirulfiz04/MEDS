@@ -101,6 +101,8 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
   Future<void> _onStartPressed() async {
     final s = _c.state;
     final warnings = <String>[
+      if (s.faceWarning)
+        'No face was seen, so no emotion is read until your face is in view.',
       if (s.signalQualityWarning)
         'Heart-rate signal is poor, so BPM readings may be less accurate.',
       if (s.baselineWarning)
@@ -122,8 +124,8 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
           content: Text(
             'You can still start the session — these are warnings only:\n\n'
             '${warnings.map((w) => '•  $w').join('\n\n')}\n\n'
-            'This is normal on the emulator. Adjust your finger and re-check for '
-            'a cleaner reading, or start anyway.',
+            'This is normal on the emulator. Fix what you can and check again, '
+            'or start anyway.',
           ),
           actions: [
             TextButton(
@@ -189,8 +191,8 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
             'once your finger is on the sensor, and the camera checks you look '
             'calm so your resting heart rate is accurate. Fix any red items, '
             'complete the checklist, then tap Start Session.\n\nAmber items '
-            '(poor signal, an elevated or not-calm baseline, AI or internet '
-            'offline) are warnings only — they won\'t stop you, and your AI '
+            '(no face seen, poor signal, an elevated or not-calm baseline, AI '
+            'or internet offline) are warnings only — they won\'t stop you, and your AI '
             'summary is generated later.\n\nUnder Session options, choose what '
             'this session uses: face, heart rate, voice or any mix (at least '
             'one). Only what you choose is checked. If you turn on voice '
@@ -516,6 +518,10 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
           icon: Icons.center_focus_weak,
           label: 'Face Visibility',
           view: ReadinessView.faceVisibility(s.faceVisibility),
+          actionLabel: s.faceWarning && s.cameraConnected
+              ? 'Look for Face'
+              : null,
+          onAction: _c.retryCamera,
         ),
       ],
     );

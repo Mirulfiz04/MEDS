@@ -144,6 +144,11 @@ class SessionReadiness {
   bool get internetAvailable => internet == NetStatus.online;
   bool get aiServiceAvailable => aiService == AiStatus.available;
 
+  /// The camera looked and saw no face. The session can still start: a face can
+  /// come into view later, and the emulator never has one.
+  bool get faceWarning =>
+      useCamera && faceVisibility == FaceVisibility.notVisible;
+
   /// Poor signal no longer blocks the session (it's common on the emulator and
   /// on a briefly unstable real sensor) — it's surfaced as a warning instead, so
   /// the user can choose to continue.
@@ -230,8 +235,7 @@ class SessionReadiness {
   /// Every device check of the chosen signals; at least one must be chosen.
   bool get _devicesReady =>
       (useCamera || useSensor || useVoice) &&
-      (!useCamera ||
-          (cameraPermissionReady && cameraConnected && faceVisible)) &&
+      (!useCamera || (cameraPermissionReady && cameraConnected)) &&
       (!useSensor || _sensorReady) &&
       (!useVoice || voiceReady) &&
       storageReady;
@@ -306,8 +310,8 @@ abstract final class ReadinessView {
         FaceVisibility.detected => (text: 'Face Detected', level: CheckLevel.ok, message: null),
         FaceVisibility.notVisible => (
             text: 'Face Not Visible',
-            level: CheckLevel.error,
-            message: 'Position your face inside the guide and ensure sufficient lighting.'
+            level: CheckLevel.warn,
+            message: 'Hold the phone so your face is in view, with enough light.'
           ),
         FaceVisibility.poorLighting => (
             text: 'Poor Lighting',

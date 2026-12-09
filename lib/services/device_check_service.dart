@@ -44,10 +44,9 @@ abstract class DeviceCheckService {
   Future<bool> testVoice({void Function(double level)? onLevel});
 }
 
-/// Real checks using the existing services. Note: true camera-permission and
-/// live face detection require a running camera + classifier (done during the
-/// live session); here camera availability is inferred from [cameras] and face
-/// visibility is assumed ready — replace with a real preview check later.
+/// Real checks using the existing services. Camera availability is inferred
+/// from [cameras]. Whether a face is visible needs a running camera and the
+/// classifier, so the readiness controller checks that itself.
 class RealDeviceCheckService implements DeviceCheckService {
   final List<CameraDescription> cameras;
   RealDeviceCheckService(this.cameras);
@@ -70,7 +69,7 @@ class RealDeviceCheckService implements DeviceCheckService {
       permission: allowed ? CameraPermission.granted : CameraPermission.denied,
       connection:
           hasCamera ? CameraConnection.connected : CameraConnection.unavailable,
-      face: hasCamera ? FaceVisibility.detected : FaceVisibility.notVisible,
+      face: FaceVisibility.notVisible, // until the controller has looked
     );
   }
 
