@@ -126,11 +126,15 @@ class SessionSummaryCard extends StatelessWidget {
         children: [
           Icon(icon, color: _accent, size: 18),
           const SizedBox(height: 4),
-          Text(value,
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+          // Four cells share a phone's width: shrink "15 Nov 2026" or
+          // "10:40:41 AM" to fit rather than cutting it off (#82).
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(value,
+                maxLines: 1,
+                style:
+                    const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+          ),
           Text(label,
               style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
         ],

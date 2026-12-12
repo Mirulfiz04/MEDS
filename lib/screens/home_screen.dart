@@ -852,7 +852,7 @@ class _OverviewGrid extends StatelessWidget {
           child: _StatCard(
             icon: Icons.mood,
             color: MedsColors.greenDark,
-            label: 'Most Frequent Emotion',
+            label: 'Top Emotion',
             value: topEmotion ?? '--',
             small: true,
           ),
@@ -862,7 +862,7 @@ class _OverviewGrid extends StatelessWidget {
           child: _StatCard(
             icon: Icons.speed,
             color: MedsColors.amber,
-            label: 'Stress Level (Avg.)',
+            label: 'Avg. Stress',
             value: avgStress != null ? stressLevelOfIndex(avgStress!) : '--',
             small: true,
           ),
