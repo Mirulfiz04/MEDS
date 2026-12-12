@@ -194,11 +194,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   // Two-tone title, like the login screen.
                   Text.rich(
                     TextSpan(
-                      children: const [
+                      children: [
                         TextSpan(text: 'Create Your '),
                         TextSpan(
                           text: 'Account',
-                          style: TextStyle(color: _accent),
+                          style: TextStyle(color: Theme.of(context).colorScheme.primary),
                         ),
                       ],
                     ),
@@ -447,7 +447,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       Text('Already have an account?',
                           style: TextStyle(color: MedsColors.mutedOf(context))),
                       TextButton(
-                        style: TextButton.styleFrom(foregroundColor: _accent),
+                        style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.primary),
                         onPressed:
                             _loading ? null : () => Navigator.of(context).pop(),
                         child: const Text('Login'),

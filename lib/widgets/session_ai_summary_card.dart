@@ -135,7 +135,7 @@ class _SessionAiSummaryCardState extends State<SessionAiSummaryCard> {
                 : _error == null || _error!.contains('Exception')
                     ? 'AI insight could not be generated. Please try again.'
                     : _error!,
-            style: const TextStyle(color: MedsColors.red, fontSize: 13),
+            style: TextStyle(color: MedsColors.textOf(context, MedsColors.red), fontSize: 13),
           ),
           const SizedBox(height: 12),
           Align(

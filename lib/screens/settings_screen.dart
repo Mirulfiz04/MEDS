@@ -878,10 +878,10 @@ class _BleDebugPanelState extends State<_BleDebugPanel> {
           ),
           if (raw != null && !parses) ...[
             const SizedBox(height: 6),
-            const Text(
+            Text(
               '⚠ Frame is not valid JSON — likely MTU truncation. Check '
               'NimBLEDevice::setMTU(247) on the ESP32.',
-              style: TextStyle(fontSize: 12, color: MedsColors.red),
+              style: TextStyle(fontSize: 12, color: MedsColors.textOf(context, MedsColors.red)),
             ),
           ],
           Align(

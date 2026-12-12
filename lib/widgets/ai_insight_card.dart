@@ -211,7 +211,7 @@ class _AiInsightCardState extends State<AiInsightCard> {
                 onPressed: _generate,
                 icon: const Icon(Icons.refresh, size: 16),
                 label: const Text('Regenerate'),
-                style: TextButton.styleFrom(foregroundColor: _accent),
+                style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.primary),
               ),
             ),
           ] else ...[

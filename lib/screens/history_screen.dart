@@ -310,7 +310,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           onPressed: _selectAllVisible,
           icon: const Icon(Icons.done_all, size: 18),
           label: const Text('Select all'),
-          style: TextButton.styleFrom(foregroundColor: _accent),
+          style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.primary),
         ),
       ],
     );

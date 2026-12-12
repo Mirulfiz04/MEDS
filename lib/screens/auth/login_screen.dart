@@ -144,10 +144,10 @@ class _LoginScreenState extends State<LoginScreen> {
 
                     // Branded app title.
                     Text.rich(
-                      const TextSpan(
+                      TextSpan(
                         children: [
                           TextSpan(
-                              text: 'MEDS', style: TextStyle(color: _accent)),
+                              text: 'MEDS', style: TextStyle(color: Theme.of(context).colorScheme.primary)),
                         ],
                       ),
                       textAlign: TextAlign.center,
@@ -256,7 +256,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             alignment: Alignment.centerRight,
                             child: TextButton(
                               style: TextButton.styleFrom(
-                                foregroundColor: _accent,
+                                foregroundColor: Theme.of(context).colorScheme.primary,
                                 padding: EdgeInsets.zero,
                                 minimumSize: const Size(0, 0),
                                 tapTargetSize:
@@ -322,7 +322,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                         ),
                                       ),
                               style: OutlinedButton.styleFrom(
-                                foregroundColor: _accent,
+                                foregroundColor: Theme.of(context).colorScheme.primary,
                                 side: BorderSide(
                                     color: _accent.withValues(alpha: 0.5)),
                                 padding:

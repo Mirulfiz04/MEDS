@@ -37,7 +37,7 @@ class RecentReadingsCard extends StatelessWidget {
               TextButton(
                 onPressed: onViewFullLogs,
                 style: TextButton.styleFrom(
-                    foregroundColor: _accent,
+                    foregroundColor: Theme.of(context).colorScheme.primary,
                     padding: EdgeInsets.zero,
                     minimumSize: const Size(0, 0),
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap),

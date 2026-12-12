@@ -146,11 +146,11 @@ class _AdminAddUserScreenState extends State<AdminAddUserScreen> {
                 onChanged: (v) => setState(() => _role = v ?? _role),
               ),
               if (_role == 'admin')
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(top: 6, left: 4),
                   child: Text(
                     'Admin accounts have full management access. Assign with care.',
-                    style: TextStyle(color: MedsColors.amber, fontSize: 12),
+                    style: TextStyle(color: MedsColors.textOf(context, MedsColors.amber), fontSize: 12),
                   ),
                 ),
               const SizedBox(height: 14),

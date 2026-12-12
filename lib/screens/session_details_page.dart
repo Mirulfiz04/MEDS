@@ -309,7 +309,7 @@ class _SessionDetailsPageState extends State<SessionDetailsPage> {
               child: OutlinedButton.icon(
                 onPressed: _copyReport,
                 style: OutlinedButton.styleFrom(
-                    foregroundColor: _accent,
+                    foregroundColor: Theme.of(context).colorScheme.primary,
                     padding: const EdgeInsets.symmetric(vertical: 12)),
                 icon: const Icon(Icons.ios_share, size: 18),
                 label: const Text('Export', style: TextStyle(fontSize: 12.5)),
@@ -320,7 +320,7 @@ class _SessionDetailsPageState extends State<SessionDetailsPage> {
               child: OutlinedButton.icon(
                 onPressed: _openFullLogs,
                 style: OutlinedButton.styleFrom(
-                    foregroundColor: _accent,
+                    foregroundColor: Theme.of(context).colorScheme.primary,
                     padding: const EdgeInsets.symmetric(vertical: 12)),
                 icon: const Icon(Icons.list_alt, size: 18),
                 label: const Text('Full Logs', style: TextStyle(fontSize: 12.5)),

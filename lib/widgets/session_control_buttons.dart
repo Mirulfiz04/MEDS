@@ -30,7 +30,7 @@ class SessionControlButtons extends StatelessWidget {
             child: OutlinedButton.icon(
               onPressed: busy ? null : onPauseResume,
               style: OutlinedButton.styleFrom(
-                foregroundColor: _accent,
+                foregroundColor: Theme.of(context).colorScheme.primary,
                 side: BorderSide(color: _accent.withValues(alpha: 0.5)),
                 padding: const EdgeInsets.symmetric(vertical: 15),
               ),

@@ -36,6 +36,31 @@ abstract final class MedsColors {
   static Color mutedOf(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark ? muted : mutedOnLight;
 
+  /// [c] as text: darker in the light theme, lighter in the dark one, so
+  /// status green, amber and red read at 4.5:1 (#66).
+  static Color textOf(BuildContext context, Color c) => readableOn(
+      Theme.of(context).brightness == Brightness.dark ? darkSurface : lightBg,
+      c);
+
+  /// [c] with its lightness moved away from [bg] until the contrast is at
+  /// least 4.5:1 (WCAG AA for text). A colour that already passes is kept.
+  static Color readableOn(Color bg, Color c) {
+    final step = bg.computeLuminance() < 0.5 ? 0.02 : -0.02;
+    var hsl = HSLColor.fromColor(c);
+    while (contrast(hsl.toColor(), bg) < 4.5 &&
+        hsl.lightness + step >= 0 &&
+        hsl.lightness + step <= 1) {
+      hsl = hsl.withLightness(hsl.lightness + step);
+    }
+    return hsl.toColor();
+  }
+
+  /// WCAG contrast ratio of two opaque colours, 1 to 21.
+  static double contrast(Color a, Color b) {
+    final la = a.computeLuminance(), lb = b.computeLuminance();
+    return la > lb ? (la + 0.05) / (lb + 0.05) : (lb + 0.05) / (la + 0.05);
+  }
+
   /// A cheerful gradient for hero headers and the primary action.
   static const heroGradient = LinearGradient(
     colors: [Color(0xFF00DC64), Color(0xFF00B488)],
