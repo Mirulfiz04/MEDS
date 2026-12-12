@@ -41,14 +41,22 @@ void main() {
         (tester) async {
       await _pump(
           tester,
-          SizedBox(height: 380, child: InsightsEmptyState.noSessions(() {})),
+          ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 380),
+              child: InsightsEmptyState.noSessions(() {})),
           scale);
       expect(tester.takeException(), isNull);
-      expect(find.text('Start New Session'), findsOneWidget);
       expect(_cutText(tester), isEmpty);
+      // The box grows with its content, so the button is not scrolled out of view.
+      final box = tester.getRect(find.byType(InsightsEmptyState));
+      final button = tester.getRect(find.ancestor(
+          of: find.text('Start New Session'),
+          matching: find.byWidgetPredicate((w) => w is ButtonStyleButton)));
+      expect(button.bottom, lessThanOrEqualTo(box.bottom));
     });
 
-    testWidgets('Session details date and times are not cut off at ${scale}x (#82)',
+    testWidgets(
+        'Session details date and times are not cut off at ${scale}x (#82)',
         (tester) async {
       final start = DateTime(2026, 11, 15, 10, 40, 41);
       await _pump(
@@ -65,6 +73,11 @@ void main() {
           scale);
       expect(tester.takeException(), isNull);
       expect(_cutText(tester), isEmpty);
+      // Not shrunk to fit either: #68 keeps text at 12 px or more.
+      expect(find.byType(FittedBox), findsNothing);
+      for (final t in ['15 Nov 2026', '10:40:41 AM', '10:52:46 AM']) {
+        expect(find.text(t), findsOneWidget);
+      }
     });
   }
 }

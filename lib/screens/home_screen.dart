@@ -911,7 +911,8 @@ class _StatCard extends StatelessWidget {
           ),
           const SizedBox(height: 7),
           SizedBox(
-            height: 28,
+            // Two label lines; grows with the text size so 130% is not clipped.
+            height: MediaQuery.textScalerOf(context).scale(28),
             child: Center(
               child: Text(
                 label,

@@ -14,7 +14,11 @@ const Color _accent = MedsColors.accent;
           icon: Icons.check_circle,
           label: 'Completed'
         ),
-      'active' => (color: MedsColors.greenDark, icon: Icons.sensors, label: 'Active'),
+      'active' => (
+          color: MedsColors.greenDark,
+          icon: Icons.sensors,
+          label: 'Active'
+        ),
       'cancelled' => (
           color: MedsColors.amber,
           icon: Icons.cancel,
@@ -76,22 +80,31 @@ class SessionSummaryCard extends StatelessWidget {
             ],
           ),
           const Divider(height: 24),
+          // Two rows of two: four cells in one row cut the date and times off
+          // on a phone (#82).
           Row(
             children: [
-              _cell(context, Icons.calendar_month, DateFormat('dd MMM yyyy').format(start),
-                  'Date'),
+              _cell(context, Icons.calendar_month,
+                  DateFormat('dd MMM yyyy').format(start), 'Date'),
               _div(context),
+              _cell(
+                  context,
+                  Icons.timer_outlined,
+                  '${dur.inMinutes}m ${dur.inSeconds.remainder(60)}s',
+                  'Duration'),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
               _cell(context, Icons.play_circle_outline,
                   DateFormat('h:mm:ss a').format(start), 'Started'),
               _div(context),
-              _cell(context, 
+              _cell(
+                  context,
                   Icons.stop_circle_outlined,
                   end != null ? DateFormat('h:mm:ss a').format(end) : '—',
                   'Ended'),
-              _div(context),
-              _cell(context, Icons.timer_outlined,
-                  '${dur.inMinutes}m ${dur.inSeconds.remainder(60)}s',
-                  'Duration'),
             ],
           ),
           const Divider(height: 24),
@@ -120,23 +133,22 @@ class SessionSummaryCard extends StatelessWidget {
       color: Theme.of(context).dividerColor,
       margin: const EdgeInsets.symmetric(horizontal: 4));
 
-  Widget _cell(BuildContext context, IconData icon, String value, String label) {
+  Widget _cell(
+      BuildContext context, IconData icon, String value, String label) {
     return Expanded(
       child: Column(
         children: [
           Icon(icon, color: _accent, size: 18),
           const SizedBox(height: 4),
-          // Four cells share a phone's width: shrink "15 Nov 2026" or
-          // "10:40:41 AM" to fit rather than cutting it off (#82).
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(value,
-                maxLines: 1,
-                style:
-                    const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
-          ),
+          Text(value,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style:
+                  const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
           Text(label,
-              style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
+              style:
+                  TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
         ],
       ),
     );
@@ -154,13 +166,15 @@ class SessionSummaryCard extends StatelessWidget {
             children: [
               Text(label,
                   style: TextStyle(
-                      color: MedsColors.mutedOf(context), fontSize: 12, letterSpacing: 1)),
+                      color: MedsColors.mutedOf(context),
+                      fontSize: 12,
+                      letterSpacing: 1)),
               const SizedBox(height: 2),
               Text(value,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style:
-                      const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w600, fontSize: 13)),
             ],
           ),
         ),
