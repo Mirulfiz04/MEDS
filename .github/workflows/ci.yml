@@ -6,7 +6,8 @@
 #   3. edge-functions  -> type-checks the Supabase Edge Functions
 #   database        -> the Supabase access rules, tested in an in-memory Postgres (supabase/tests)
 #   They run in parallel. If any fails, the PR shows a red X.
-#   ios-build -> (experimental) compiles the iOS app on a macOS runner; never fails the run.
+#   ios-build -> compiles the iOS app on a macOS runner. It does not fail the run, but it IS a
+#                required check for merging to main (branch protection).
 #
 # CD (Continuous Delivery) - only after a push to main, and only if CI is green:
 #   4. android-apk     -> builds the release APK + AAB (run page); on a v* tag also a GitHub Release
@@ -102,6 +103,12 @@ jobs:
       - run: sh tool/ios_permissions.sh
       # google_mlkit_face_detection needs iOS 15.5+.
       - run: sed -i '' "s/^# platform :ios, .*/platform :ios, '15.5'/" ios/Podfile
+      # This check is required to merge, and the CocoaPods CDN sometimes fails a
+      # download ("CDN: trunk Repo update failed"): retry only the pod download.
+      - run: flutter pub get
+      - name: pod install (up to 3 tries)
+        working-directory: ios
+        run: for i in 1 2 3; do pod install --repo-update && exit 0; echo "::warning::pod install try $i failed"; sleep 30; done; exit 1
       - run: flutter build ios --release --no-codesign
 
   # ---------------------------------------------------------------- CD
