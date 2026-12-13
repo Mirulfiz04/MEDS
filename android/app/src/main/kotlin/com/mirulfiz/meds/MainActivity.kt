@@ -1,4 +1,4 @@
-package com.example.meds_flutter_no_python
+package com.mirulfiz.meds
 
 import android.net.ConnectivityManager
 import android.net.Network

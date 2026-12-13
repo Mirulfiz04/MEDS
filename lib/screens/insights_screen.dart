@@ -17,8 +17,9 @@ import '../widgets/weekly_trend_chart.dart';
 import 'emotion_analytics_screen.dart';
 import 'notifications_screen.dart';
 import 'session_readiness_screen.dart';
+import '../widgets/meds_loader.dart';
 
-const Color _accent = Color(0xFF6A5AE0);
+const Color _accent = MedsColors.accent;
 
 /// The Insights tab: period filter, summary cards, weekly trend chart, emotion
 /// distribution, AI insight, weekly overview and emotional pattern.
@@ -76,8 +77,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
       lastDate: now,
     );
     if (range != null) {
-      _vm.setPeriod(InsightsPeriod.custom,
-          start: range.start, end: range.end);
+      _vm.setPeriod(InsightsPeriod.custom, start: range.start, end: range.end);
     }
   }
 
@@ -165,7 +165,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
           ),
         ),
         const SizedBox(width: 12),
-        const Expanded(
+        Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -173,7 +173,8 @@ class _InsightsScreenState extends State<InsightsScreen> {
                   style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
               SizedBox(height: 2),
               Text('Understand your emotions & wellness better.',
-                  style: TextStyle(color: MedsColors.muted, fontSize: 12.5)),
+                  style: TextStyle(
+                      color: MedsColors.mutedOf(context), fontSize: 12.5)),
             ],
           ),
         ),
@@ -263,7 +264,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
           ),
           child: Text(label,
               style: TextStyle(
-                  color: selected ? Colors.white : MedsColors.muted,
+                  color: selected ? Colors.white : MedsColors.mutedOf(context),
                   fontWeight: FontWeight.w600,
                   fontSize: 13)),
         ),
@@ -272,29 +273,32 @@ class _InsightsScreenState extends State<InsightsScreen> {
   }
 
   Widget _content() {
-    if (_vm.loading && _vm.data.validSessions == 0 && !_vm.hasAnyCompletedSession) {
+    if (_vm.loading &&
+        _vm.data.validSessions == 0 &&
+        !_vm.hasAnyCompletedSession) {
       return _scroll([
         const SizedBox(
-            height: 320,
-            child: Center(child: CircularProgressIndicator(color: _accent))),
+            height: 320, child: Center(child: MedsLoader(color: _accent))),
       ]);
     }
     if (_vm.error != null) {
       return _scroll([
-        SizedBox(height: 360, child: InsightsEmptyState.error(_vm.refresh)),
+        ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 360),
+            child: InsightsEmptyState.error(_vm.refresh)),
       ]);
     }
     if (!_vm.hasAnyCompletedSession) {
       return _scroll([
-        SizedBox(
-            height: 380,
+        ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 380),
             child: InsightsEmptyState.noSessions(_startSession)),
       ]);
     }
     if (!_vm.data.hasData) {
       return _scroll([
-        SizedBox(
-            height: 380,
+        ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 380),
             child: InsightsEmptyState.insufficient(_startSession)),
       ]);
     }
@@ -304,7 +308,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
       InsightsSummaryCards(data: data),
       const SizedBox(height: 8),
       Text('Based on ${data.validSessions} valid sessions',
-          style: const TextStyle(color: MedsColors.muted, fontSize: 11.5)),
+          style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
       const SizedBox(height: 16),
       WeeklyTrendChart(
         points: data.trend,
@@ -319,7 +323,8 @@ class _InsightsScreenState extends State<InsightsScreen> {
       const SizedBox(height: 16),
       InsightsAiCard(
         enough: data.enoughForInsight,
-        regenerateKey: '${_vm.period.name}:${data.validSessions}:${data.avgBpm}',
+        regenerateKey:
+            '${_vm.period.name}:${data.validSessions}:${data.avgBpm}',
         fetchReadings: () async => List<EmotionReading>.of(data.aiReadings),
       ),
       const SizedBox(height: 16),

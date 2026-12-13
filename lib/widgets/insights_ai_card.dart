@@ -5,8 +5,9 @@ import '../models/emotion_reading.dart';
 import '../services/ai_service.dart';
 import '../theme/app_theme.dart';
 import 'ui_kit.dart';
+import 'meds_loader.dart';
 
-const Color _accent = Color(0xFF6A5AE0);
+const Color _accent = MedsColors.accent;
 
 typedef InsightGenerator = Future<AiInsight> Function(List<EmotionReading>);
 
@@ -118,9 +119,9 @@ class _InsightsAiCardState extends State<InsightsAiCard> {
 
   Widget _content() {
     if (!widget.enough) {
-      return const Text(
+      return Text(
         'More completed sessions are required to generate a reliable insight.',
-        style: TextStyle(color: MedsColors.muted, fontSize: 13, height: 1.4),
+        style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13, height: 1.4),
       );
     }
     switch (_state) {
@@ -131,7 +132,7 @@ class _InsightsAiCardState extends State<InsightsAiCard> {
             SizedBox(
                 height: 18,
                 width: 18,
-                child: CircularProgressIndicator(strokeWidth: 2, color: _accent)),
+                child: MedsLoader(strokeWidth: 2, color: _accent)),
             SizedBox(width: 12),
             Expanded(child: Text('Generating your wellness insight…')),
           ]),
@@ -141,7 +142,7 @@ class _InsightsAiCardState extends State<InsightsAiCard> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(_error ?? 'Could not generate an insight.',
-                style: const TextStyle(color: MedsColors.red, fontSize: 13)),
+                style: TextStyle(color: MedsColors.textOf(context, MedsColors.red), fontSize: 13)),
             const SizedBox(height: 10),
             Align(
               alignment: Alignment.centerLeft,
@@ -169,7 +170,7 @@ class _InsightsAiCardState extends State<InsightsAiCard> {
                   TextButton.icon(
                     onPressed: _viewFull,
                     style: TextButton.styleFrom(
-                        foregroundColor: _accent, padding: EdgeInsets.zero),
+                        foregroundColor: Theme.of(context).colorScheme.primary, padding: EdgeInsets.zero),
                     icon: const Icon(Icons.open_in_full, size: 15),
                     label: const Text('View Full Insight'),
                   ),
@@ -208,7 +209,7 @@ class _FullInsightSheet extends StatelessWidget {
                 decoration: BoxDecoration(
                     color: color.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(20)),
-                child: Text('Stress level: ${insight.stressLevel}',
+                child: Text('AI estimate: ${insight.stressLevel} stress',
                     style: TextStyle(
                         color: color,
                         fontWeight: FontWeight.bold,
@@ -237,10 +238,10 @@ class _FullInsightSheet extends StatelessWidget {
                     ]),
                   )),
               const SizedBox(height: 12),
-              const Text(
+              Text(
                 'This is a wellness insight to support self-awareness — not a '
                 'medical diagnosis.',
-                style: TextStyle(color: MedsColors.muted, fontSize: 11),
+                style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12),
               ),
             ],
           ),

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show Platform;
 
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:permission_handler/permission_handler.dart';
 
@@ -14,7 +15,7 @@ import 'sensor_service.dart';
 /// Why this exists: with the Wi-Fi SoftAP transport the phone has to JOIN the
 /// ESP32 hotspot, which knocks it off the internet — hence the "mobile data on +
 /// Wi-Fi-pinned fetch" workaround. BLE runs alongside normal Wi-Fi, so the phone
-/// keeps its internet (Supabase + Gemini) AND reads the sensor at the same time.
+/// keeps its internet (Supabase + AI features) AND reads the sensor at the same time.
 ///
 /// It is a singleton because a BLE connection is stateful and long-lived: we
 /// scan + connect once, subscribe to the data characteristic, and cache the most
@@ -118,6 +119,7 @@ class BleSensorService implements SensorService {
 
     // Best-effort: turn the adapter on (Android only).
     if (FlutterBluePlus.adapterStateNow != BluetoothAdapterState.on &&
+        !kIsWeb &&
         Platform.isAndroid) {
       try {
         await FlutterBluePlus.turnOn();
@@ -143,7 +145,7 @@ class BleSensorService implements SensorService {
     _device = device;
 
     // Bigger MTU so the ~160-byte JSON frame fits in a single notification.
-    if (Platform.isAndroid) {
+    if (!kIsWeb && Platform.isAndroid) {
       try {
         await device.requestMtu(247);
       } catch (_) {/* non-fatal; firmware also keeps the payload small */}
@@ -152,6 +154,11 @@ class BleSensorService implements SensorService {
     await _subscribe(device);
   }
 
+  @visibleForTesting
+  static bool isOurSensor(
+          String platformName, String advName, String id, String? savedId) =>
+      platformName == deviceName || advName == deviceName || id == savedId;
+
   Future<BluetoothDevice?> _scanForDevice() async {
     final completer = Completer<BluetoothDevice?>();
     final savedId = sensorConfig.bleDeviceId;
@@ -159,18 +166,16 @@ class BleSensorService implements SensorService {
     final sub = FlutterBluePlus.scanResults.listen((results) {
       for (final r in results) {
         final adv = r.advertisementData;
-        final matches = r.device.platformName == deviceName ||
-            adv.advName == deviceName ||
-            (savedId != null && r.device.remoteId.str == savedId) ||
-            adv.serviceUuids.contains(serviceUuid);
+        final matches = isOurSensor(r.device.platformName, adv.advName,
+            r.device.remoteId.str, savedId);
         if (matches && !completer.isCompleted) {
           completer.complete(r.device);
         }
       }
     });
 
-    // Scan unfiltered and match in the callback: more robust than a
-    // service-UUID filter if the ESP32 puts the UUID in the scan response.
+    // Scan unfiltered and match by name or saved id: FFF0 is a vendor default
+    // on many cheap devices, so it doesn't identify ours.
     await FlutterBluePlus.startScan(timeout: _scanTimeout);
 
     return completer.future
@@ -222,7 +227,7 @@ class BleSensorService implements SensorService {
   }
 
   Future<void> _ensurePermissions() async {
-    if (!Platform.isAndroid) return;
+    if (kIsWeb || !Platform.isAndroid) return; // dart:io Platform throws on web
     final scan = await Permission.bluetoothScan.request();
     await Permission.bluetoothConnect.request();
     // bluetoothScan is only meaningful on Android 12+. If it isn't granted here

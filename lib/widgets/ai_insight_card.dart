@@ -6,6 +6,7 @@ import '../services/ai_service.dart';
 import '../services/insight_cache.dart';
 import '../theme/app_theme.dart';
 import 'ui_kit.dart';
+import 'meds_loader.dart';
 
 /// A self-contained card that generates and shows an AI wellness insight
 /// (summary, stress level, trend analysis, recommendations).
@@ -45,7 +46,7 @@ class AiInsightCard extends StatefulWidget {
 }
 
 class _AiInsightCardState extends State<AiInsightCard> {
-  static const _green = Color(0xFF00DC64);
+  static const _accent = MedsColors.accent;
 
   final _ai = AiService();
   AiInsight? _insight;
@@ -176,11 +177,11 @@ class _AiInsightCardState extends State<AiInsightCard> {
         children: [
           Row(
             children: [
-              const Icon(Icons.auto_awesome, size: 16, color: _green),
+              const Icon(Icons.auto_awesome, size: 16, color: _accent),
               const SizedBox(width: 6),
               Text(widget.title,
-                  style: const TextStyle(
-                      color: Colors.grey,
+                  style: TextStyle(
+                      color: MedsColors.mutedOf(context),
                       fontWeight: FontWeight.bold,
                       fontSize: 12,
                       letterSpacing: 1)),
@@ -188,15 +189,15 @@ class _AiInsightCardState extends State<AiInsightCard> {
           ),
           const SizedBox(height: 12),
           if (_loading)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 20),
               child: Center(
                 child: Column(
                   children: [
-                    CircularProgressIndicator(color: _green),
+                    MedsLoader(color: _accent),
                     SizedBox(height: 12),
                     Text('Analyzing your emotional patterns…',
-                        style: TextStyle(color: Colors.grey, fontSize: 13)),
+                        style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13)),
                   ],
                 ),
               ),
@@ -210,13 +211,13 @@ class _AiInsightCardState extends State<AiInsightCard> {
                 onPressed: _generate,
                 icon: const Icon(Icons.refresh, size: 16),
                 label: const Text('Regenerate'),
-                style: TextButton.styleFrom(foregroundColor: _green),
+                style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.primary),
               ),
             ),
           ] else ...[
             Text(
               widget.emptyHint,
-              style: const TextStyle(color: Colors.grey, fontSize: 13),
+              style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13),
             ),
             if (_error != null) ...[
               const SizedBox(height: 10),
@@ -232,8 +233,8 @@ class _AiInsightCardState extends State<AiInsightCard> {
                 icon: const Icon(Icons.auto_awesome, size: 18),
                 label: Text(widget.buttonLabel),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: _green,
-                  foregroundColor: Colors.black,
+                  backgroundColor: _accent,
+                  foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 12),
                 ),
               ),
@@ -265,7 +266,7 @@ class _AiInsightCardState extends State<AiInsightCard> {
                   const Padding(
                     padding: EdgeInsets.only(top: 2),
                     child:
-                        Icon(Icons.check_circle, size: 14, color: _green),
+                        Icon(Icons.check_circle, size: 14, color: _accent),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
@@ -304,7 +305,7 @@ class _AiInsightCardState extends State<AiInsightCard> {
         children: [
           Icon(Icons.monitor_heart, size: 14, color: color),
           const SizedBox(width: 6),
-          Text('Stress level: $level',
+          Text('AI estimate: $level stress',
               style: TextStyle(
                   color: color, fontWeight: FontWeight.bold, fontSize: 12)),
         ],

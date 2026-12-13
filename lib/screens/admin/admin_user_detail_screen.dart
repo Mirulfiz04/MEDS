@@ -9,6 +9,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/admin/user_badges.dart';
 import '../../widgets/ui_kit.dart';
 import '../emotion_analytics_screen.dart';
+import '../../widgets/meds_loader.dart';
 
 /// Read-only profile + activity summary for one user. Never shows passwords or
 /// raw authentication data — only profile fields and aggregated session stats.
@@ -60,7 +61,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
       appBar: AppBar(
         title: const Text('User Details'),
         actions: [
-          IconButton(icon: const Icon(Icons.refresh), onPressed: _load),
+          IconButton(tooltip: 'Refresh', icon: const Icon(Icons.refresh), onPressed: _load),
         ],
       ),
       body: RefreshIndicator(
@@ -78,7 +79,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
                 padding: EdgeInsets.symmetric(vertical: 40),
                 child: Center(
                     child:
-                        CircularProgressIndicator(color: MedsColors.purple)),
+                        MedsLoader(color: MedsColors.purple)),
               )
             else ...[
               _statsGrid(_stats ?? UserDetailStats.empty),
@@ -134,8 +135,8 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
                             fontSize: 18, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 2),
                     Text(_u.email ?? '—',
-                        style: const TextStyle(
-                            color: MedsColors.muted, fontSize: 13)),
+                        style: TextStyle(
+                            color: MedsColors.mutedOf(context), fontSize: 13)),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 8,
@@ -171,7 +172,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
       child: Row(
         children: [
           Text(label,
-              style: const TextStyle(color: MedsColors.muted, fontSize: 13)),
+              style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13)),
           const Spacer(),
           Flexible(
             child: Text(value,
@@ -239,11 +240,11 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
             icon: Icons.history,
             color: MedsColors.blue),
         if (s.recentSessions.isEmpty)
-          const AppCard(
+          AppCard(
             child: Padding(
               padding: EdgeInsets.symmetric(vertical: 8),
               child: Text('No sessions recorded for this user yet.',
-                  style: TextStyle(color: MedsColors.muted, fontSize: 13)),
+                  style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13)),
             ),
           )
         else
@@ -257,7 +258,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
       'completed' => MedsColors.blue,
       'active' => MedsColors.greenDark,
       'cancelled' => MedsColors.red,
-      _ => MedsColors.muted,
+      _ => MedsColors.mutedOf(context),
     };
     final dur = s.endTime == null
         ? 'In progress'
@@ -281,8 +282,8 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
                           fontWeight: FontWeight.w600, fontSize: 13)),
                   const SizedBox(height: 2),
                   Text('Duration $dur',
-                      style: const TextStyle(
-                          color: MedsColors.muted, fontSize: 12)),
+                      style: TextStyle(
+                          color: MedsColors.mutedOf(context), fontSize: 12)),
                 ],
               ),
             ),

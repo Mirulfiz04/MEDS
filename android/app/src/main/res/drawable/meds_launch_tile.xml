@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The empty 88dp logo tile: the first frame of the opening animation. 288dp is the Android 12 splash icon size. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="288dp" android:height="288dp" android:viewportWidth="288" android:viewportHeight="288">
+    <path android:pathData="M119.25,100 H168.75 A19.25,19.25 0 0 1 188,119.25 V168.75 A19.25,19.25 0 0 1 168.75,188 H119.25 A19.25,19.25 0 0 1 100,168.75 V119.25 A19.25,19.25 0 0 1 119.25,100 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="100" android:startY="100" android:endX="188" android:endY="188"
+                android:startColor="#6A5AE0" android:endColor="#8B5CF6"/>
+        </aapt:attr>
+    </path>
+</vector>

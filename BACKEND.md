@@ -78,8 +78,8 @@ RLS policies, after `supabase_setup_hardening.sql`:
 | Table | Normal user | Admin |
 |---|---|---|
 | `profiles` | Read and edit own row, but **cannot change `role` or `status`** | Read and edit every row |
-| `detection_sessions` | Read, create, edit, delete own | Read and edit every row |
-| `emotion_readings` | Read, insert, delete own; insert only into own sessions | Read every row |
+| `detection_sessions` | Read, create, edit, delete own (not `review_note`) | Read, edit and delete every row |
+| `emotion_readings` | Read, insert, delete own; insert only into own sessions | Read and delete every row |
 | `notifications` | Own only | Own only |
 | Storage `avatars` | Anyone can view; upload only into a folder named after own id | Same |
 | `rate_limit_events` | No access | No access |
@@ -101,7 +101,7 @@ owner's rights instead of the caller's, so they can do things a user cannot
 
 SQL run order: `supabase_setup.sql`, `_sessions`, `_admin`, `_user_analytics`,
 `_notifications`, `_session_summary`, `_session_review`, `_profile_extras`,
-`_registration_fields`, `_admin_user_mgmt`, then `_hardening`.
+`_registration_fields`, `_admin_user_mgmt`, `_hardening`, then `_session_times`.
 
 ## 6. What the hardening changed, and why
 

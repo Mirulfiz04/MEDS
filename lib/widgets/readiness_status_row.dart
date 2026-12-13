@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../models/session_readiness.dart';
 import '../theme/app_theme.dart';
+import 'meds_loader.dart';
 
-Color _levelColor(CheckLevel l) => switch (l) {
+Color _levelColor(BuildContext context, CheckLevel l) => switch (l) {
       CheckLevel.ok => MedsColors.greenDark,
       CheckLevel.warn => MedsColors.amber,
       CheckLevel.error => MedsColors.red,
-      CheckLevel.checking => MedsColors.muted,
-      CheckLevel.idle => MedsColors.muted,
+      CheckLevel.checking => MedsColors.mutedOf(context),
+      CheckLevel.idle => MedsColors.mutedOf(context),
     };
 
 /// One check inside a readiness card: a leading icon, a label, the status text +
@@ -32,13 +33,13 @@ class ReadinessStatusRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = _levelColor(view.level);
+    final color = _levelColor(context, view.level);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            Icon(icon, size: 20, color: MedsColors.muted),
+            Icon(icon, size: 20, color: MedsColors.mutedOf(context)),
             const SizedBox(width: 12),
             Expanded(
               child: Text(label,
@@ -48,7 +49,7 @@ class ReadinessStatusRow extends StatelessWidget {
                 style: TextStyle(
                     color: color, fontWeight: FontWeight.w600, fontSize: 13)),
             const SizedBox(width: 8),
-            _indicator(color),
+            _indicator(context, color),
           ],
         ),
         if (view.message != null) ...[
@@ -92,17 +93,17 @@ class ReadinessStatusRow extends StatelessWidget {
     );
   }
 
-  Widget _indicator(Color color) {
+  Widget _indicator(BuildContext context, Color color) {
     return switch (view.level) {
       CheckLevel.checking => const SizedBox(
           width: 20,
           height: 20,
-          child: CircularProgressIndicator(strokeWidth: 2)),
+          child: MedsLoader(strokeWidth: 2)),
       CheckLevel.ok => _badge(Icons.check, MedsColors.greenDark),
       CheckLevel.warn => Icon(Icons.warning_amber_rounded, color: color, size: 22),
       CheckLevel.error => _badge(Icons.priority_high, MedsColors.red),
       CheckLevel.idle =>
-        const Icon(Icons.radio_button_unchecked, color: MedsColors.muted, size: 20),
+        Icon(Icons.radio_button_unchecked, color: MedsColors.mutedOf(context), size: 20),
     };
   }
 

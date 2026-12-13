@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:image_picker/image_picker.dart' show XFile;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/user_profile.dart';
 
@@ -127,18 +127,23 @@ class AuthService {
   }
 
   /// Uploads [file] as the user's avatar and returns a cache-busted public URL.
-  Future<String> uploadAvatar(File file) async {
+  /// Takes the picker's [XFile] (not dart:io File) so it also works on web,
+  /// where the picked image is a blob URL rather than a file path.
+  Future<String> uploadAvatar(XFile file) async {
     final user = currentUser!;
-    final ext = file.path.split('.').last.toLowerCase();
+    final ext = file.name.split('.').last.toLowerCase();
     final objectPath = '${user.id}/avatar.$ext';
 
     // Clear any previous avatar(s) so we don't leave orphaned files.
     await _removeAvatarFiles(user.id);
 
-    await _client.storage.from('avatars').upload(
+    await _client.storage.from('avatars').uploadBinary(
           objectPath,
-          file,
-          fileOptions: const FileOptions(upsert: true),
+          await file.readAsBytes(),
+          fileOptions: FileOptions(
+            upsert: true,
+            contentType: ext == 'jpg' ? 'image/jpeg' : 'image/$ext',
+          ),
         );
 
     final url = _client.storage.from('avatars').getPublicUrl(objectPath);

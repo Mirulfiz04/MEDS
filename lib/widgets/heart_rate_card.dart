@@ -41,8 +41,8 @@ class HeartRateCard extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Heart Rate',
-                      style: TextStyle(color: MedsColors.muted, fontSize: 12)),
+                  Text('Heart Rate',
+                      style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
                   const SizedBox(height: 2),
                   bpm != null
                       ? Text.rich(TextSpan(
@@ -51,20 +51,20 @@ class HeartRateCard extends StatelessWidget {
                               fontSize: 26,
                               fontWeight: FontWeight.bold,
                               color: _hr),
-                          children: const [
+                          children: [
                             TextSpan(
                                 text: ' BPM',
                                 style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.normal,
-                                    color: MedsColors.muted)),
+                                    color: MedsColors.mutedOf(context))),
                           ],
                         ))
                       : Text(statusText,
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
-                              color: MedsColors.muted)),
+                              color: MedsColors.mutedOf(context))),
                 ],
               ),
               const SizedBox(width: 8),
@@ -72,10 +72,10 @@ class HeartRateCard extends StatelessWidget {
                 child: SizedBox(
                   height: 70,
                   child: history.length < 2
-                      ? const Center(
+                      ? Center(
                           child: Text('—',
-                              style: TextStyle(color: MedsColors.muted)))
-                      : LineChart(_waveform()),
+                              style: TextStyle(color: MedsColors.mutedOf(context))))
+                      : LineChart(_waveform(context)),
                 ),
               ),
             ],
@@ -83,7 +83,7 @@ class HeartRateCard extends StatelessWidget {
           const SizedBox(height: 10),
           Text.rich(TextSpan(
             text: 'Normal Range: ',
-            style: const TextStyle(color: MedsColors.muted, fontSize: 12.5),
+            style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12.5),
             children: [
               TextSpan(
                   text: rangeLabel,
@@ -96,7 +96,7 @@ class HeartRateCard extends StatelessWidget {
     );
   }
 
-  LineChartData _waveform() {
+  LineChartData _waveform(BuildContext context) {
     final spots = [
       for (var i = 0; i < history.length; i++)
         FlSpot(i.toDouble(), history[i].toDouble().clamp(40, 120)),
@@ -119,7 +119,7 @@ class HeartRateCard extends StatelessWidget {
             interval: 20,
             reservedSize: 26,
             getTitlesWidget: (v, _) => Text('${v.toInt()}',
-                style: const TextStyle(color: MedsColors.muted, fontSize: 9)),
+                style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 11)),
           ),
         ),
       ),

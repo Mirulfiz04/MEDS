@@ -44,10 +44,10 @@ class DashboardMetricCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   label,
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w600,
-                      color: MedsColors.muted,
+                      color: MedsColors.mutedOf(context),
                       height: 1.1),
                 ),
               ),
@@ -103,22 +103,25 @@ class MetricTrendPill extends StatelessWidget {
         : '${up ? '↑' : '↓'} ${percent.abs().toStringAsFixed(0)}%';
     return Row(
       children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.14),
-            borderRadius: BorderRadius.circular(8),
+        Flexible(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(text,
+                maxLines: 1,
+                style: TextStyle(
+                    color: color, fontWeight: FontWeight.bold, fontSize: 12)),
           ),
-          child: Text(text,
-              style: TextStyle(
-                  color: color, fontWeight: FontWeight.bold, fontSize: 11)),
         ),
         const SizedBox(width: 6),
         Flexible(
           child: Text(comparison,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: MedsColors.muted, fontSize: 11)),
+              style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
         ),
       ],
     );
@@ -134,7 +137,7 @@ class MetricNewPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = count > 0 ? MedsColors.red : MedsColors.muted;
+    final color = count > 0 ? MedsColors.red : MedsColors.mutedOf(context);
     return Row(
       children: [
         Container(
@@ -145,14 +148,14 @@ class MetricNewPill extends StatelessWidget {
           ),
           child: Text(count > 0 ? '↑ $count' : '0 new',
               style: TextStyle(
-                  color: color, fontWeight: FontWeight.bold, fontSize: 11)),
+                  color: color, fontWeight: FontWeight.bold, fontSize: 12)),
         ),
         const SizedBox(width: 6),
         Flexible(
           child: Text(comparison,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: MedsColors.muted, fontSize: 11)),
+              style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
         ),
       ],
     );

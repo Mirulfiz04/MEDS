@@ -74,7 +74,11 @@ class CameraEmotionProbe implements BaselineEmotionProbe {
       try {
         await File(file.path).delete(); // best-effort temp cleanup
       } catch (_) {}
-      return result.probabilities.isEmpty ? null : result;
+      // lastFace is set only when the detector found a face; without it the
+      // classifier may have read a plain centre crop.
+      return result.probabilities.isEmpty || _classifier.lastFace == null
+          ? null
+          : result;
     } catch (e) {
       return null;
     } finally {

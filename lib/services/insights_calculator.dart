@@ -108,7 +108,7 @@ class InsightsCalculator {
       totalValidDetections: totalDetections,
       avgBpm: curBpm.round(),
       bpmDeltaPct: _deltaPct(curBpm, prevBpm),
-      stressIndicator: double.parse(curStress.toStringAsFixed(1)),
+      stressIndicator: curStress,
       stressDeltaPct: _deltaPct(curStress, prevStress),
       dominantEmotion: dominant.emotion,
       dominantPercent: dominant.percent.round(),

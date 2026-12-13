@@ -1,4 +1,5 @@
 import 'package:camera/camera.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../models/session_readiness.dart';
@@ -10,12 +11,14 @@ import '../services/supabase_service.dart';
 import '../theme/app_theme.dart';
 import '../viewmodels/session_readiness_controller.dart';
 import '../widgets/meds_bottom_bar.dart';
+import '../widgets/mobile_only_screen.dart';
 import '../widgets/readiness_check_card.dart';
 import '../widgets/readiness_status_row.dart';
 import '../widgets/ui_kit.dart';
 import 'live_session_screen.dart';
+import '../widgets/meds_loader.dart';
 
-const Color _accent = Color(0xFF6A5AE0);
+const Color _accent = MedsColors.accent;
 
 /// Pre-flight checks before a live monitoring session. Replaces the older
 /// device-check screen with camera / sensor / baseline / system checks and a
@@ -47,6 +50,7 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
   @override
   void initState() {
     super.initState();
+    if (kIsWeb) return; // live detection is app-only; build() shows why
     _c.runChecks();
     // Learn the user's personal resting rate so the elevated-baseline check
     // adapts to them instead of a fixed number.
@@ -58,7 +62,7 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
 
   @override
   void dispose() {
-    _c.dispose();
+    if (!kIsWeb) _c.dispose(); // on web the controller was never created
     super.dispose();
   }
 
@@ -97,6 +101,8 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
   Future<void> _onStartPressed() async {
     final s = _c.state;
     final warnings = <String>[
+      if (s.faceWarning)
+        'No face was seen, so no emotion is read until your face is in view.',
       if (s.signalQualityWarning)
         'Heart-rate signal is poor, so BPM readings may be less accurate.',
       if (s.baselineWarning)
@@ -118,8 +124,8 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
           content: Text(
             'You can still start the session — these are warnings only:\n\n'
             '${warnings.map((w) => '•  $w').join('\n\n')}\n\n'
-            'This is normal on the emulator. Adjust your finger and re-check for '
-            'a cleaner reading, or start anyway.',
+            'This is normal on the emulator. Fix what you can and check again, '
+            'or start anyway.',
           ),
           actions: [
             TextButton(
@@ -158,6 +164,7 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
           session: session,
           onOpenTab: widget.onOpenTab,
           baselineBpm: _c.state.baselineBpm,
+          useCamera: _c.state.useCamera,
           useSensor: _c.state.useSensor,
           useVoice: _c.state.useVoice,
         ),
@@ -184,11 +191,11 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
             'once your finger is on the sensor, and the camera checks you look '
             'calm so your resting heart rate is accurate. Fix any red items, '
             'complete the checklist, then tap Start Session.\n\nAmber items '
-            '(poor signal, an elevated or not-calm baseline, AI or internet '
-            'offline) are warnings only — they won\'t stop you, and your AI '
+            '(no face seen, poor signal, an elevated or not-calm baseline, AI '
+            'or internet offline) are warnings only — they won\'t stop you, and your AI '
             'summary is generated later.\n\nUnder Session options, choose what '
-            'this session uses. Face recognition is always on; the heart-rate '
-            'sensor and voice recognition are optional. If you turn on voice '
+            'this session uses: face, heart rate, voice or any mix (at least '
+            'one). Only what you choose is checked. If you turn on voice '
             'recognition we also check the microphone and the voice model, '
             'and you can test the microphone by saying a few words.'),
         actions: [
@@ -201,6 +208,7 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (kIsWeb) return MobileOnlyScreen(onOpenTab: widget.onOpenTab);
     return Scaffold(
       body: SafeArea(
         child: ListenableBuilder(
@@ -215,7 +223,7 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
                 _overallBanner(s.overall),
                 const SizedBox(height: 18),
                 _optionsCard(s),
-                _cameraCard(s),
+                if (s.useCamera) _cameraCard(s),
                 if (s.useSensor) ...[
                   _sensorCard(s),
                   _baselineCard(s),
@@ -228,7 +236,7 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
                 OutlinedButton.icon(
                   onPressed: _c.runChecks,
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: _accent,
+                    foregroundColor: Theme.of(context).colorScheme.primary,
                     side: BorderSide(color: _accent.withValues(alpha: 0.5)),
                     padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
@@ -236,25 +244,29 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
                   label: const Text('Check Again'),
                 ),
                 const SizedBox(height: 10),
-                FilledButton.icon(
-                  onPressed:
-                      (_c.canStart && !_starting) ? _onStartPressed : null,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: _accent,
-                    disabledBackgroundColor:
-                        _accent.withValues(alpha: 0.35),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
+                Semantics(
+                  identifier: 'session_start',
+                  child: FilledButton.icon(
+                    onPressed:
+                        (_c.canStart && !_starting) ? _onStartPressed : null,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: _accent,
+                      disabledBackgroundColor:
+                          _accent.withValues(alpha: 0.35),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                    ),
+                    icon: _starting
+                        ? const SizedBox(
+                            height: 18,
+                            width: 18,
+                            child: MedsLoader(
+                                strokeWidth: 2, color: Colors.white))
+                        : const Icon(Icons.play_arrow),
+                    label: const Text('Start Session',
+                        style: TextStyle(
+                            fontWeight: FontWeight.bold, fontSize: 15)),
                   ),
-                  icon: _starting
-                      ? const SizedBox(
-                          height: 18,
-                          width: 18,
-                          child: CircularProgressIndicator(
-                              strokeWidth: 2, color: Colors.white))
-                      : const Icon(Icons.play_arrow),
-                  label: const Text('Start Session',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
                 ),
               ],
             );
@@ -292,14 +304,14 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
         _roundBtn(Icons.arrow_back, 'Back', () => Navigator.of(context).maybePop()),
         Expanded(
           child: Column(
-            children: const [
+            children: [
               Text('Session Readiness',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold)),
               SizedBox(height: 2),
               Text('Check all components before starting.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: MedsColors.muted, fontSize: 12.5)),
+                  style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12.5)),
             ],
           ),
         ),
@@ -335,7 +347,7 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
         title: Text(title,
             style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14.5)),
         subtitle: Text(subtitle,
-            style: const TextStyle(fontSize: 12, color: MedsColors.muted)),
+            style: TextStyle(fontSize: 12, color: MedsColors.mutedOf(context))),
       );
     }
 
@@ -352,18 +364,28 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
                   style:
                       TextStyle(fontWeight: FontWeight.bold, fontSize: 15.5)),
             ),
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(8, 2, 8, 4),
               child: Text(
                   'Please choose what to use for this session. '
-                  'Face recognition is always on.',
-                  style: TextStyle(fontSize: 12, color: MedsColors.muted)),
+                  'Keep at least one on.',
+                  style: TextStyle(fontSize: 12, color: MedsColors.mutedOf(context))),
             ),
-            option(Icons.face_retouching_natural, 'Face recognition',
-                'Camera reads your facial emotion', true, null),
-            option(Icons.favorite, 'Heart-rate sensor',
-                'ESP32 sensor + baseline reading', s.useSensor,
-                _c.setUseSensor),
+            // container: without it the id lands on the whole card.
+            Semantics(
+              container: true,
+              identifier: 'face_switch',
+              child: option(Icons.face_retouching_natural, 'Face recognition',
+                  'Camera reads your facial emotion', s.useCamera,
+                  _c.setUseCamera),
+            ),
+            Semantics(
+              container: true,
+              identifier: 'heart_sensor_switch',
+              child: option(Icons.favorite, 'Heart-rate sensor',
+                  'ESP32 sensor + baseline reading', s.useSensor,
+                  _c.setUseSensor),
+            ),
             option(Icons.mic, 'Voice recognition',
                 '"Are you OK?" voice check-in during the session', s.useVoice,
                 _c.setUseVoice),
@@ -432,7 +454,7 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
               ? 'Listening: speak now. The bar should move when you talk.'
               : 'Tap Test Microphone and speak. If the bar stays empty, the '
                   'microphone is not picking you up.',
-          style: const TextStyle(fontSize: 12, color: MedsColors.muted),
+          style: TextStyle(fontSize: 12, color: MedsColors.mutedOf(context)),
         ),
       ],
     );
@@ -444,7 +466,7 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
       OverallStatus.actionRequired =>
         ('Action Required', MedsColors.amber, Icons.error_outline),
       OverallStatus.checking =>
-        ('Checking Components', MedsColors.muted, Icons.hourglass_top),
+        ('Checking Components', MedsColors.mutedOf(context), Icons.hourglass_top),
     };
     return Center(
       child: Container(
@@ -496,6 +518,10 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
           icon: Icons.center_focus_weak,
           label: 'Face Visibility',
           view: ReadinessView.faceVisibility(s.faceVisibility),
+          actionLabel: s.faceWarning && s.cameraConnected
+              ? 'Look for Face'
+              : null,
+          onAction: _c.retryCamera,
         ),
       ],
     );
@@ -564,8 +590,8 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
     final bpm = s.baselineBpm ?? s.currentBpm;
     final measuring = s.baselineStatus == BaselineStatus.measuring;
     final (statusText, color, level) = switch (s.baselineStatus) {
-      BaselineStatus.notStarted => ('Not Started', MedsColors.muted, CheckLevel.idle),
-      BaselineStatus.measuring => ('Measuring', MedsColors.muted, CheckLevel.checking),
+      BaselineStatus.notStarted => ('Not Started', MedsColors.mutedOf(context), CheckLevel.idle),
+      BaselineStatus.measuring => ('Measuring', MedsColors.mutedOf(context), CheckLevel.checking),
       BaselineStatus.completed =>
         ('Completed', MedsColors.greenDark, CheckLevel.ok),
       // Non-blocking now: shown amber as a warning, not a red error.
@@ -613,20 +639,20 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('Baseline BPM',
+                          Text('Baseline BPM',
                               style: TextStyle(
-                                  color: MedsColors.muted, fontSize: 11)),
+                                  color: MedsColors.mutedOf(context), fontSize: 12)),
                           Text.rich(TextSpan(
                             text: bpm != null ? '$bpm' : '--',
                             style: const TextStyle(
                                 fontSize: 20, fontWeight: FontWeight.bold),
-                            children: const [
+                            children: [
                               TextSpan(
                                   text: ' BPM',
                                   style: TextStyle(
-                                      fontSize: 11,
+                                      fontSize: 12,
                                       fontWeight: FontWeight.normal,
-                                      color: MedsColors.muted)),
+                                      color: MedsColors.mutedOf(context))),
                             ],
                           )),
                         ],
@@ -643,7 +669,7 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
                   const SizedBox(
                       width: 20,
                       height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2))
+                      child: MedsLoader(strokeWidth: 2))
                 else if (level == CheckLevel.ok)
                   const Icon(Icons.check_circle, color: MedsColors.greenDark)
                 else if (level == CheckLevel.warn)
@@ -656,13 +682,13 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
               const SizedBox(height: 8),
               Row(
                 children: [
-                  const Icon(Icons.person_outline,
-                      size: 14, color: MedsColors.muted),
+                  Icon(Icons.person_outline,
+                      size: 14, color: MedsColors.mutedOf(context)),
                   const SizedBox(width: 6),
                   Text(
                     'Your usual resting: ~${s.personalRestingBpm} BPM '
                     '(${s.personalBaselineCount} sessions)',
-                    style: const TextStyle(fontSize: 11.5, color: MedsColors.muted),
+                    style: TextStyle(fontSize: 12, color: MedsColors.mutedOf(context)),
                   ),
                 ],
               ),
@@ -679,15 +705,15 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              const Row(
+              Row(
                 children: [
-                  Icon(Icons.self_improvement, size: 15, color: MedsColors.muted),
+                  Icon(Icons.self_improvement, size: 15, color: MedsColors.mutedOf(context)),
                   SizedBox(width: 6),
                   Expanded(
                     child: Text(
                       'Relax, breathe slowly and stay still — we\'re capturing '
                       'your resting heart rate.',
-                      style: TextStyle(fontSize: 12, color: MedsColors.muted),
+                      style: TextStyle(fontSize: 12, color: MedsColors.mutedOf(context)),
                     ),
                   ),
                 ],
@@ -695,11 +721,11 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
             ],
             if (s.baselineStatus == BaselineStatus.failed) ...[
               const SizedBox(height: 10),
-              const Text(
+              Text(
                 'Couldn\'t capture a baseline this time — this is optional and '
                 'won\'t block you. For a baseline, keep your finger still on the '
                 'sensor and tap Measure Again.',
-                style: TextStyle(fontSize: 12, color: MedsColors.amber),
+                style: TextStyle(fontSize: 12, color: MedsColors.textOf(context, MedsColors.amber)),
               ),
             ],
             if (s.baselineNotCalm || s.baselineLooksElevated) ...[

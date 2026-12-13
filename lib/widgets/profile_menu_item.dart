@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import 'ui_kit.dart';
 
-const Color _accent = Color(0xFF6A5AE0);
+const Color _accent = MedsColors.accent;
 
 /// A rounded list card for a Profile menu option: tinted leading icon, title,
 /// optional subtitle/trailing, and a chevron. Large touch target + semantics.
@@ -31,8 +31,7 @@ class ProfileMenuItem extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Semantics(
-        button: true,
-        label: title,
+        button: true, // the label is the title Text below
         child: AppCard(
           onTap: onTap,
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
@@ -58,14 +57,14 @@ class ProfileMenuItem extends StatelessWidget {
                     if (subtitle != null) ...[
                       const SizedBox(height: 2),
                       Text(subtitle!,
-                          style: const TextStyle(
-                              color: MedsColors.muted, fontSize: 12)),
+                          style: TextStyle(
+                              color: MedsColors.mutedOf(context), fontSize: 12)),
                     ],
                   ],
                 ),
               ),
               trailing ??
-                  const Icon(Icons.chevron_right, color: MedsColors.muted),
+                  Icon(Icons.chevron_right, color: MedsColors.mutedOf(context)),
             ],
           ),
         ),

@@ -7,6 +7,8 @@ import '../../services/admin_service.dart';
 import '../../services/ai_service.dart';
 import '../../widgets/insight_bullets.dart';
 import '../../widgets/ui_kit.dart';
+import '../../widgets/meds_loader.dart';
+import '../../theme/app_theme.dart';
 
 /// Admin "AI Trend Analysis Dashboard": buckets recent readings into weekly or
 /// monthly periods, visualizes positivity per period, and generates an
@@ -19,10 +21,13 @@ class AdminAiTrendsScreen extends StatefulWidget {
 }
 
 class _AdminAiTrendsScreenState extends State<AdminAiTrendsScreen> {
-  static const _green = Color(0xFF00DC64);
+  static const _accent = MedsColors.accent;
   static const _amber = Color(0xFFFFA500);
   static const _red = Color(0xFFFF3232);
   static const _positive = {'Happy', 'Surprise'};
+
+  /// The trends use only the newest readings; the chart says so when it hit this.
+  static const _readingCap = 1000;
 
   final _admin = AdminService();
   final _ai = AiService();
@@ -44,7 +49,7 @@ class _AdminAiTrendsScreenState extends State<AdminAiTrendsScreen> {
   Future<void> _load() async {
     setState(() => _loading = true);
     try {
-      final data = await _admin.fetchRecentReadings(limit: 1000);
+      final data = await _admin.fetchRecentReadings(limit: _readingCap);
       if (mounted) {
         setState(() {
           _readings = data;
@@ -101,7 +106,7 @@ class _AdminAiTrendsScreenState extends State<AdminAiTrendsScreen> {
   }
 
   Color _barColor(int positivity) {
-    if (positivity >= 60) return _green;
+    if (positivity >= 60) return MedsColors.greenDark; // a good score
     if (positivity >= 40) return _amber;
     return _red;
   }
@@ -150,11 +155,11 @@ class _AdminAiTrendsScreenState extends State<AdminAiTrendsScreen> {
       appBar: AppBar(
         title: const Text('AI Trend Analysis'),
         actions: [
-          IconButton(icon: const Icon(Icons.refresh), onPressed: _load),
+          IconButton(tooltip: 'Refresh', icon: const Icon(Icons.refresh), onPressed: _load),
         ],
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: _green))
+          ? const Center(child: MedsLoader(color: _accent))
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
@@ -172,9 +177,9 @@ class _AdminAiTrendsScreenState extends State<AdminAiTrendsScreen> {
                 ),
                 const SizedBox(height: 16),
                 if (buckets.isEmpty)
-                  _card(const Text(
+                  _card(Text(
                     'No readings yet to build trends from.',
-                    style: TextStyle(color: Colors.grey, fontSize: 13),
+                    style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13),
                   ))
                 else ...[
                   _chartCard(buckets),
@@ -192,15 +197,17 @@ class _AdminAiTrendsScreenState extends State<AdminAiTrendsScreen> {
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('POSITIVITY PER PERIOD',
+          Text('POSITIVITY PER PERIOD',
               style: TextStyle(
-                  color: Colors.grey,
+                  color: MedsColors.mutedOf(context),
                   fontWeight: FontWeight.bold,
                   fontSize: 12,
                   letterSpacing: 1)),
           const SizedBox(height: 4),
-          const Text('% of readings that were Happy or Surprise',
-              style: TextStyle(color: Colors.grey, fontSize: 11)),
+          Text(
+              '% of readings that were Happy or Surprise'
+              '${_readings.length >= _readingCap ? ' · newest $_readingCap readings only, older ones are left out' : ''}',
+              style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
           const SizedBox(height: 16),
           SizedBox(
             height: barAreaHeight + 44,
@@ -216,7 +223,7 @@ class _AdminAiTrendsScreenState extends State<AdminAiTrendsScreen> {
                         children: [
                           Text('${b.positivity}%',
                               style: const TextStyle(
-                                  fontSize: 10,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.bold)),
                           const SizedBox(height: 4),
                           TweenAnimationBuilder<double>(
@@ -235,8 +242,8 @@ class _AdminAiTrendsScreenState extends State<AdminAiTrendsScreen> {
                           const SizedBox(height: 6),
                           Text(b.shortLabel,
                               textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                  color: Colors.grey, fontSize: 9)),
+                              style: TextStyle(
+                                  color: MedsColors.mutedOf(context), fontSize: 12)),
                         ],
                       ),
                     ),
@@ -255,12 +262,12 @@ class _AdminAiTrendsScreenState extends State<AdminAiTrendsScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            children: const [
-              Icon(Icons.auto_awesome, size: 16, color: _green),
+            children: [
+              Icon(Icons.auto_awesome, size: 16, color: _accent),
               SizedBox(width: 6),
               Text('AI TREND ANALYSIS',
                   style: TextStyle(
-                      color: Colors.grey,
+                      color: MedsColors.mutedOf(context),
                       fontWeight: FontWeight.bold,
                       fontSize: 12,
                       letterSpacing: 1)),
@@ -268,14 +275,14 @@ class _AdminAiTrendsScreenState extends State<AdminAiTrendsScreen> {
           ),
           const SizedBox(height: 12),
           if (_reportLoading)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 20),
               child: Center(
                 child: Column(children: [
-                  CircularProgressIndicator(color: _green),
+                  MedsLoader(color: _accent),
                   SizedBox(height: 12),
                   Text('Analyzing the trend…',
-                      style: TextStyle(color: Colors.grey, fontSize: 13)),
+                      style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13)),
                 ]),
               ),
             )
@@ -288,14 +295,14 @@ class _AdminAiTrendsScreenState extends State<AdminAiTrendsScreen> {
                 onPressed: () => _generate(buckets),
                 icon: const Icon(Icons.refresh, size: 16),
                 label: const Text('Regenerate'),
-                style: TextButton.styleFrom(foregroundColor: _green),
+                style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.primary),
               ),
             ),
           ] else ...[
-            const Text(
+            Text(
               'Let AI read the period-by-period data above and explain how the '
               'emotional and heart-rate picture is changing over time.',
-              style: TextStyle(color: Colors.grey, fontSize: 13),
+              style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13),
             ),
             if (_error != null) ...[
               const SizedBox(height: 10),
@@ -311,8 +318,8 @@ class _AdminAiTrendsScreenState extends State<AdminAiTrendsScreen> {
                 icon: const Icon(Icons.auto_awesome, size: 18),
                 label: const Text('Generate AI Trend Analysis'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: _green,
-                  foregroundColor: Colors.black,
+                  backgroundColor: _accent,
+                  foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 12),
                 ),
               ),
@@ -336,7 +343,7 @@ class _AdminAiTrendsScreenState extends State<AdminAiTrendsScreen> {
         InsightBulletList(
             title: 'What is going well',
             icon: Icons.trending_up,
-            color: _green,
+            color: _accent,
             items: r.positives),
         if (r.positives.isNotEmpty) const SizedBox(height: 14),
         InsightBulletList(
@@ -372,16 +379,17 @@ class _Bucket {
   int get total => readings.length;
 
   int get positivity {
-    if (readings.isEmpty) return 0;
+    final emotional = readings.where((r) => r.hasEmotion).length;
+    if (emotional == 0) return 0;
     final pos = readings
         .where((r) => _AdminAiTrendsScreenState._positive.contains(r.emotion))
         .length;
-    return (pos / total * 100).round();
+    return (pos / emotional * 100).round();
   }
 
   String get dominant {
     final counts = <String, int>{};
-    for (final r in readings) {
+    for (final r in readings.where((r) => r.hasEmotion)) {
       counts[r.emotion] = (counts[r.emotion] ?? 0) + 1;
     }
     if (counts.isEmpty) return '—';
@@ -389,7 +397,7 @@ class _Bucket {
   }
 
   int get avgHr {
-    final hr = readings.where((r) => r.hr > 0).map((r) => r.hr).toList();
+    final hr = readings.where((r) => r.hasUsableHr).map((r) => r.hr).toList();
     if (hr.isEmpty) return 0;
     return (hr.reduce((a, b) => a + b) / hr.length).round();
   }

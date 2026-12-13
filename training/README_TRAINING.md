@@ -5,7 +5,7 @@ FER2013 **plus your own face**. The output is a drop-in replacement — the app'
 code (`lib/services/emotion_classifier.dart`) already feeds the model
 `224×224` RGB normalized to `[-1, 1]`, which is exactly what these scripts produce.
 
-> **Folder layout.** The scripts expect `MEDS/training`, `MEDS/meds_app`,
+> **Folder layout.** The scripts expect `MEDS/training`, `MEDS/assets`,
 > `MEDS/fer2013_clean` and `MEDS/voice_data` side by side. The datasets and
 > `my_face/` selfies are not in the git repo (size, licences, privacy), so
 > download them as described below.
@@ -84,10 +84,13 @@ center-crop, which is fine for the centered burst selfies.
 python train_meds.py
 ```
 
-- Writes `model.tflite` + `labels.txt` straight into `../meds_app/assets/`
-  (and a backup in `training/output/`).
+- Writes `model.tflite` + `labels.txt` straight into `../assets/`
+  (and a backup in `training/output/`). This **replaces the app's model**; to
+  compare first, add `--out output/candidate
+  --baseline ../assets/model.tflite --baseline-labels ../assets/labels.txt`.
 - Prints the test accuracy at the end.
 - Quick trial run first: `python train_meds.py --subset 0.3 --epochs-head 3 --epochs-fine 3`
+  (runs with `--subset` or `--safe` write only to `training/output/`).
 
 ### Knobs to push accuracy higher
 
@@ -98,11 +101,13 @@ python train_meds.py
 | `--fine-tune-layers 60` | Unfreeze more of the backbone during phase 2 (default 40). More capacity to adapt; watch for overfitting. |
 | `--epochs-head` / `--epochs-fine` | Train longer. Early-stopping restores the best epoch, so higher is usually safe. |
 | `--dropout 0.4` | More regularization if train ≫ test accuracy. |
-| `--no-tta` | Turn off test-time flip averaging in the reports (it's on by default — matches what the app does at inference). |
+| `--tta` | Average each test image with its mirror in the reports. Off by default, because the app does not do this (`ttaEnabled = false` in `emotion_classifier_mobile.dart`), so the default numbers match what users get. |
 
-Evaluation uses **test-time augmentation** (averages the image with its mirror),
-the same trick `emotion_classifier.dart` uses, so the reported numbers reflect
-the real app.
+The model converts its input to greyscale **inside the network** (`to_grey3` in
+`train_meds.py`): FER2013 is greyscale, while selfies and the live camera are
+colour. The input the app sends is unchanged (224x224 RGB in [-1, 1]).
+The report also lists FER2013-only accuracy next to the overall figure (which
+includes your own selfies).
 
 ### Proof-of-training reports (great for your paper)
 
@@ -123,7 +128,7 @@ After training, `training/output/reports/` will contain:
 | `summary_dashboard.png` | **One page** combining training curves, confusion matrix, per-class F1, and before/after — drop this straight into your report. |
 
 **How the before/after works:** at the start of the run the script reads the
-`model.tflite` currently in `meds_app/assets` (your *old* model) into memory
+`model.tflite` currently in `assets` (your *old* model) into memory
 *before* it gets overwritten, runs it on the same test set, and handles its
 different label order automatically. Options:
 - `--no-baseline` — skip the comparison.
@@ -162,10 +167,10 @@ machine before attempting anything heavier.
 
 ## 4. Put it in the app
 
-The scripts already copy the files into `meds_app/assets/`. Just rebuild:
+The scripts already copy the files into `assets/`. Just rebuild:
 
 ```powershell
-cd ..\meds_app
+cd ..
 flutter clean
 flutter pub get
 flutter run
@@ -191,14 +196,14 @@ python train_voice.py                              # ~1 h on CPU
 python train_voice.py --subset 0.3 --epochs 3      # quick trial
 ```
 
-Writes `voice_model.tflite` + `voice_labels.txt` into `../meds_app/assets/`
+Writes `voice_model.tflite` + `voice_labels.txt` into `../assets/`
 and reports into `output_voice/reports/`. The test set is **different
 speakers** from training (RAVDESS actors 21–24, CREMA-D actors with id % 7 == 0),
 so the score shows how it does on a voice it has never heard. The first run
 caches the audio in `../voice_data/cache_16k.npz`; delete it after adding data.
 
 `trim()` / `prepare()` in `train_voice.py` must stay identical to
-`trimSilence()` / `fitToClip()` in `meds_app/lib/services/voice_classifier.dart`
+`trimSilence()` / `fitToClip()` in `lib/services/voice_classifier.dart`
 (`test/voice_check_in_test.dart` checks they agree).
 
 ## Notes
@@ -207,5 +212,5 @@ caches the audio in `../voice_data/cache_16k.npz`; delete it after adding data.
 - `labels.txt` is rewritten in the model's real output order
   (`angry, disgust, fear, happy, neutral, sad, surprise`). Keep both files together.
 - To undo your face additions later: `python add_my_face.py --reset`
-- Your old model is at `meds_app/assets/model.tflite` — back it up first if you
-  want to keep it (`copy ..\meds_app\assets\model.tflite model_backup.tflite`).
+- Your old model is at `assets/model.tflite` — back it up first if you
+  want to keep it (`copy ..\assets\model.tflite model_backup.tflite`).

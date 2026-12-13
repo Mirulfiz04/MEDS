@@ -6,6 +6,7 @@ import '../services/supabase_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/session_ai_summary_card.dart';
 import '../widgets/ui_kit.dart';
+import '../widgets/meds_loader.dart';
 
 class SessionsScreen extends StatefulWidget {
   const SessionsScreen({super.key});
@@ -46,11 +47,11 @@ class _SessionsScreenState extends State<SessionsScreen> {
       appBar: AppBar(
         title: Text('My Sessions  (${_sessions.length})'),
         actions: [
-          IconButton(icon: const Icon(Icons.refresh), onPressed: _load),
+          IconButton(tooltip: 'Refresh', icon: const Icon(Icons.refresh), onPressed: _load),
         ],
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: Color(0xFF00DC64)))
+          ? const Center(child: MedsLoader(color: Color(0xFF00DC64)))
           : _sessions.isEmpty
               ? const EmptyState(
                   icon: Icons.event_note_outlined,
@@ -79,11 +80,11 @@ String _fmtDuration(Duration d) {
   return h > 0 ? '${h}h ${m}m ${s}s' : '${m}m ${s}s';
 }
 
-Color _statusColor(String status) => switch (status) {
+Color _statusColor(BuildContext context, String status) => switch (status) {
       'completed' => const Color(0xFF00DC64),
       'active' => const Color(0xFF00B4FF),
       'cancelled' => const Color(0xFFFF5050),
-      _ => Colors.grey,
+      _ => MedsColors.mutedOf(context),
     };
 
 class _SessionTile extends StatelessWidget {
@@ -92,7 +93,7 @@ class _SessionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = _statusColor(session.status);
+    final color = _statusColor(context, session.status);
     final started =
         DateFormat('dd MMM yyyy • HH:mm').format(session.startTime.toLocal());
     final durationText =
@@ -128,12 +129,12 @@ class _SessionTile extends StatelessWidget {
                   const SizedBox(height: 3),
                   Row(
                     children: [
-                      const Icon(Icons.schedule,
-                          size: 13, color: MedsColors.muted),
+                      Icon(Icons.schedule,
+                          size: 13, color: MedsColors.mutedOf(context)),
                       const SizedBox(width: 4),
                       Text(durationText,
-                          style: const TextStyle(
-                              color: MedsColors.muted, fontSize: 12)),
+                          style: TextStyle(
+                              color: MedsColors.mutedOf(context), fontSize: 12)),
                     ],
                   ),
                 ],
@@ -203,11 +204,11 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
   }
 
   MapEntry<String, int>? get _dominant {
-    if (_readings.isEmpty) return null;
     final counts = <String, int>{};
-    for (final r in _readings) {
+    for (final r in _readings.where((r) => r.hasEmotion)) {
       counts[r.emotion] = (counts[r.emotion] ?? 0) + 1;
     }
+    if (counts.isEmpty) return null;
     return counts.entries.reduce((a, b) => a.value >= b.value ? a : b);
   }
 
@@ -215,12 +216,12 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
   Widget build(BuildContext context) {
     final s = widget.session;
     final fmt = DateFormat('dd MMM yyyy • HH:mm:ss');
-    final color = _statusColor(s.status);
+    final color = _statusColor(context, s.status);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Session details')),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: Color(0xFF00DC64)))
+          ? const Center(child: MedsLoader(color: Color(0xFF00DC64)))
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
@@ -274,18 +275,18 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
                   ..._readings.map((r) => ListTile(
                         dense: true,
                         contentPadding: EdgeInsets.zero,
-                        leading: const Icon(Icons.face_retouching_natural,
-                            size: 20, color: Colors.grey),
+                        leading: Icon(Icons.face_retouching_natural,
+                            size: 20, color: MedsColors.mutedOf(context)),
                         title: Text(
                             '${r.emotion}  ·  ${r.confidence.toStringAsFixed(0)}%'),
                         subtitle: Text(
-                          'HR ${r.hr > 0 ? '${r.hr} bpm' : '—'}   SpO2 ${r.spo2 > 0 ? '${r.spo2}%' : '—'}',
-                          style: const TextStyle(fontSize: 11),
+                          'HR ${r.hasUsableHr ? '${r.hr} bpm' : '—'}   SpO2 ${r.spo2 > 0 ? '${r.spo2}%' : '—'}',
+                          style: const TextStyle(fontSize: 12),
                         ),
                         trailing: Text(
                           DateFormat('HH:mm:ss').format(r.createdAt.toLocal()),
                           style:
-                              const TextStyle(color: Colors.grey, fontSize: 11),
+                              TextStyle(color: MedsColors.mutedOf(context), fontSize: 12),
                         ),
                       )),
                 ],
@@ -318,7 +319,7 @@ class _DetailRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(color: Colors.grey, fontSize: 13)),
+          Text(label, style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13)),
           const SizedBox(width: 12),
           Expanded(
             child: Align(
@@ -387,7 +388,7 @@ class _SessionDetailLoaderScreenState extends State<SessionDetailLoaderScreen> {
     }
     if (_session == null) {
       return const Scaffold(
-        body: Center(child: CircularProgressIndicator(color: Color(0xFF00DC64))),
+        body: Center(child: MedsLoader(color: Color(0xFF00DC64))),
       );
     }
     return SessionDetailScreen(

@@ -9,6 +9,7 @@ import '../../widgets/admin/dashboard_metric_card.dart';
 import '../../widgets/admin/monitor_session_card.dart';
 import '../../widgets/ui_kit.dart';
 import 'admin_session_detail_screen.dart';
+import '../../widgets/meds_loader.dart';
 
 enum _SessionTab { all, live, completed, flagged }
 
@@ -144,7 +145,7 @@ class _AdminSessionsScreenState extends State<AdminSessionsScreen> {
                     t == _SessionTab.all ? Icons.list_alt : Icons.circle,
                     size: t == _SessionTab.all ? 22 : 12,
                     color: t.status == null
-                        ? MedsColors.muted
+                        ? MedsColors.mutedOf(context)
                         : sessionStatusColor(t.status!),
                   ),
                   title: Text(t == _SessionTab.all ? 'All sessions' : t.title),
@@ -185,7 +186,7 @@ class _AdminSessionsScreenState extends State<AdminSessionsScreen> {
                             const SliverFillRemaining(
                               hasScrollBody: false,
                               child: Center(
-                                  child: CircularProgressIndicator(
+                                  child: MedsLoader(
                                       color: MedsColors.purple)),
                             )
                           else
@@ -211,7 +212,7 @@ class _AdminSessionsScreenState extends State<AdminSessionsScreen> {
             onPressed: _back,
             tooltip: 'Back',
           ),
-          const Expanded(
+          Expanded(
             child: Padding(
               padding: EdgeInsets.only(top: 6),
               child: Column(
@@ -227,7 +228,7 @@ class _AdminSessionsScreenState extends State<AdminSessionsScreen> {
                   Text('Track all user monitoring sessions',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: MedsColors.muted, fontSize: 12.5)),
+                      style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12.5)),
                 ],
               ),
             ),
@@ -296,7 +297,7 @@ class _AdminSessionsScreenState extends State<AdminSessionsScreen> {
       ),
     ];
     return SizedBox(
-      height: 150,
+      height: MediaQuery.textScalerOf(context).scale(150),
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),

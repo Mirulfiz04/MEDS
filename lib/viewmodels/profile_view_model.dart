@@ -1,6 +1,5 @@
-import 'dart:io';
-
 import 'package:flutter/foundation.dart';
+import 'package:image_picker/image_picker.dart' show XFile;
 
 import '../models/user_profile.dart';
 import '../services/profile_repository.dart';
@@ -61,7 +60,7 @@ class ProfileViewModel extends ChangeNotifier {
     }
   }
 
-  Future<bool> uploadAvatar(File file) async {
+  Future<bool> uploadAvatar(XFile file) async {
     try {
       final url = await repository.uploadAvatar(file);
       _profile = _profile?.copyWith(avatarUrl: url);

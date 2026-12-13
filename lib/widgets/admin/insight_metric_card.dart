@@ -46,8 +46,8 @@ class InsightMetricCard extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-                fontSize: 12.5, color: MedsColors.muted, height: 1.1),
+            style: TextStyle(
+                fontSize: 12.5, color: MedsColors.mutedOf(context), height: 1.1),
           ),
           const SizedBox(height: 4),
           FittedBox(
@@ -65,10 +65,10 @@ class InsightMetricCard extends StatelessWidget {
                 if (unit != null) ...[
                   const SizedBox(width: 4),
                   Text(unit!,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: MedsColors.muted)),
+                          color: MedsColors.mutedOf(context))),
                 ],
               ],
             ),
@@ -106,7 +106,7 @@ class MetricCaption extends StatelessWidget {
           child: Text(text,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: MedsColors.muted, fontSize: 11.5)),
+              style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
         ),
       ],
     );

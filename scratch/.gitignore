@@ -1,0 +1,5 @@
+rs/target/
+bench/.dart_tool/
+bench/pubspec.lock
+bench/*.csv
+bench/*.txt

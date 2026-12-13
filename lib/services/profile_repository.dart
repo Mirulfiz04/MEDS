@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:image_picker/image_picker.dart' show XFile;
 
 import '../models/user_profile.dart';
 import 'auth_service.dart';
@@ -7,7 +7,7 @@ import 'auth_service.dart';
 abstract class ProfileRepository {
   Future<UserProfile> load();
   Future<void> save(UserProfile profile);
-  Future<String> uploadAvatar(File file);
+  Future<String> uploadAvatar(XFile file);
   Future<void> deleteAvatar();
 }
 
@@ -23,7 +23,7 @@ class SupabaseProfileRepository implements ProfileRepository {
   Future<void> save(UserProfile profile) => _auth.updateProfile(profile);
 
   @override
-  Future<String> uploadAvatar(File file) => _auth.uploadAvatar(file);
+  Future<String> uploadAvatar(XFile file) => _auth.uploadAvatar(file);
 
   @override
   Future<void> deleteAvatar() => _auth.deleteAvatar();
@@ -53,7 +53,7 @@ class SampleProfileRepository implements ProfileRepository {
   Future<void> save(UserProfile profile) async => _profile = profile;
 
   @override
-  Future<String> uploadAvatar(File file) async {
+  Future<String> uploadAvatar(XFile file) async {
     _profile = _profile.copyWith(avatarUrl: file.path);
     return file.path;
   }

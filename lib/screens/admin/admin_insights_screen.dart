@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../models/stress_level.dart';
 import '../../models/admin_insights_model.dart';
 import '../../theme/app_theme.dart';
 import '../../viewmodels/admin_insights_view_model.dart';
@@ -16,6 +17,7 @@ import 'admin_ai_report_screen.dart';
 import 'admin_emotion_detail_screen.dart';
 import 'admin_performance_detail_screen.dart';
 import 'admin_session_detail_screen.dart';
+import '../../widgets/meds_loader.dart';
 
 /// Admin Insights — platform-wide emotional trends, AI findings and session
 /// performance. State lives in [AdminInsightsViewModel]; data is loaded through
@@ -103,7 +105,7 @@ class _AdminInsightsScreenState extends State<AdminInsightsScreen> {
                         : Icons.schedule,
                     color: _vm.period == p
                         ? MedsColors.purple
-                        : MedsColors.muted,
+                        : MedsColors.mutedOf(context),
                   ),
                   title: Text(p.label),
                   trailing: _vm.period == p
@@ -172,7 +174,7 @@ class _AdminInsightsScreenState extends State<AdminInsightsScreen> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Expanded(
+        Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -184,7 +186,7 @@ class _AdminInsightsScreenState extends State<AdminInsightsScreen> {
                       color: MedsColors.lightText)),
               SizedBox(height: 4),
               Text('Analyze emotional trends, AI findings, and platform performance',
-                  style: TextStyle(color: MedsColors.muted, fontSize: 12.5)),
+                  style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12.5)),
             ],
           ),
         ),
@@ -274,8 +276,8 @@ class _AdminInsightsScreenState extends State<AdminInsightsScreen> {
         icon: Icons.graphic_eq,
         color: MedsColors.purple,
         label: 'Avg Stress Level',
-        value: '${d.avgStress}',
-        unit: '/100',
+        value: stressLevelOf(d.avgStress / 100),
+        unit: '${d.avgStress}%',
         footer: MetricTrendPill(
           percent: d.avgStressDeltaPct,
           hasBaseline: true,
@@ -357,7 +359,7 @@ class _PeriodChip extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
             border: selected
                 ? null
-                : Border.all(color: MedsColors.muted.withValues(alpha: 0.25)),
+                : Border.all(color: MedsColors.mutedOf(context).withValues(alpha: 0.25)),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -371,7 +373,7 @@ class _PeriodChip extends StatelessWidget {
                 const SizedBox(width: 6),
                 Icon(Icons.calendar_today_outlined,
                     size: 14,
-                    color: selected ? Colors.white : MedsColors.muted),
+                    color: selected ? Colors.white : MedsColors.mutedOf(context)),
               ],
             ],
           ),
@@ -469,10 +471,10 @@ class _AiInsightPanel extends StatelessWidget {
             value: '${data.flagged}',
           ),
           const SizedBox(height: 12),
-          const Text('Analytical indicator — not a medical diagnosis.',
+          Text('Analytical indicator — not a medical diagnosis.',
               style: TextStyle(
-                  color: MedsColors.muted,
-                  fontSize: 11,
+                  color: MedsColors.mutedOf(context),
+                  fontSize: 12,
                   fontStyle: FontStyle.italic)),
           const SizedBox(height: 10),
           InkWell(
@@ -570,7 +572,7 @@ class _LoadingView extends StatelessWidget {
                       height: 150,
                       child: Center(
                         child:
-                            CircularProgressIndicator(color: MedsColors.purple),
+                            MedsLoader(color: MedsColors.purple),
                       ),
                     ),
                   ),

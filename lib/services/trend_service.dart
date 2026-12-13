@@ -28,7 +28,7 @@ class SessionStat {
   }) {
     final confident =
         readings.where((r) => r.confidence >= minConfidence).toList();
-    final hr = readings.where((r) => r.hr > 0).map((r) => r.hr).toList();
+    final hr = readings.where((r) => r.hasUsableHr).map((r) => r.hr).toList();
 
     final valid = confident.length >= 3 && hr.isNotEmpty;
 
@@ -36,7 +36,9 @@ class SessionStat {
         ? 0.0
         : hr.reduce((a, b) => a + b) / hr.length;
 
-    final base = confident.isEmpty ? readings : confident;
+    final base = confident.isEmpty
+        ? readings.where((r) => r.hasEmotion).toList()
+        : confident;
     final stressCount = base.where((r) => _stressful.contains(r.emotion)).length;
     final stressScore = base.isEmpty ? 0.0 : stressCount / base.length;
 
@@ -45,7 +47,7 @@ class SessionStat {
       counts[r.emotion] = (counts[r.emotion] ?? 0) + 1;
     }
     final dominant = counts.isEmpty
-        ? 'Neutral'
+        ? '—'
         : counts.entries.reduce((a, b) => a.value >= b.value ? a : b).key;
 
     return SessionStat(

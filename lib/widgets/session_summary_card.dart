@@ -5,7 +5,7 @@ import '../models/detection_session.dart';
 import '../theme/app_theme.dart';
 import 'ui_kit.dart';
 
-const Color _accent = Color(0xFF6A5AE0);
+const Color _accent = MedsColors.accent;
 
 ({Color color, IconData icon, String label}) _statusInfo(String status) =>
     switch (status) {
@@ -14,7 +14,11 @@ const Color _accent = Color(0xFF6A5AE0);
           icon: Icons.check_circle,
           label: 'Completed'
         ),
-      'active' => (color: MedsColors.greenDark, icon: Icons.sensors, label: 'Active'),
+      'active' => (
+          color: MedsColors.greenDark,
+          icon: Icons.sensors,
+          label: 'Active'
+        ),
       'cancelled' => (
           color: MedsColors.amber,
           icon: Icons.cancel,
@@ -61,14 +65,14 @@ class SessionSummaryCard extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('STATUS',
+                  Text('STATUS',
                       style: TextStyle(
-                          color: MedsColors.muted,
-                          fontSize: 11,
+                          color: MedsColors.mutedOf(context),
+                          fontSize: 12,
                           letterSpacing: 1)),
                   Text(st.label,
                       style: TextStyle(
-                          color: st.color,
+                          color: MedsColors.textOf(context, st.color),
                           fontWeight: FontWeight.bold,
                           fontSize: 18)),
                 ],
@@ -76,22 +80,31 @@ class SessionSummaryCard extends StatelessWidget {
             ],
           ),
           const Divider(height: 24),
+          // Two rows of two: four cells in one row cut the date and times off
+          // on a phone (#82).
           Row(
             children: [
-              _cell(Icons.calendar_month, DateFormat('dd MMM yyyy').format(start),
-                  'Date'),
+              _cell(context, Icons.calendar_month,
+                  DateFormat('dd MMM yyyy').format(start), 'Date'),
               _div(context),
-              _cell(Icons.play_circle_outline,
+              _cell(
+                  context,
+                  Icons.timer_outlined,
+                  '${dur.inMinutes}m ${dur.inSeconds.remainder(60)}s',
+                  'Duration'),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              _cell(context, Icons.play_circle_outline,
                   DateFormat('h:mm:ss a').format(start), 'Started'),
               _div(context),
               _cell(
+                  context,
                   Icons.stop_circle_outlined,
                   end != null ? DateFormat('h:mm:ss a').format(end) : '—',
                   'Ended'),
-              _div(context),
-              _cell(Icons.timer_outlined,
-                  '${dur.inMinutes}m ${dur.inSeconds.remainder(60)}s',
-                  'Duration'),
             ],
           ),
           const Divider(height: 24),
@@ -99,12 +112,12 @@ class SessionSummaryCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: _kv(Icons.assignment_outlined, 'SESSION ID',
+                child: _kv(context, Icons.assignment_outlined, 'SESSION ID',
                     session.sessionId),
               ),
               if (showUser)
                 Expanded(
-                  child: _kv(Icons.person_outline, 'USER',
+                  child: _kv(context, Icons.person_outline, 'USER',
                       userName ?? 'Unknown'),
                 ),
             ],
@@ -120,7 +133,8 @@ class SessionSummaryCard extends StatelessWidget {
       color: Theme.of(context).dividerColor,
       margin: const EdgeInsets.symmetric(horizontal: 4));
 
-  Widget _cell(IconData icon, String value, String label) {
+  Widget _cell(
+      BuildContext context, IconData icon, String value, String label) {
     return Expanded(
       child: Column(
         children: [
@@ -128,17 +142,19 @@ class SessionSummaryCard extends StatelessWidget {
           const SizedBox(height: 4),
           Text(value,
               textAlign: TextAlign.center,
-              maxLines: 1,
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+              style:
+                  const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
           Text(label,
-              style: const TextStyle(color: MedsColors.muted, fontSize: 10)),
+              style:
+                  TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
         ],
       ),
     );
   }
 
-  Widget _kv(IconData icon, String label, String value) {
+  Widget _kv(BuildContext context, IconData icon, String label, String value) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -149,14 +165,16 @@ class SessionSummaryCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(label,
-                  style: const TextStyle(
-                      color: MedsColors.muted, fontSize: 10, letterSpacing: 1)),
+                  style: TextStyle(
+                      color: MedsColors.mutedOf(context),
+                      fontSize: 12,
+                      letterSpacing: 1)),
               const SizedBox(height: 2),
               Text(value,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style:
-                      const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w600, fontSize: 13)),
             ],
           ),
         ),

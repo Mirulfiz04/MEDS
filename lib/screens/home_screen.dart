@@ -3,6 +3,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../models/stress_level.dart';
 import '../models/detection_session.dart';
 import '../models/emotion_reading.dart';
 import '../services/auth_service.dart';
@@ -19,6 +20,7 @@ import 'emotion_analytics_screen.dart';
 import 'session_details_page.dart';
 import 'session_readiness_screen.dart';
 import 'notifications_screen.dart';
+import '../widgets/meds_loader.dart';
 
 /// Purple gradient used by the status hero, matching the dashboard mockup.
 const LinearGradient _statusGradient = LinearGradient(
@@ -26,10 +28,16 @@ const LinearGradient _statusGradient = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
 );
-const Color _accent = Color(0xFF6A5AE0);
+const Color _accent = MedsColors.accent;
 
 /// Emotions that count toward the stress indicator.
 const _stressful = {'Angry', 'Fear', 'Sad', 'Disgust'};
+
+String greetingFor(int hour) => switch (hour) {
+      >= 5 && < 12 => 'Good morning',
+      >= 12 && < 18 => 'Good afternoon',
+      _ => 'Good evening',
+    };
 
 class HomeScreen extends StatefulWidget {
   final List<CameraDescription> cameras;
@@ -134,9 +142,10 @@ class _HomeScreenState extends State<HomeScreen> {
         _recentSession = recent;
         _recentEmotion = _modeEmotion(recentReadings);
         _recentHr = _avgHrOf(recentReadings);
-        _recentState = recent == null
+        // No readings, no state: the card shows '—' instead of 'Calm'.
+        _recentState = _recentEmotion == null
             ? null
-            : _deriveState(_recentEmotion ?? 'Neutral', _recentHr ?? 0);
+            : _deriveState(_recentEmotion!, _recentHr ?? 0);
         _week = byDay
             .map((rs) => _DayPoint(hr: _avgHrOf(rs), stress: _stressIndex(rs)))
             .toList();
@@ -220,12 +229,13 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   int? _avgHrOf(List<EmotionReading> rs) {
-    final hr = rs.where((r) => r.hr > 0).map((r) => r.hr).toList();
+    final hr = rs.where((r) => r.hasUsableHr).map((r) => r.hr).toList();
     if (hr.isEmpty) return null;
     return (hr.reduce((a, b) => a + b) / hr.length).round();
   }
 
-  String? _modeEmotion(List<EmotionReading> rs) {
+  String? _modeEmotion(List<EmotionReading> all) {
+    final rs = all.where((r) => r.hasEmotion).toList();
     if (rs.isEmpty) return null;
     final c = <String, int>{};
     for (final r in rs) {
@@ -235,7 +245,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   /// A 1–5 stress index from the share of stressful emotions.
-  double? _stressIndex(List<EmotionReading> rs) {
+  double? _stressIndex(List<EmotionReading> all) {
+    final rs = all.where((r) => r.hasEmotion).toList();
     if (rs.isEmpty) return null;
     final frac = rs.where((r) => _stressful.contains(r.emotion)).length / rs.length;
     return 1 + frac * 4;
@@ -247,7 +258,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (elevated) return positive ? 'Excited' : 'Stressed';
     if (emotion == 'Neutral') return 'Calm';
     if (positive) return 'Content';
-    return 'Low';
+    return 'Down';
   }
 
   @override
@@ -332,11 +343,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: _WeeklyTrendsCard(week: _week),
               ),
               const SizedBox(height: 18),
-              const Text(
+              Text(
                 'MEDS is for educational and wellbeing awareness only and is not '
                 'a medical diagnosis.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: MedsColors.muted, fontSize: 11),
+                style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12),
               ),
             ],
           ),
@@ -373,9 +384,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
               const SizedBox(height: 2),
-              const Text(
-                "Good morning! Let's check your wellbeing.",
-                style: TextStyle(color: MedsColors.muted, fontSize: 12.5),
+              Text(
+                "${greetingFor(DateTime.now().hour)}! Let's check your wellbeing.",
+                style:
+                    TextStyle(color: MedsColors.mutedOf(context), fontSize: 12.5),
               ),
             ],
           ),
@@ -519,7 +531,7 @@ class _SectionRow extends StatelessWidget {
         TextButton(
           onPressed: onTap,
           style: TextButton.styleFrom(
-            foregroundColor: _accent,
+            foregroundColor: Theme.of(context).colorScheme.primary,
             padding: EdgeInsets.zero,
             minimumSize: const Size(0, 0),
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -544,14 +556,18 @@ class _StatusCard extends StatelessWidget {
     final r = latest;
     final fresh = r != null &&
         DateTime.now().difference(r.createdAt) < const Duration(minutes: 2);
-    final hr = r?.hr ?? 0;
+    final hr = r != null && r.hasUsableHr ? r.hr : 0;
     final normal = hr >= 60 && hr <= 100;
     final emotion = r?.emotion ?? '—';
     final state = r == null
         ? '—'
-        : (emotion == 'Neutral'
-            ? 'Calm'
-            : (emotion == 'Happy' || emotion == 'Surprise' ? 'Content' : 'Low'));
+        : !r.hasEmotion
+            ? '—' // no baseline here, so the pulse gets no word
+            : (emotion == 'Neutral'
+                ? 'Calm'
+                : (emotion == 'Happy' || emotion == 'Surprise'
+                    ? 'Content'
+                    : 'Down'));
 
     return Container(
       padding: const EdgeInsets.all(18),
@@ -657,7 +673,7 @@ class _StatusCard extends StatelessWidget {
                             const SizedBox(width: 3),
                             const Text('BPM',
                                 style:
-                                    TextStyle(color: Colors.white, fontSize: 11)),
+                                    TextStyle(color: Colors.white, fontSize: 12)),
                           ],
                         ),
                         caption: normal ? 'Normal Range' : (hr > 0 ? 'Out of range' : '—'),
@@ -676,7 +692,7 @@ class _StatusCard extends StatelessWidget {
               onPressed: onStart,
               style: FilledButton.styleFrom(
                 backgroundColor: Colors.white,
-                foregroundColor: _accent,
+                foregroundColor: Theme.of(context).colorScheme.primary,
                 padding: const EdgeInsets.symmetric(vertical: 14),
               ),
               icon: const Icon(Icons.play_circle_fill),
@@ -719,7 +735,7 @@ class _StatusCard extends StatelessWidget {
               child: Text(state,
                   style: const TextStyle(
                       color: Colors.white,
-                      fontSize: 11,
+                      fontSize: 12,
                       fontWeight: FontWeight.w600)),
             ),
           ),
@@ -773,12 +789,12 @@ class _StatusCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label,
-            style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 11)),
+            style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 12)),
         const SizedBox(height: 3),
         valueRow,
         const SizedBox(height: 8),
         Text(caption,
-            style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 11)),
+            style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 12)),
         const SizedBox(height: 4),
         ClipRRect(
           borderRadius: BorderRadius.circular(6),
@@ -836,7 +852,7 @@ class _OverviewGrid extends StatelessWidget {
           child: _StatCard(
             icon: Icons.mood,
             color: MedsColors.greenDark,
-            label: 'Most Frequent Emotion',
+            label: 'Top Emotion',
             value: topEmotion ?? '--',
             small: true,
           ),
@@ -846,9 +862,9 @@ class _OverviewGrid extends StatelessWidget {
           child: _StatCard(
             icon: Icons.speed,
             color: MedsColors.amber,
-            label: 'Stress Level (Avg.)',
-            value: avgStress != null ? avgStress!.toStringAsFixed(1) : '--',
-            unit: '/ 5',
+            label: 'Avg. Stress',
+            value: avgStress != null ? stressLevelOfIndex(avgStress!) : '--',
+            small: true,
           ),
         ),
       ],
@@ -895,15 +911,16 @@ class _StatCard extends StatelessWidget {
           ),
           const SizedBox(height: 7),
           SizedBox(
-            height: 28,
+            // Two label lines; grows with the text size so 130% is not clipped.
+            height: MediaQuery.textScalerOf(context).scale(28),
             child: Center(
               child: Text(
                 label,
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                    fontSize: 11, height: 1.1, color: MedsColors.muted),
+                style: TextStyle(
+                    fontSize: 12, height: 1.1, color: MedsColors.mutedOf(context)),
               ),
             ),
           ),
@@ -920,10 +937,10 @@ class _StatCard extends StatelessWidget {
                 if (unit != null)
                   TextSpan(
                     text: ' $unit',
-                    style: const TextStyle(
-                        fontSize: 10,
+                    style: TextStyle(
+                        fontSize: 12,
                         fontWeight: FontWeight.normal,
-                        color: MedsColors.muted),
+                        color: MedsColors.mutedOf(context)),
                   ),
               ],
             ),
@@ -931,8 +948,8 @@ class _StatCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 2),
-          const Text('This Week',
-              style: TextStyle(fontSize: 10, color: MedsColors.muted)),
+          Text('This Week',
+              style: TextStyle(fontSize: 12, color: MedsColors.mutedOf(context))),
         ],
       ),
     );
@@ -973,13 +990,13 @@ class _RecentSessionCard extends StatelessWidget {
             ? const Center(
                 child: Padding(
                   padding: EdgeInsets.all(8),
-                  child: CircularProgressIndicator(color: _accent),
+                  child: MedsLoader(color: _accent),
                 ),
               )
-            : const Padding(
+            : Padding(
                 padding: EdgeInsets.symmetric(vertical: 8),
                 child: Text('No sessions yet — start your first one above.',
-                    style: TextStyle(color: MedsColors.muted)),
+                    style: TextStyle(color: MedsColors.mutedOf(context))),
               ),
       );
     }
@@ -1018,15 +1035,15 @@ class _RecentSessionCard extends StatelessWidget {
                             fontWeight: FontWeight.w600, fontSize: 14)),
                     const SizedBox(height: 2),
                     Text(sub,
-                        style: const TextStyle(
-                            color: MedsColors.muted, fontSize: 11.5)),
+                        style: TextStyle(
+                            color: MedsColors.mutedOf(context), fontSize: 12)),
                   ],
                 ),
               ),
               OutlinedButton(
                 onPressed: onViewSummary,
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: _accent,
+                  foregroundColor: Theme.of(context).colorScheme.primary,
                   side: BorderSide(color: _accent.withValues(alpha: 0.4)),
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   visualDensity: VisualDensity.compact,
@@ -1045,13 +1062,15 @@ class _RecentSessionCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: _miniStat(
+                child: _miniStat(context, 
                   'Emotion',
                   Row(
                     children: [
-                      Text(MedsColors.emoji(emotion ?? 'Neutral'),
-                          style: const TextStyle(fontSize: 16)),
-                      const SizedBox(width: 6),
+                      if (emotion != null) ...[
+                        Text(MedsColors.emoji(emotion!),
+                            style: const TextStyle(fontSize: 16)),
+                        const SizedBox(width: 6),
+                      ],
                       Flexible(
                         child: Text(emotion ?? '—',
                             overflow: TextOverflow.ellipsis,
@@ -1063,7 +1082,7 @@ class _RecentSessionCard extends StatelessWidget {
                 ),
               ),
               Expanded(
-                child: _miniStat(
+                child: _miniStat(context, 
                   'Avg. Heart Rate',
                   Row(
                     children: [
@@ -1077,9 +1096,13 @@ class _RecentSessionCard extends StatelessWidget {
                 ),
               ),
               Expanded(
-                child: _miniStat(
+                child: _miniStat(context, 
                   'State',
-                  Pill(text: state ?? '—', color: MedsColors.greenDark),
+                  Pill(
+                      text: state ?? '—',
+                      color: state == null
+                          ? MedsColors.mutedOf(context)
+                          : MedsColors.greenDark),
                   alignEnd: true,
                 ),
               ),
@@ -1090,13 +1113,13 @@ class _RecentSessionCard extends StatelessWidget {
     );
   }
 
-  Widget _miniStat(String label, Widget value, {bool alignEnd = false}) {
+  Widget _miniStat(BuildContext context, String label, Widget value, {bool alignEnd = false}) {
     return Column(
       crossAxisAlignment:
           alignEnd ? CrossAxisAlignment.end : CrossAxisAlignment.start,
       children: [
         Text(label,
-            style: const TextStyle(color: MedsColors.muted, fontSize: 11)),
+            style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
         const SizedBox(height: 5),
         value,
       ],
@@ -1106,6 +1129,13 @@ class _RecentSessionCard extends StatelessWidget {
 
 // ---- Weekly trends chart --------------------------------------------------
 
+/// Top of the chart's heart-rate axis: 100, or the next step of 20 that fits.
+@visibleForTesting
+double weeklyChartTop(Iterable<int> hr) {
+  final highest = hr.fold(100, (a, b) => a > b ? a : b);
+  return 40 + ((highest - 40) / 20).ceil() * 20.0;
+}
+
 class _WeeklyTrendsCard extends StatelessWidget {
   final List<_DayPoint> week;
   const _WeeklyTrendsCard({required this.week});
@@ -1114,14 +1144,16 @@ class _WeeklyTrendsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final hrSpots = <FlSpot>[];
     final stressSpots = <FlSpot>[];
+    final top = weeklyChartTop(week.map((d) => d.hr).whereType<int>());
     for (var i = 0; i < week.length; i++) {
       final d = week[i];
       if (d.hr != null) {
-        hrSpots.add(FlSpot(i.toDouble(), d.hr!.toDouble().clamp(40, 100)));
+        hrSpots.add(FlSpot(i.toDouble(), d.hr!.toDouble().clamp(40, top)));
       }
       if (d.stress != null) {
-        // Map the 1–5 stress index onto the 40–100 HR axis for a dual-line look.
-        stressSpots.add(FlSpot(i.toDouble(), 40 + (d.stress! - 1) / 4 * 60));
+        // Map the 1–5 stress index onto the HR axis for a dual-line look.
+        stressSpots.add(
+            FlSpot(i.toDouble(), 40 + (d.stress! - 1) / 4 * (top - 40)));
       }
     }
 
@@ -1133,19 +1165,19 @@ class _WeeklyTrendsCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              _legend(const Color(0xFF7C6BF0), 'Avg. Heart Rate (BPM)'),
+              _legend(context, const Color(0xFF7C6BF0), 'Avg. Heart Rate (BPM)'),
               const SizedBox(width: 16),
-              _legend(const Color(0xFF1FB57F), 'Stress Level (1-5)'),
+              _legend(context, const Color(0xFF1FB57F), 'Stress level'),
             ],
           ),
           const SizedBox(height: 14),
           SizedBox(
             height: 170,
             child: hasData
-                ? LineChart(_chartData(context, hrSpots, stressSpots))
-                : const Center(
+                ? LineChart(_chartData(context, hrSpots, stressSpots, top))
+                : Center(
                     child: Text('Run sessions this week to see your trends.',
-                        style: TextStyle(color: MedsColors.muted, fontSize: 12.5)),
+                        style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12.5)),
                   ),
           ),
         ],
@@ -1153,7 +1185,7 @@ class _WeeklyTrendsCard extends StatelessWidget {
     );
   }
 
-  Widget _legend(Color color, String label) {
+  Widget _legend(BuildContext context, Color color, String label) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -1164,22 +1196,22 @@ class _WeeklyTrendsCard extends StatelessWidget {
         ),
         const SizedBox(width: 5),
         Text(label,
-            style: const TextStyle(fontSize: 11.5, color: MedsColors.muted)),
+            style: TextStyle(fontSize: 12, color: MedsColors.mutedOf(context))),
       ],
     );
   }
 
   LineChartData _chartData(
-      BuildContext context, List<FlSpot> hr, List<FlSpot> stress) {
+      BuildContext context, List<FlSpot> hr, List<FlSpot> stress, double top) {
     final grid = Theme.of(context).dividerColor;
     const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    const muted = TextStyle(color: MedsColors.muted, fontSize: 10);
+    final muted = TextStyle(color: MedsColors.mutedOf(context), fontSize: 11);
 
     return LineChartData(
       minX: 0,
       maxX: 6,
       minY: 40,
-      maxY: 100,
+      maxY: top,
       gridData: FlGridData(
         show: true,
         drawVerticalLine: false,
@@ -1202,12 +1234,12 @@ class _WeeklyTrendsCard extends StatelessWidget {
         rightTitles: AxisTitles(
           sideTitles: SideTitles(
             showTitles: true,
-            interval: 15,
-            reservedSize: 18,
+            interval: (top - 40) / 4,
+            reservedSize: 28,
             getTitlesWidget: (v, _) {
-              if (v < 40 || v > 100) return const SizedBox.shrink();
-              final stressVal = ((v - 40) / 60 * 4 + 1).round();
-              return Text('$stressVal', style: muted);
+              if (v < 40 || v > top) return const SizedBox.shrink();
+              final index = ((v - 40) / (top - 40) * 4 + 1).round();
+              return Text(stressAxisLabel(index), style: muted);
             },
           ),
         ),

@@ -7,6 +7,7 @@ import '../services/baseline_emotion_probe.dart';
 import '../services/baseline_history_service.dart';
 import '../services/baseline_measurement_service.dart';
 import '../services/device_check_service.dart';
+import 'live_session_controller.dart' show LiveSessionController;
 
 /// Orchestrates the pre-flight checks + baseline measurement. A [ChangeNotifier]
 /// like the app's other controllers; the screen reads [state] and the computed
@@ -33,6 +34,8 @@ class SessionReadinessController extends ChangeNotifier {
   bool _sensorBusy = false; // guards against overlapping sensor reads
   bool _disposed = false;
   Future<void>? _baselineRun; // the in-flight measurement, if any
+  Future<void>? _faceLook; // the face check, while it is using the camera
+  bool _released = false; // the camera now belongs to the live session
 
   SessionReadinessController({
     required this.deviceService,
@@ -63,7 +66,7 @@ class SessionReadinessController extends ChangeNotifier {
   /// Re-runs camera, sensor (when enabled) and system checks (not the baseline).
   Future<void> runChecks() async {
     await Future.wait([
-      _runCamera(),
+      if (state.useCamera) _runCamera(),
       if (state.useSensor) _runSensor(),
       if (state.useVoice) _runVoice(),
       _runSystem(),
@@ -94,9 +97,23 @@ class SessionReadinessController extends ChangeNotifier {
     await _readSensor();
   }
 
+  /// Turns face recognition on/off. Like the other two, the last chosen signal
+  /// cannot be switched off.
+  void setUseCamera(bool value) {
+    if (!value && !state.useSensor && !state.useVoice) return;
+    state.useCamera = value;
+    _notify();
+    if (value) {
+      _runCamera();
+    } else {
+      emotionProbe?.stop();
+    }
+  }
+
   /// Toggles the heart-rate sensor on/off (camera-only mode). Re-checks the
   /// sensor when turning it back on.
   void setUseSensor(bool value) {
+    if (!value && !state.useCamera && !state.useVoice) return;
     state.useSensor = value;
     _notify();
     if (value) _runSensor();
@@ -105,6 +122,7 @@ class SessionReadinessController extends ChangeNotifier {
   /// Turns voice recognition on/off for the session. Checks the microphone
   /// and the voice model when turning it on.
   void setUseVoice(bool value) {
+    if (!value && !state.useCamera && !state.useSensor) return;
     state.useVoice = value;
     _notify();
     if (value) _runVoice();
@@ -148,6 +166,7 @@ class SessionReadinessController extends ChangeNotifier {
   Future<void> retrySystem() => _runSystem();
 
   Future<void> _runCamera() async {
+    _released = false; // before any await: a Start tapped meanwhile must win
     state
       ..cameraPermission = CameraPermission.checking
       ..cameraConnection = CameraConnection.checking
@@ -156,8 +175,43 @@ class SessionReadinessController extends ChangeNotifier {
     final c = await deviceService.checkCamera();
     state
       ..cameraPermission = c.permission
-      ..cameraConnection = c.connection
-      ..faceVisibility = c.face;
+      ..cameraConnection = c.connection;
+    final canLook = emotionProbe != null &&
+        state.cameraPermissionReady &&
+        state.cameraConnected;
+    if (!canLook) state.faceVisibility = c.face;
+    _notify();
+    if (canLook) await _checkFace();
+  }
+
+  /// Looks through the camera for a face. The baseline uses the same probe, so
+  /// the two take turns.
+  Future<void> _checkFace() async {
+    while (_baselineRun != null) {
+      await _baselineRun;
+    }
+    if (_released || _disposed || !state.useCamera) return;
+    await (_faceLook ??= _lookForFace().whenComplete(() => _faceLook = null));
+  }
+
+  Future<void> _lookForFace() async {
+    final probe = emotionProbe!;
+    var seen = false;
+    try {
+      await probe.start();
+      // A few tries: the first frames are often dark while exposure settles.
+      for (var i = 0; i < 3 && !seen && !_released && !_disposed; i++) {
+        final face = await probe.sample();
+        // Same floor as the live screen's "face visible".
+        seen = face != null &&
+            face.confidence >= LiveSessionController.faceConfidenceThreshold;
+      }
+    } finally {
+      await probe.stop();
+    }
+    if (_released) return;
+    state.faceVisibility =
+        seen ? FaceVisibility.detected : FaceVisibility.notVisible;
     _notify();
   }
 
@@ -234,8 +288,10 @@ class SessionReadinessController extends ChangeNotifier {
       ..baselineCalmness = BaselineCalmness.unknown;
     _notify();
     try {
+      await _faceLook;
       final result = await baselineService.measure(
-        emotionProbe: emotionProbe,
+        // The probe opens the front camera: never with Face off.
+        emotionProbe: state.useCamera ? emotionProbe : null,
         onTick: (bpm, progress) {
           state
             ..currentBpm = bpm
@@ -270,6 +326,8 @@ class SessionReadinessController extends ChangeNotifier {
   /// pipe" on the emulator's single camera. Call before navigating away. The
   /// model stays loaded and is freed in [dispose]; safe to call more than once.
   Future<void> releaseCamera() async {
+    _released = true;
+    await _faceLook;
     await emotionProbe?.stop();
   }
 
@@ -284,7 +342,13 @@ class SessionReadinessController extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     stopLiveSensorDetection();
-    emotionProbe?.dispose();
+    // Not while the face check is mid-frame: it would close the model under it.
+    final look = _faceLook;
+    if (look == null) {
+      emotionProbe?.dispose();
+    } else {
+      look.whenComplete(() => emotionProbe?.dispose());
+    }
     super.dispose();
   }
 }

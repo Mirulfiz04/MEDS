@@ -81,14 +81,14 @@ class SessionDetailData {
             ? Duration.zero
             : sorted.last.createdAt.difference(origin));
 
-    final hr = sorted.where((r) => r.hr > 0).map((r) => r.hr).toList();
+    final hr = sorted.where((r) => r.hasUsableHr).map((r) => r.hr).toList();
     final avgBpm =
         hr.isEmpty ? 0 : (hr.reduce((a, b) => a + b) / hr.length).round();
     final peakBpm = hr.isEmpty ? 0 : hr.reduce((a, b) => a > b ? a : b);
 
     final hrTrend = <HrPoint>[
       for (final r in sorted)
-        if (r.hr > 0)
+        if (r.hasUsableHr)
           HrPoint(
             r.createdAt.difference(origin).inSeconds
                 .clamp(0, 1 << 31)
@@ -97,8 +97,10 @@ class SessionDetailData {
           ),
     ];
 
+    // Heart-rate-only rows carry no emotion and must not count as one.
+    final emotional = sorted.where((r) => r.hasEmotion).toList();
     final counts = <String, int>{};
-    for (final r in sorted) {
+    for (final r in emotional) {
       counts[r.emotion] = (counts[r.emotion] ?? 0) + 1;
     }
     final dominant = counts.isEmpty
@@ -110,7 +112,7 @@ class SessionDetailData {
 
     final quality = _quality(sorted);
     final finalState = _finalState(sorted, origin, duration);
-    final timeline = _timeline(sorted, origin, duration);
+    final timeline = _timeline(emotional, origin, duration);
 
     return SessionDetailData(
       avgBpm: avgBpm,
@@ -146,17 +148,19 @@ class SessionDetailData {
         ? origin
         : origin.add(Duration(seconds: (total * 0.75).round()));
     var last = rs.where((r) => !r.createdAt.isBefore(cutoff)).toList();
-    if (last.isEmpty) last = rs;
+    // A closing stretch with no emotion falls back to the whole session.
+    if (!last.any((r) => r.hasEmotion)) last = rs;
 
     final counts = <String, int>{};
-    for (final r in last) {
+    for (final r in last.where((r) => r.hasEmotion)) {
       counts[r.emotion] = (counts[r.emotion] ?? 0) + 1;
     }
+    if (counts.isEmpty) return '—';
     final dom = (counts.entries.toList()
           ..sort((a, b) => b.value.compareTo(a.value)))
         .first
         .key;
-    final hr = last.where((r) => r.hr > 0).map((r) => r.hr).toList();
+    final hr = last.where((r) => r.hasUsableHr).map((r) => r.hr).toList();
     final avgHr = hr.isEmpty ? 0 : hr.reduce((a, b) => a + b) / hr.length;
 
     if (_stress.contains(dom) || avgHr >= 100) return 'Stressed';

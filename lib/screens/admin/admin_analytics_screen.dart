@@ -4,6 +4,7 @@ import '../../services/admin_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/ui_kit.dart';
 import '../emotion_analytics_screen.dart';
+import '../../widgets/meds_loader.dart';
 
 class AdminAnalyticsScreen extends StatefulWidget {
   const AdminAnalyticsScreen({super.key});
@@ -50,16 +51,16 @@ class _AdminAnalyticsScreenState extends State<AdminAnalyticsScreen> {
       appBar: AppBar(
         title: const Text('Analytics Dashboard'),
         actions: [
-          IconButton(icon: const Icon(Icons.refresh), onPressed: _load),
+          IconButton(tooltip: 'Refresh', icon: const Icon(Icons.refresh), onPressed: _load),
         ],
       ),
       body: _loading
           ? const Center(
-              child: CircularProgressIndicator(color: Color(0xFF00DC64)))
+              child: MedsLoader(color: Color(0xFF00DC64)))
           : s == null
-              ? const Center(
+              ? Center(
                   child: Text('Could not load analytics',
-                      style: TextStyle(color: Colors.grey)))
+                      style: TextStyle(color: MedsColors.mutedOf(context))))
               : RefreshIndicator(
                   onRefresh: _load,
                   child: ListView(
@@ -73,7 +74,8 @@ class _AdminAnalyticsScreenState extends State<AdminAnalyticsScreen> {
                         crossAxisCount: 2,
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
-                        childAspectRatio: 1.55,
+                        childAspectRatio:
+                            1.55 / MediaQuery.textScalerOf(context).scale(1),
                         mainAxisSpacing: 12,
                         crossAxisSpacing: 12,
                         children: [
@@ -104,8 +106,8 @@ class _AdminAnalyticsScreenState extends State<AdminAnalyticsScreen> {
                       _card(
                         child: Row(
                           children: [
-                            const Icon(Icons.timer_outlined,
-                                color: Colors.grey),
+                            Icon(Icons.timer_outlined,
+                                color: MedsColors.mutedOf(context)),
                             const SizedBox(width: 12),
                             const Expanded(
                                 child: Text('Average session length')),
@@ -136,11 +138,11 @@ class _AdminAnalyticsScreenState extends State<AdminAnalyticsScreen> {
   Widget _perUserList(AdminStats s) {
     if (s.perUser.isEmpty) {
       return _card(
-        child: const Padding(
+        child: Padding(
           padding: EdgeInsets.symmetric(vertical: 16),
           child: Center(
               child: Text('No attributed readings yet',
-                  style: TextStyle(color: Colors.grey))),
+                  style: TextStyle(color: MedsColors.mutedOf(context)))),
         ),
       );
     }
@@ -169,13 +171,13 @@ class _AdminAnalyticsScreenState extends State<AdminAnalyticsScreen> {
             subtitle: Row(
               children: [
                 Text('${u.readingCount} readings',
-                    style: const TextStyle(color: Colors.grey, fontSize: 12)),
+                    style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
                 if (u.avgHr > 0) ...[
                   const SizedBox(width: 8),
                   const Icon(Icons.favorite, size: 11, color: Color(0xFFFF4040)),
                   const SizedBox(width: 2),
                   Text('${u.avgHr} bpm avg',
-                      style: const TextStyle(color: Colors.grey, fontSize: 12)),
+                      style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
                 ],
               ],
             ),
@@ -201,11 +203,11 @@ class _AdminAnalyticsScreenState extends State<AdminAnalyticsScreen> {
   Widget _emotionChart(AdminStats s) {
     final counts = s.emotionCounts;
     if (counts.isEmpty) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.symmetric(vertical: 24),
         child: Center(
             child:
-                Text('No readings yet', style: TextStyle(color: Colors.grey))),
+                Text('No readings yet', style: TextStyle(color: MedsColors.mutedOf(context)))),
       );
     }
     final total = counts.values.fold(0, (a, b) => a + b);
@@ -233,7 +235,7 @@ class _AdminAnalyticsScreenState extends State<AdminAnalyticsScreen> {
                           ? '${(pct * 100).toStringAsFixed(0)}%'
                           : '',
                       titleStyle: const TextStyle(
-                          fontSize: 11, fontWeight: FontWeight.bold),
+                          fontSize: 12, fontWeight: FontWeight.bold),
                     );
                   }).toList(),
                 )),
@@ -257,8 +259,8 @@ class _AdminAnalyticsScreenState extends State<AdminAnalyticsScreen> {
                                   color: _emotionColor(e.key), fontSize: 12)),
                           const Spacer(),
                           Text('$pct%',
-                              style: const TextStyle(
-                                  color: Colors.grey, fontSize: 12)),
+                              style: TextStyle(
+                                  color: MedsColors.mutedOf(context), fontSize: 12)),
                         ],
                       ),
                     );
@@ -270,7 +272,7 @@ class _AdminAnalyticsScreenState extends State<AdminAnalyticsScreen> {
         ),
         const SizedBox(height: 8),
         Text('Based on the latest ${s.emotionSampleSize} readings',
-            style: const TextStyle(color: Colors.grey, fontSize: 11)),
+            style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
       ],
     );
   }
@@ -295,7 +297,7 @@ class _AdminAnalyticsScreenState extends State<AdminAnalyticsScreen> {
               style:
                   const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
           Text(label,
-              style: const TextStyle(color: MedsColors.muted, fontSize: 12)),
+              style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
         ],
       ),
     );

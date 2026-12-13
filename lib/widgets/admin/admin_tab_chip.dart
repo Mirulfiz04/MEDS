@@ -32,7 +32,7 @@ class AdminTabChip extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
             border: selected
                 ? null
-                : Border.all(color: MedsColors.muted.withValues(alpha: 0.25)),
+                : Border.all(color: MedsColors.mutedOf(context).withValues(alpha: 0.25)),
           ),
           child: Text(label,
               style: TextStyle(

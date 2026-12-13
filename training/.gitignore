@@ -1,0 +1,7 @@
+# Personal face photos, datasets, venvs and training outputs never go in git
+# (privacy + size). The scripts expect the datasets next to the repo, not here.
+my_face/
+.venv/
+output/
+output_voice/
+*.weights.h5

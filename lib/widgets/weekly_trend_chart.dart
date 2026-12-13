@@ -1,6 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
+import '../models/stress_level.dart';
 import '../models/insights_data.dart';
 
 const Color _hrColor = Color(0xFFFF6B8A);
@@ -58,7 +59,7 @@ class WeeklyTrendChart extends StatelessWidget {
             children: [
               _legend(_hrColor, 'Heart Rate (BPM)'),
               const SizedBox(width: 18),
-              _legend(_stressColor, 'Stress Level (1-5)'),
+              _legend(_stressColor, 'Stress level'),
             ],
           ),
           const SizedBox(height: 14),
@@ -115,7 +116,7 @@ class WeeklyTrendChart extends StatelessWidget {
             decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
         const SizedBox(width: 6),
         Text(label,
-            style: const TextStyle(color: Colors.white70, fontSize: 11.5)),
+            style: const TextStyle(color: Colors.white70, fontSize: 12)),
       ],
     );
   }
@@ -132,7 +133,7 @@ class WeeklyTrendChart extends StatelessWidget {
         stress.add(FlSpot(i.toDouble(), 40 + (p.stress! - 1) / 4 * 60));
       }
     }
-    const white = TextStyle(color: Colors.white70, fontSize: 10);
+    const white = TextStyle(color: Colors.white70, fontSize: 11);
 
     return LineChartData(
       minX: 0,
@@ -161,10 +162,11 @@ class WeeklyTrendChart extends StatelessWidget {
           sideTitles: SideTitles(
             showTitles: true,
             interval: 15,
-            reservedSize: 18,
+            reservedSize: 28,
             getTitlesWidget: (v, _) {
               if (v < 40 || v > 100) return const SizedBox.shrink();
-              return Text('${((v - 40) / 60 * 4 + 1).round()}', style: white);
+              return Text(stressAxisLabel(((v - 40) / 60 * 4 + 1).round()),
+                  style: white);
             },
           ),
         ),

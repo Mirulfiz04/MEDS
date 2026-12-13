@@ -1,6 +1,8 @@
 import 'package:camera/camera.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'screens/app_opening.dart';
 import 'screens/auth_gate.dart';
 import 'screens/history_screen.dart';
 import 'screens/home_screen.dart';
@@ -16,8 +18,13 @@ import 'services/supabase_service.dart';
 import 'theme/app_theme.dart';
 import 'widgets/meds_bottom_bar.dart';
 
-Future<void> main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  // The opening animation plays while startup runs.
+  runApp(AppOpening(ready: _startUp()));
+}
+
+Future<Widget> _startUp() async {
   await SupabaseService.init();
   await themeController.load();
   await sensorConfig.load();
@@ -55,13 +62,14 @@ Future<void> main() async {
     }
   });
 
-  final cameras = await availableCameras();
+  // On web this would ask for webcam access at startup; live sessions are app-only there.
+  final cameras = kIsWeb ? <CameraDescription>[] : await availableCameras();
 
   // If the app was launched by tapping a notification (terminated state),
   // capture its deep link so we can route once the first frame is up.
   final launchDeepLink = await LocalNotifications.launchDeepLink();
 
-  runApp(MEDSApp(cameras: cameras, launchDeepLink: launchDeepLink));
+  return MEDSApp(cameras: cameras, launchDeepLink: launchDeepLink);
 }
 
 class MEDSApp extends StatelessWidget {
@@ -122,43 +130,112 @@ class _MainShellState extends State<MainShell> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _railLayout(Widget pages, double width) {
+    final extended = width >= 1200;
     return Scaffold(
-      body: IndexedStack(
-        index: _index,
+      body: Row(
         children: [
-          HomeScreen(
-            cameras: widget.cameras,
-            onOpenTab: (i) => setState(() => _index = i),
-            onSessionEnded: () => setState(() {
-              _sessionsReloadToken++;
-              _index = 1;
-            }),
+          NavigationRail(
+            extended: extended,
+            selectedIndex: _index,
+            onDestinationSelected: (i) => setState(() => _index = i),
+            leading: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: extended
+                  ? FloatingActionButton.extended(
+                      onPressed: _startLive,
+                      backgroundColor: medsNavAccent,
+                      foregroundColor: Colors.white,
+                      icon: const Icon(Icons.center_focus_strong),
+                      label: const Text('Start session'),
+                    )
+                  : FloatingActionButton(
+                      onPressed: _startLive,
+                      backgroundColor: medsNavAccent,
+                      foregroundColor: Colors.white,
+                      tooltip: 'Start a live session',
+                      child: const Icon(Icons.center_focus_strong),
+                    ),
+            ),
+            destinations: const [
+              NavigationRailDestination(
+                  icon: Icon(Icons.home_outlined),
+                  selectedIcon: Icon(Icons.home),
+                  label: Text('Home')),
+              NavigationRailDestination(
+                  icon: Icon(Icons.history_outlined),
+                  selectedIcon: Icon(Icons.history),
+                  label: Text('History')),
+              NavigationRailDestination(
+                  icon: Icon(Icons.insights_outlined),
+                  selectedIcon: Icon(Icons.insights),
+                  label: Text('Insights')),
+              NavigationRailDestination(
+                  icon: Icon(Icons.person_outline),
+                  selectedIcon: Icon(Icons.person),
+                  label: Text('Profile')),
+            ],
           ),
-          HistoryScreen(
-            key: ValueKey(_sessionsReloadToken),
-            cameras: widget.cameras,
-            onOpenTab: (i) => setState(() => _index = i),
+          const VerticalDivider(width: 1),
+          Expanded(
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints:
+                    BoxConstraints(maxWidth: width >= 840 ? 1120 : 720),
+                child: pages,
+              ),
+            ),
           ),
-          InsightsScreen(
-            cameras: widget.cameras,
-            onOpenTab: (i) => setState(() => _index = i),
-          ),
-          const ProfileScreen(),
         ],
       ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pages = IndexedStack(
+      index: _index,
+      children: [
+        HomeScreen(
+          cameras: widget.cameras,
+          onOpenTab: (i) => setState(() => _index = i),
+          onSessionEnded: () => setState(() {
+            _sessionsReloadToken++;
+            _index = 1;
+          }),
+        ),
+        HistoryScreen(
+          key: ValueKey(_sessionsReloadToken),
+          cameras: widget.cameras,
+          onOpenTab: (i) => setState(() => _index = i),
+        ),
+        InsightsScreen(
+          cameras: widget.cameras,
+          onOpenTab: (i) => setState(() => _index = i),
+        ),
+        const ProfileScreen(),
+      ],
+    );
+    final width = MediaQuery.sizeOf(context).width;
+    // Wide browser window: side rail + centred, width-limited content.
+    if (kIsWeb && width >= 600) return _railLayout(pages, width);
+    return Scaffold(
+      body: pages,
       floatingActionButton: SizedBox(
         width: 58,
         height: 58,
-        child: FloatingActionButton(
-          onPressed: _startLive,
-          backgroundColor: medsNavAccent,
-          foregroundColor: Colors.white,
-          elevation: 3,
-          shape: const CircleBorder(),
-          tooltip: 'Start a live session',
-          child: const Icon(Icons.center_focus_strong, size: 26),
+        child: Semantics(
+          identifier: 'nav_live',
+          child: FloatingActionButton(
+            onPressed: _startLive,
+            backgroundColor: medsNavAccent,
+            foregroundColor: Colors.white,
+            elevation: 3,
+            shape: const CircleBorder(),
+            tooltip: 'Start a live session',
+            child: const Icon(Icons.center_focus_strong, size: 26),
+          ),
         ),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,

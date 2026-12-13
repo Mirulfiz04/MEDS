@@ -48,7 +48,7 @@ class UserStatCard extends StatelessWidget {
             Text(label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: MedsColors.muted, fontSize: 12)),
+                style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
           ],
         ),
       ),

@@ -4,7 +4,17 @@ import '../theme/app_theme.dart';
 import '../viewmodels/history_view_model.dart';
 
 const _emotions = ['Happy', 'Sad', 'Angry', 'Fear', 'Surprise', 'Disgust', 'Neutral'];
-const _states = ['Calm', 'Content', 'Stressed', 'Excited', 'Low Mood', 'Neutral'];
+const _states = [
+  'Calm',
+  'Content',
+  'Stressed',
+  'Excited',
+  'Down',
+  'Neutral',
+  'Body: Alert',
+  'Body: Calm',
+  'Body: Relaxed',
+];
 const _statuses = ['completed', 'active', 'cancelled'];
 
 /// Opens the advanced-filter sheet and resolves to the chosen [HistoryFilters],
@@ -77,7 +87,7 @@ class _HistoryFilterSheetState extends State<_HistoryFilterSheet> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: MedsColors.muted.withValues(alpha: 0.4),
+                color: MedsColors.mutedOf(context).withValues(alpha: 0.4),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),

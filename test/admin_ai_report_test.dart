@@ -62,6 +62,51 @@ void main() {
     expect(find.text('Regenerate'), findsOneWidget);
   });
 
+  testWidgets('users are numbered in the request, named only on screen',
+      (tester) async {
+    var summary = '';
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(800, 2400);
+    addTearDown(tester.view.reset);
+    UserEmotionSummary user(String label) => UserEmotionSummary(
+          userId: label,
+          label: label,
+          avatarUrl: null,
+          readingCount: 5,
+          dominantEmotion: 'Sad',
+          emotionCounts: const {'Sad': 5},
+          avgHr: 70,
+        );
+    await tester.pumpWidget(_wrap(AdminAiReportScreen(
+      statsLoader: () async => AdminStats(
+        totalUsers: 2,
+        totalAdmins: 0,
+        totalSessions: 2,
+        activeSessions: 0,
+        completedSessions: 2,
+        totalReadings: 10,
+        emotionCounts: const {'Sad': 10},
+        emotionSampleSize: 10,
+        avgSessionDuration: Duration.zero,
+        perUser: [user('Jane Example'), user('sam@example.com')],
+      ),
+      generate: (s) async {
+        summary = s;
+        return _report();
+      },
+    )));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Generate AI Report'));
+    await tester.pumpAndSettle();
+
+    expect(summary, contains('- User 1: 5 readings'));
+    expect(summary, contains('- User 2: 5 readings'));
+    expect(summary, isNot(contains('Jane')));
+    expect(summary, isNot(contains('sam@')));
+    expect(find.textContaining('User 1: Jane Example'), findsOneWidget);
+    expect(find.textContaining('User 2: sam@example.com'), findsOneWidget);
+  });
+
   testWidgets('a failed generation shows the error', (tester) async {
     await tester.pumpWidget(_wrap(AdminAiReportScreen(
       statsLoader: () async => _stats(),

@@ -75,7 +75,7 @@ DetectionSession _session(
     _session('s2', 'u2', DateTime(2026, 6, 20, 9, 58),
         aiStatus: 'completed', aiStress: 'Elevated'),
     _session('s3', 'u3', DateTime(2026, 6, 20, 9, 31)),
-    _session('s4', 'u2', DateTime(2026, 6, 18, 8)),
+    _session('s4', 'u2', DateTime(2026, 6, 18, 8), aiStatus: 'failed'),
   ];
   final readings = <EmotionReading>[
     ..._readings('s1', 'Angry', 90, 4, base: DateTime(2026, 6, 19, 10, 23)),
@@ -139,7 +139,7 @@ void main() {
       expect(d.avgBpm, 89); // mean of 90,85,102,80
       expect(d.dominantEmotion, 'Neutral');
       expect(d.dominantPercent, 50);
-      expect(d.flagged, 2); // s1 High + s2 Elevated
+      expect(d.flagged, 1); // s4: its AI summary failed
       expect(d.hasData, isTrue);
     });
 
@@ -153,12 +153,13 @@ void main() {
     test('3. at-risk users are ranked high-first and filtered', () {
       final d = _populated();
       expect(d.atRiskUsers.length, 3);
-      expect(d.atRiskUsers.first.risk, RiskLevel.high);
-      expect(d.atRiskUsers.first.name, 'Rahul Verma');
+      expect(d.atRiskUsers.first.risk, RiskLevel.elevated);
+      // Rahul (100%) and Priya (50%) are both Elevated: the newest comes first.
+      expect(d.atRiskUsers.first.name, 'Priya Sharma');
       // Aman's elevated heart rate is surfaced as the indicator.
       final aman = d.atRiskUsers.firstWhere((u) => u.userId == 'u3');
       expect(aman.indicator, 'High Heart Rate');
-      expect(aman.risk, RiskLevel.elevated);
+      expect(aman.risk, RiskLevel.moderate);
     });
 
     test('4. session performance reflects real ratios', () {
@@ -235,9 +236,11 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('does not overflow on a small screen', (tester) async {
+    testWidgets('does not overflow on a small screen at 130% text', (tester) async {
       await tester.binding.setSurfaceSize(const Size(320, 640));
       addTearDown(() => tester.binding.setSurfaceSize(null));
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
       final vm = AdminInsightsViewModel(source: FakeInsightsSource(_populated()));
       await tester.pumpWidget(_wrap(AdminInsightsScreen(viewModel: vm)));

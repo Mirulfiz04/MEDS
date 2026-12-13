@@ -60,8 +60,8 @@ class SettingRow extends StatelessWidget {
                   Text(subtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          color: MedsColors.muted, fontSize: 12.5)),
+                      style: TextStyle(
+                          color: MedsColors.mutedOf(context), fontSize: 12.5)),
                 ],
               ),
             ),
@@ -71,7 +71,7 @@ class SettingRow extends StatelessWidget {
             ],
             const SizedBox(width: 6),
             Icon(Icons.chevron_right,
-                color: danger ? MedsColors.red : MedsColors.muted, size: 22),
+                color: danger ? MedsColors.red : MedsColors.mutedOf(context), size: 22),
           ],
         ),
       ),

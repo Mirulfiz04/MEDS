@@ -19,6 +19,9 @@ class DetectionSession {
   final bool flaggedForReview;
   final String? reviewNote;
 
+  /// Resting BPM measured before the session (supabase_setup_session_summary.sql).
+  final int? baselineBpm;
+
   const DetectionSession({
     required this.sessionId,
     required this.userId,
@@ -32,6 +35,7 @@ class DetectionSession {
     this.aiGeneratedAt,
     this.flaggedForReview = false,
     this.reviewNote,
+    this.baselineBpm,
   });
 
   bool get isActive => status == 'active';
@@ -63,6 +67,7 @@ class DetectionSession {
           : null,
       flaggedForReview: json['flagged_for_review'] as bool? ?? false,
       reviewNote: json['review_note'] as String?,
+      baselineBpm: (json['baseline_bpm'] as num?)?.toInt(),
     );
   }
 }

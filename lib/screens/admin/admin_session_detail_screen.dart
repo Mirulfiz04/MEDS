@@ -14,6 +14,7 @@ import '../../widgets/admin/hr_trend_chart.dart';
 import '../../widgets/admin/monitor_session_card.dart' show sessionStatusColor;
 import '../../widgets/ui_kit.dart';
 import '../emotion_analytics_screen.dart';
+import '../../widgets/meds_loader.dart';
 
 /// Admin "Session Details" — a rich, read-only view of one monitoring session.
 /// Opened (pushed) from Monitor Sessions / the dashboard / insights. Distinct
@@ -156,9 +157,9 @@ class _AdminSessionDetailScreenState extends State<AdminSessionDetailScreen> {
               ),
               Expanded(
                 child: logs.isEmpty
-                    ? const Center(
+                    ? Center(
                         child: Text('No readings recorded for this session.',
-                            style: TextStyle(color: MedsColors.muted)))
+                            style: TextStyle(color: MedsColors.mutedOf(context))))
                     : ListView.separated(
                         controller: controller,
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -179,8 +180,8 @@ class _AdminSessionDetailScreenState extends State<AdminSessionDetailScreen> {
                             title: Text(r.emotion),
                             trailing: Text(
                                 '${r.hr > 0 ? '${r.hr} BPM' : '—'} · ${r.sensorQuality}',
-                                style: const TextStyle(
-                                    color: MedsColors.muted, fontSize: 12)),
+                                style: TextStyle(
+                                    color: MedsColors.mutedOf(context), fontSize: 12)),
                           );
                         },
                       ),
@@ -225,7 +226,7 @@ class _AdminSessionDetailScreenState extends State<AdminSessionDetailScreen> {
                             const Padding(
                               padding: EdgeInsets.symmetric(vertical: 50),
                               child: Center(
-                                  child: CircularProgressIndicator(
+                                  child: MedsLoader(
                                       color: MedsColors.purple)),
                             )
                           else ...[
@@ -264,7 +265,7 @@ class _AdminSessionDetailScreenState extends State<AdminSessionDetailScreen> {
             onPressed: () => Navigator.of(context).maybePop(),
             tooltip: 'Back',
           ),
-          const Expanded(
+          Expanded(
             child: Padding(
               padding: EdgeInsets.only(top: 6),
               child: Column(
@@ -280,7 +281,7 @@ class _AdminSessionDetailScreenState extends State<AdminSessionDetailScreen> {
                   Text('Review individual monitoring session',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: MedsColors.muted, fontSize: 12)),
+                      style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
                 ],
               ),
             ),
@@ -299,7 +300,7 @@ class _AdminSessionDetailScreenState extends State<AdminSessionDetailScreen> {
           ),
           const SizedBox(width: 4),
           PopupMenuButton<String>(
-            icon: const Icon(Icons.more_vert, color: MedsColors.muted),
+            icon: Icon(Icons.more_vert, color: MedsColors.mutedOf(context)),
             onSelected: (v) {
               switch (v) {
                 case 'copy':
@@ -381,7 +382,11 @@ class _AdminSessionDetailScreenState extends State<AdminSessionDetailScreen> {
                                   fontSize: 18, fontWeight: FontWeight.bold)),
                         ),
                         const SizedBox(width: 8),
-                        _statusPill(color),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 84),
+                          child: FittedBox(
+                              fit: BoxFit.scaleDown, child: _statusPill(color)),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 6),
@@ -392,7 +397,7 @@ class _AdminSessionDetailScreenState extends State<AdminSessionDetailScreen> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 10, vertical: 5),
                         decoration: BoxDecoration(
-                          color: MedsColors.muted.withValues(alpha: 0.10),
+                          color: MedsColors.mutedOf(context).withValues(alpha: 0.10),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Row(
@@ -407,8 +412,8 @@ class _AdminSessionDetailScreenState extends State<AdminSessionDetailScreen> {
                                       fontSize: 13)),
                             ),
                             const SizedBox(width: 6),
-                            const Icon(Icons.copy,
-                                size: 14, color: MedsColors.muted),
+                            Icon(Icons.copy,
+                                size: 14, color: MedsColors.mutedOf(context)),
                           ],
                         ),
                       ),
@@ -416,16 +421,16 @@ class _AdminSessionDetailScreenState extends State<AdminSessionDetailScreen> {
                     const SizedBox(height: 8),
                     Row(
                       children: [
-                        const Icon(Icons.calendar_today_outlined,
-                            size: 13, color: MedsColors.muted),
+                        Icon(Icons.calendar_today_outlined,
+                            size: 13, color: MedsColors.mutedOf(context)),
                         const SizedBox(width: 5),
                         Flexible(
                           child: Text(
                             '${DateFormat('d MMM yyyy').format(_s.startTime.toLocal())}  •  ${DateFormat('h:mm a').format(_s.startTime.toLocal())}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                                color: MedsColors.muted, fontSize: 12.5),
+                            style: TextStyle(
+                                color: MedsColors.mutedOf(context), fontSize: 12.5),
                           ),
                         ),
                       ],
@@ -476,7 +481,7 @@ class _AdminSessionDetailScreenState extends State<AdminSessionDetailScreen> {
           const SizedBox(width: 5),
           Text(_status.label,
               style: TextStyle(
-                  color: color, fontWeight: FontWeight.bold, fontSize: 11.5)),
+                  color: color, fontWeight: FontWeight.bold, fontSize: 12)),
         ],
       ),
     );
@@ -516,7 +521,7 @@ class _AdminSessionDetailScreenState extends State<AdminSessionDetailScreen> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style:
-                        const TextStyle(color: MedsColors.muted, fontSize: 11)),
+                        TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
               ],
             ),
           ),
@@ -560,10 +565,10 @@ class _AdminSessionDetailScreenState extends State<AdminSessionDetailScreen> {
           ),
           const SizedBox(height: 14),
           if (segments.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 8),
               child: Text('No emotion data for this session.',
-                  style: TextStyle(color: MedsColors.muted, fontSize: 13)),
+                  style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13)),
             )
           else ...[
             _timelineBar(segments),
@@ -599,7 +604,7 @@ class _AdminSessionDetailScreenState extends State<AdminSessionDetailScreen> {
               child: Container(
                 margin: EdgeInsets.only(right: i == segments.length - 1 ? 0 : 3),
                 decoration: BoxDecoration(
-                  color: _emotionTint(segments[i].emotion),
+                  color: _emotionTint(context, segments[i].emotion),
                   borderRadius: BorderRadius.circular(8),
                 ),
               ),
@@ -610,7 +615,7 @@ class _AdminSessionDetailScreenState extends State<AdminSessionDetailScreen> {
   }
 
   Widget _segmentLabel(EmotionSegment seg) {
-    final color = _emotionTint(seg.emotion);
+    final color = _emotionTint(context, seg.emotion);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2),
       child: Column(
@@ -625,7 +630,7 @@ class _AdminSessionDetailScreenState extends State<AdminSessionDetailScreen> {
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text('${_mmss(seg.startSec)} – ${_mmss(seg.endSec)}',
-                style: const TextStyle(color: MedsColors.muted, fontSize: 10.5)),
+                style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
           ),
         ],
       ),
@@ -655,7 +660,7 @@ class _AdminSessionDetailScreenState extends State<AdminSessionDetailScreen> {
                     _ovRow(Icons.calendar_today_outlined, MedsColors.blue,
                         'Start Time',
                         DateFormat('d MMM, h:mm a').format(_s.startTime.toLocal())),
-                    _ovRow(Icons.flag_outlined, MedsColors.muted, 'End Time',
+                    _ovRow(Icons.flag_outlined, MedsColors.mutedOf(context), 'End Time',
                         end != null
                             ? DateFormat('d MMM, h:mm a').format(end.toLocal())
                             : '—'),
@@ -673,10 +678,10 @@ class _AdminSessionDetailScreenState extends State<AdminSessionDetailScreen> {
                     _ovRow(Icons.sentiment_satisfied_alt, MedsColors.purple,
                         'Dominant', d.dominantEmotion),
                     _ovPillRow(Icons.verified_user_outlined, MedsColors.greenDark,
-                        'Sensor', d.sensorQuality, _qualityColor(d.sensorQuality)),
+                        'Sensor', d.sensorQuality, _qualityColor(context, d.sensorQuality)),
                     _ovPillRow(Icons.smart_toy_outlined, MedsColors.blue,
                         'AI Status', _aiStatusLabel(d.aiStatus),
-                        _aiStatusColor(d.aiStatus)),
+                        _aiStatusColor(context, d.aiStatus)),
                   ],
                 ),
               ),
@@ -701,7 +706,7 @@ class _AdminSessionDetailScreenState extends State<AdminSessionDetailScreen> {
               children: [
                 Text(label,
                     style:
-                        const TextStyle(color: MedsColors.muted, fontSize: 11)),
+                        TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
                 const SizedBox(height: 1),
                 Text(value,
                     maxLines: 2,
@@ -730,7 +735,7 @@ class _AdminSessionDetailScreenState extends State<AdminSessionDetailScreen> {
               children: [
                 Text(label,
                     style:
-                        const TextStyle(color: MedsColors.muted, fontSize: 11)),
+                        TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
                 const SizedBox(height: 3),
                 Container(
                   padding:
@@ -743,7 +748,7 @@ class _AdminSessionDetailScreenState extends State<AdminSessionDetailScreen> {
                       style: TextStyle(
                           color: pillColor,
                           fontWeight: FontWeight.bold,
-                          fontSize: 11.5)),
+                          fontSize: 12)),
                 ),
               ],
             ),
@@ -788,10 +793,10 @@ class _AdminSessionDetailScreenState extends State<AdminSessionDetailScreen> {
                     style: const TextStyle(
                         fontSize: 13.5, height: 1.5, color: MedsColors.lightText)),
                 const SizedBox(height: 8),
-                const Text('Wellness insight — not a medical diagnosis.',
+                Text('Wellness insight — not a medical diagnosis.',
                     style: TextStyle(
-                        color: MedsColors.muted,
-                        fontSize: 11,
+                        color: MedsColors.mutedOf(context),
+                        fontSize: 12,
                         fontStyle: FontStyle.italic)),
               ],
             ),
@@ -845,7 +850,7 @@ class _AdminSessionDetailScreenState extends State<AdminSessionDetailScreen> {
                 style: const TextStyle(
                     fontWeight: FontWeight.w600, fontSize: 14)),
           ),
-          const Icon(Icons.chevron_right, color: MedsColors.muted),
+          Icon(Icons.chevron_right, color: MedsColors.mutedOf(context)),
         ],
       ),
     );
@@ -870,7 +875,7 @@ String _mmss(num seconds) {
   return '$m:$sec';
 }
 
-Color _emotionTint(String e) => switch (e) {
+Color _emotionTint(BuildContext context, String e) => switch (e) {
       'Happy' => MedsColors.purple,
       'Surprise' => MedsColors.teal,
       'Neutral' => MedsColors.amber,
@@ -878,7 +883,7 @@ Color _emotionTint(String e) => switch (e) {
       'Fear' => MedsColors.purple,
       'Angry' => MedsColors.coral,
       'Disgust' => MedsColors.amber,
-      _ => MedsColors.muted,
+      _ => MedsColors.mutedOf(context),
     };
 
 IconData _emotionIcon(String e) => switch (e) {
@@ -892,11 +897,11 @@ IconData _emotionIcon(String e) => switch (e) {
       _ => Icons.sentiment_neutral,
     };
 
-Color _qualityColor(String q) => switch (q) {
+Color _qualityColor(BuildContext context, String q) => switch (q) {
       'Good' => MedsColors.greenDark,
       'Fair' => MedsColors.amber,
       'Poor' => MedsColors.red,
-      _ => MedsColors.muted,
+      _ => MedsColors.mutedOf(context),
     };
 
 String _aiStatusLabel(String s) => switch (s) {
@@ -906,11 +911,11 @@ String _aiStatusLabel(String s) => switch (s) {
       _ => 'Pending',
     };
 
-Color _aiStatusColor(String s) => switch (s) {
+Color _aiStatusColor(BuildContext context, String s) => switch (s) {
       'completed' => MedsColors.blue,
       'processing' => MedsColors.amber,
       'failed' => MedsColors.red,
-      _ => MedsColors.muted,
+      _ => MedsColors.mutedOf(context),
     };
 
 class _ErrorView extends StatelessWidget {

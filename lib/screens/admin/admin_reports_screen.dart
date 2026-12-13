@@ -6,6 +6,8 @@ import '../../models/emotion_reading.dart';
 import '../../models/user_profile.dart';
 import '../../services/admin_service.dart';
 import '../../widgets/ui_kit.dart';
+import '../../widgets/meds_loader.dart';
+import '../../theme/app_theme.dart';
 
 class AdminReportsScreen extends StatefulWidget {
   const AdminReportsScreen({super.key});
@@ -70,7 +72,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
     }
 
     final counts = <String, int>{};
-    for (final r in readings) {
+    for (final r in readings.where((r) => r.hasEmotion)) {
       counts[r.emotion] = (counts[r.emotion] ?? 0) + 1;
     }
     final emotionLines = (counts.entries.toList()
@@ -151,12 +153,12 @@ ${emotionLines.isEmpty ? '  - none' : emotionLines}
       appBar: AppBar(
         title: const Text('Generate Reports'),
         actions: [
-          IconButton(icon: const Icon(Icons.refresh), onPressed: _build),
+          IconButton(tooltip: 'Refresh', icon: const Icon(Icons.refresh), onPressed: _build),
         ],
       ),
       body: _loading
           ? const Center(
-              child: CircularProgressIndicator(color: Color(0xFF00DC64)))
+              child: MedsLoader(color: Color(0xFF00DC64)))
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
@@ -180,9 +182,9 @@ ${emotionLines.isEmpty ? '  - none' : emotionLines}
                   ],
                 ),
                 const SizedBox(height: 8),
-                const Text(
+                Text(
                   'Paste the CSV into Excel or Google Sheets to save it as a file.',
-                  style: TextStyle(color: Colors.grey, fontSize: 12),
+                  style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12),
                 ),
                 const SizedBox(height: 16),
                 AppCard(

@@ -118,7 +118,7 @@ class EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -140,8 +140,8 @@ class EmptyState extends StatelessWidget {
               const SizedBox(height: 8),
               Text(message!,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                      color: MedsColors.muted, fontSize: 14, height: 1.4)),
+                  style: TextStyle(
+                      color: MedsColors.mutedOf(context), fontSize: 14, height: 1.4)),
             ],
             if (action != null) ...[
               const SizedBox(height: 18),
@@ -164,22 +164,26 @@ class Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tint = color.withValues(alpha: 0.15);
+    // Bright green or amber on its own pale tint is ~1.6:1; darken it (#66).
+    final fg = MedsColors.readableOn(
+        Color.alphaBlend(tint, Theme.of(context).colorScheme.surface), color);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
+        color: tint,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 13, color: color),
+            Icon(icon, size: 13, color: fg),
             const SizedBox(width: 4),
           ],
           Text(text,
               style: TextStyle(
-                  color: color, fontWeight: FontWeight.bold, fontSize: 11)),
+                  color: fg, fontWeight: FontWeight.bold, fontSize: 12)),
         ],
       ),
     );

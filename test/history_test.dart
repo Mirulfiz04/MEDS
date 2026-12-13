@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:meds_flutter_no_python/theme/app_theme.dart';
 import 'package:meds_flutter_no_python/models/session_summary.dart';
 import 'package:meds_flutter_no_python/services/session_repository.dart';
 import 'package:meds_flutter_no_python/viewmodels/history_view_model.dart';
@@ -189,6 +190,6 @@ void main() {
     final history = tester.widget<Text>(find.text('History'));
     final home = tester.widget<Text>(find.text('Home'));
     expect(history.style?.color, medsNavAccent);
-    expect(home.style?.color, medsNavMuted);
+    expect(home.style?.color, MedsColors.mutedOnLight);
   });
 }

@@ -19,7 +19,7 @@ ROC curves + AUC, top-2 accuracy, before/after vs the old model, own-face
 accuracy, and a combined summary dashboard.
 
 Run (from training/, inside the Python 3.11 venv):
-  python train_meds.py                       # full run, writes into ../meds_app/assets
+  python train_meds.py                       # full run, writes into ../assets
   python train_meds.py --safe                # laptop overheating/crashing? use this
   python train_meds.py --threads 4           # cap CPU cores (cooler) at full data
   python train_meds.py --base mobilenetv3large   # more accurate, a bit bigger
@@ -50,7 +50,7 @@ CLASS_ORDER = ["angry", "disgust", "fear", "happy", "neutral", "sad", "surprise"
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_DATA = os.path.normpath(os.path.join(HERE, "..", "fer2013_clean"))  # build_clean_dataset.py
-DEFAULT_OUT = os.path.normpath(os.path.join(HERE, "..", "meds_app", "assets"))
+DEFAULT_OUT = os.path.normpath(os.path.join(HERE, "..", "assets"))
 LOCAL_OUT = os.path.join(HERE, "output")
 
 
@@ -75,6 +75,11 @@ def make_ds(directory, batch, shuffle, subset=1.0, val_split=None):
     return ds
 
 
+def safe_out(out, subset):
+    """A trial (--subset) model must not replace the app's one."""
+    return LOCAL_OUT if subset < 1.0 and out == DEFAULT_OUT else out
+
+
 def compute_class_weights(data_dir):
     counts = []
     for c in CLASS_ORDER:
@@ -84,6 +89,14 @@ def compute_class_weights(data_dir):
     counts[counts == 0] = 1
     weights = counts.sum() / (len(counts) * counts)   # inverse-frequency
     return {i: float(w) for i, w in enumerate(weights)}, counts
+
+
+def to_grey3(x):
+    """RGB in [-1, 1] -> grey, copied into 3 channels. FER2013 is greyscale but
+    the selfies and the app's camera frames are colour; doing this INSIDE the model
+    makes every input look like FER2013 and keeps the app's input contract
+    (224x224x3, [-1, 1]) unchanged. The luma weights sum to 0.9999, so [-1, 1] stays inside [-1, 1]."""
+    return tf.tile(tf.image.rgb_to_grayscale(x), [1, 1, 1, 3])
 
 
 def build_model(n_classes, base_name="mobilenetv2", dropout=0.3):
@@ -100,7 +113,8 @@ def build_model(n_classes, base_name="mobilenetv2", dropout=0.3):
         base = keras.applications.MobileNetV2(**kw)   # default, smallest, proven
     base.trainable = False
     inputs = keras.Input(shape=(IMG, IMG, 3))   # expects values already in [-1, 1]
-    x = base(inputs, training=False)
+    x = layers.Lambda(to_grey3, name="grey")(inputs)
+    x = base(x, training=False)
     x = layers.Dropout(dropout)(x)
     outputs = layers.Dense(n_classes, activation="softmax")(x)
     return keras.Model(inputs, outputs), base
@@ -501,7 +515,7 @@ def plot_before_after(class_names, old_vals, new_vals, acc_old, acc_new, out_pat
 
 
 def compare_baseline_testset(baseline_bytes, old_labels, val_ds, new_recall, acc_new,
-                             class_order, out_dir):
+                             class_order, out_dir, tta=False):
     """Run the OLD model on the same test set and chart old-vs-new per emotion."""
     indexer = _old_to_class_indexer(old_labels, class_order)
     if len(indexer) != len(class_order) or (indexer < 0).any():
@@ -513,7 +527,8 @@ def compare_baseline_testset(baseline_bytes, old_labels, val_ds, new_recall, acc
     for x, y in val_ds:
         xb = x.numpy()
         probs = runner.predict(xb)
-        probs = (probs + runner.predict(xb[:, :, ::-1, :])) / 2.0   # flip TTA, like the app
+        if tta:
+            probs = (probs + runner.predict(xb[:, :, ::-1, :])) / 2.0   # flip TTA
         y_old.extend(indexer[np.argmax(probs, axis=1)].tolist())
         y_true.extend(np.argmax(np.asarray(y), axis=1).tolist()
                       if np.asarray(y).ndim > 1 else np.asarray(y).tolist())
@@ -543,7 +558,7 @@ def compare_baseline_testset(baseline_bytes, old_labels, val_ds, new_recall, acc
 
 
 def evaluate_myface(model, data_dir, class_names, out_dir,
-                    baseline_bytes=None, old_labels=None):
+                    baseline_bytes=None, old_labels=None, tta=False):
     """If your own face images (myface_*) are in the test set, score them
     separately so you can see how well the model learned YOUR face per emotion.
     If a baseline model is given, also chart old-vs-new for your face."""
@@ -561,7 +576,9 @@ def evaluate_myface(model, data_dir, class_names, out_dir,
     ])
     y = np.array(labels)
     Xf = X[:, :, ::-1, :]   # horizontally-flipped copy for TTA
-    p_new = (model.predict(X, verbose=0) + model.predict(Xf, verbose=0)) / 2.0
+    p_new = model.predict(X, verbose=0)
+    if tta:
+        p_new = (p_new + model.predict(Xf, verbose=0)) / 2.0
     pred = np.argmax(p_new, axis=1)
     overall = float((pred == y).mean())
 
@@ -570,7 +587,9 @@ def evaluate_myface(model, data_dir, class_names, out_dir,
     indexer = _old_to_class_indexer(old_labels, class_names)
     if baseline_bytes is not None and len(indexer) == len(class_names) and not (indexer < 0).any():
         r = TFLiteRunner(baseline_bytes)
-        p_old = (r.predict(X) + r.predict(Xf)) / 2.0
+        p_old = r.predict(X)
+        if tta:
+            p_old = (p_old + r.predict(Xf)) / 2.0
         old_pred = indexer[np.argmax(p_old, axis=1)]
 
     tag = f"{overall * 100:.2f}%"
@@ -621,8 +640,10 @@ def main():
     ap.add_argument("--label-smoothing", type=float, default=0.1,
                     help="0 to disable; helps with FER2013's noisy labels")
     ap.add_argument("--dropout", type=float, default=0.3)
-    ap.add_argument("--no-tta", action="store_true",
-                    help="disable test-time augmentation in the evaluation reports")
+    ap.add_argument("--tta", action="store_true",
+                    help="average each test image with its mirror in the reports. OFF by "
+                         "default because the app does not do this (ttaEnabled=false in "
+                         "emotion_classifier_mobile.dart), so the reports match what users get")
     ap.add_argument("--baseline", default=None,
                     help="old .tflite to compare against (default: the model.tflite "
                          "currently in --out, captured before it is overwritten)")
@@ -678,6 +699,11 @@ def main():
         base_labels = args.baseline_labels or os.path.join(args.out, "labels.txt")
         baseline_bytes, baseline_labels = capture_baseline(base_model, base_labels)
 
+    # A trial model must not replace the app's one (the baseline above is still read from it).
+    if safe_out(args.out, args.subset) != args.out:
+        args.out = LOCAL_OUT
+        print(f"      Trial run (--subset): the app's model is left alone, writing to {LOCAL_OUT}")
+
     print("[1/5] Loading datasets...")
     # Validation (early stopping / best-epoch pick / LR schedule) comes out of TRAIN,
     # so the test set is used exactly once: the final report.
@@ -685,7 +711,14 @@ def main():
     # can sit in both train and val; this only nudges the epoch pick, never the test score.
     train_ds, val_ds = make_ds(train_dir, args.batch, shuffle=True, subset=args.subset,
                                val_split=args.val_split)
-    test_ds = make_ds(test_dir, args.batch, shuffle=False, subset=args.subset)
+    # Never subsample the test set: take() on an unshuffled folder keeps only the first
+    # classes alphabetically (angry, disgust, part of fear), so scores meant nothing.
+    test_ds = make_ds(test_dir, args.batch, shuffle=False, subset=1.0)
+
+    # Used to score FER2013 images separately from the selfies; same order
+    # as the predictions because the test set is not shuffled.
+    test_paths = getattr(test_ds, "file_paths", None)
+
 
     # Augmentation (train only) + normalize to [-1, 1] in the data pipeline so the
     # exported model's input contract stays [-1, 1] with no extra layers.
@@ -712,7 +745,7 @@ def main():
           {c: int(n) for c, n in zip(CLASS_ORDER, counts)})
 
     print(f"      Backbone: {args.base} | label-smoothing: {args.label_smoothing} | "
-          f"TTA: {not args.no_tta}")
+          f"TTA in reports: {args.tta}")
     model, base = build_model(len(CLASS_ORDER), base_name=args.base, dropout=args.dropout)
     loss = make_loss(args.label_smoothing, len(CLASS_ORDER))
     metric = keras.metrics.SparseCategoricalAccuracy(name="accuracy")
@@ -750,7 +783,7 @@ def main():
     # ---- Evaluate best + generate proof-of-training reports ----
     print("\n[4/5] Evaluating best checkpoint on the test set...")
     model.load_weights(ckpt)   # global-best weights captured during training
-    tta = not args.no_tta
+    tta = args.tta
 
     reports = os.path.join(LOCAL_OUT, "reports")
     os.makedirs(reports, exist_ok=True)
@@ -764,6 +797,13 @@ def main():
     y_true, y_pred, probs = predict_dataset(model, test_ds, tta=tta)
     acc = float((y_true == y_pred).mean())
     print(f"      Test accuracy: {acc * 100:.2f}%")
+    fer_note = ""
+    if test_paths is not None and len(test_paths) == len(y_true):
+        fer = np.array([not os.path.basename(p).startswith("myface_") for p in test_paths])
+        if fer.any():
+            fer_note = (f"FER2013-only accuracy: {float((y_true[fer] == y_pred[fer]).mean()) * 100:.2f}% "
+                        f"({int(fer.sum())} imgs; the rest are your own selfies)")
+            print("      " + fer_note)
     cm = confusion(y_true, y_pred, len(CLASS_ORDER))
     np.savetxt(os.path.join(reports, "confusion_matrix.csv"), cm, fmt="%d", delimiter=",",
                header=",".join(CLASS_ORDER), comments="")
@@ -775,6 +815,9 @@ def main():
     f1, recall = write_report(cm, CLASS_ORDER, acc,
                               os.path.join(reports, "classification_report.txt"),
                               y_true=y_true, probs=probs)
+    if fer_note:
+        with open(os.path.join(reports, "classification_report.txt"), "a", encoding="utf-8") as f:
+            f.write("\n" + fer_note + "\n")
     plot_bars(CLASS_ORDER, list(f1), "Per-emotion F1 score", "F1",
               os.path.join(reports, "per_class_f1.png"))
     plot_bars(CLASS_ORDER, list(recall), "Per-emotion recall (detection rate)", "recall",
@@ -785,13 +828,14 @@ def main():
     ba = None
     if baseline_bytes:
         ba_res = compare_baseline_testset(baseline_bytes, baseline_labels, test_ds, recall, acc,
-                                          CLASS_ORDER, reports)
+                                          CLASS_ORDER, reports, tta=tta)
         if ba_res is not None:
             recall_old, acc_old = ba_res
             ba = (recall_old, recall, acc_old, acc)
 
     # 5) how well did it learn YOUR face specifically (new, and old-vs-new)?
-    evaluate_myface(model, args.data, CLASS_ORDER, reports, baseline_bytes, baseline_labels)
+    evaluate_myface(model, args.data, CLASS_ORDER, reports, baseline_bytes, baseline_labels,
+                    tta=tta)
 
     # 6) one combined paper-ready summary page
     plot_summary(history, split, cm, CLASS_ORDER, f1,
@@ -813,9 +857,9 @@ def main():
 
     size_mb = len(tflite) / 1e6
     print(f"\n[done] Wrote model.tflite ({size_mb:.1f} MB) + labels.txt to:")
-    print(f"       {args.out}   (your Flutter app)")
+    print(f"       {args.out}")
     print(f"       {LOCAL_OUT} (local backup)")
-    print("\nNext: rebuild the app.  cd ../meds_app && flutter clean && flutter run")
+    print("\nNext: rebuild the app.  cd .. && flutter clean && flutter run")
 
 
 if __name__ == "__main__":

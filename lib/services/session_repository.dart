@@ -25,10 +25,10 @@ class SupabaseSessionRepository implements SessionRepository {
     final uid = _svc.currentUserId;
     if (uid == null) return [];
 
-    final sessions = await _svc.fetchSessions(limit: 200);
+    final sessions = await _svc.fetchSessions();
     if (sessions.isEmpty) return [];
 
-    final readings = await _svc.fetchReadingsForUser(uid, limit: 5000);
+    final readings = await _svc.fetchReadingsForUser(uid);
     final bySession = <String, List<EmotionReading>>{};
     for (final r in readings) {
       final sid = r.sessionId;

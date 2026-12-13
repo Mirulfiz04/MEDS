@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../models/user_profile.dart';
@@ -11,9 +11,12 @@ import '../services/sensor_config.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ui_kit.dart';
 import 'notification_settings_screen.dart';
+import '../widgets/meds_loader.dart';
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key});
+  /// Only the sensor card, for users coming from Connected Devices.
+  final bool sensorOnly;
+  const SettingsScreen({super.key, this.sensorOnly = false});
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -52,7 +55,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   void initState() {
     super.initState();
-    _load();
+    if (!widget.sensorOnly) _load();
   }
 
   @override
@@ -235,7 +238,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       );
       if (picked == null) return;
       setState(() => _avatarBusy = true);
-      final url = await _auth.uploadAvatar(File(picked.path));
+      final url = await _auth.uploadAvatar(picked);
       if (!mounted) return;
       setState(() => _profile = _profile?.copyWith(avatarUrl: url));
       _snack('Profile picture updated');
@@ -340,10 +343,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.sensorOnly) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Sensor connection')),
+        body: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [_buildSensorCard()]),
+      );
+    }
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: medsGreen))
+          ? const Center(child: MedsLoader(color: medsGreen))
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
@@ -433,7 +444,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   height: 18,
                                   width: 18,
                                   child:
-                                      CircularProgressIndicator(strokeWidth: 2),
+                                      MedsLoader(strokeWidth: 2),
                                 )
                               : const Icon(Icons.save_outlined),
                           label: const Text('Save changes'),
@@ -492,6 +503,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Widget _buildSensorCard() {
+    // The ESP32 (Wi-Fi hotspot / Bluetooth) is only reachable from the phone app.
+    if (kIsWeb) {
+      return const _Card(
+        child: ListTile(
+          leading: Icon(Icons.phone_android),
+          title: Text('Sensor setup is in the Android app'),
+          subtitle: Text('Pair the MEDS sensor or a smartwatch from your phone.'),
+        ),
+      );
+    }
     return _Card(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -529,10 +550,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   List<Widget> _buildWifiSensor() {
     return [
-      const Text(
-        'ESP32 heart-rate sensor address. With the sensor on your home Wi-Fi, '
-        'enter the IP shown on its Serial Monitor (e.g. 192.168.1.50).',
-        style: TextStyle(color: Colors.grey, fontSize: 12),
+      Text(
+        'ESP32 heart-rate sensor address. Join the MEDS_ESP32 Wi-Fi '
+        'on this phone, then use 192.168.4.1.',
+        style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12),
       ),
       const SizedBox(height: 12),
       Row(
@@ -545,7 +566,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               decoration: const InputDecoration(
                 labelText: 'Sensor IP or host',
                 prefixIcon: Icon(Icons.router_outlined),
-                hintText: '192.168.1.50',
+                hintText: '192.168.4.1',
               ),
             ),
           ),
@@ -565,7 +586,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ? const SizedBox(
                   height: 18,
                   width: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                  child: MedsLoader(strokeWidth: 2),
                 )
               : const Icon(Icons.wifi_tethering),
           label: Text(_testingSensor ? 'Testing…' : 'Test connection'),
@@ -580,11 +601,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   List<Widget> _buildBleSensor() {
     return [
-      const Text(
+      Text(
         'Connect to the ESP32 over Bluetooth LE. The phone keeps its normal '
         'Wi-Fi/internet, so no mobile-data workaround is needed. Requires a '
         'physical phone — Bluetooth does not work on the emulator.',
-        style: TextStyle(color: Colors.grey, fontSize: 12),
+        style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12),
       ),
       const SizedBox(height: 12),
       SizedBox(
@@ -595,7 +616,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ? const SizedBox(
                   height: 18,
                   width: 18,
-                  child: CircularProgressIndicator(
+                  child: MedsLoader(
                       strokeWidth: 2, color: Colors.white),
                 )
               : const Icon(Icons.bluetooth_searching),
@@ -608,7 +629,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         Text(
           'Saved device: '
           '${sensorConfig.bleDeviceName ?? sensorConfig.bleDeviceId}',
-          style: const TextStyle(color: Colors.grey, fontSize: 12),
+          style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12),
         ),
       ],
       if (_bleStatus != null) ...[
@@ -622,12 +643,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   List<Widget> _buildSimulatedSensor() {
     return [
-      const Text(
+      Text(
         'Generates realistic fake heart-rate data — no hardware needed. Use '
         'this to demo or develop the full flow on the Android emulator, where '
         'real Wi-Fi/Bluetooth sensors can\'t connect. Live sessions, baseline '
         'and AI insights all run on the simulated numbers.',
-        style: TextStyle(color: Colors.grey, fontSize: 12),
+        style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12),
       ),
       const SizedBox(height: 12),
       _statusBox(true, 'Simulated sensor active — start a session to see live '
@@ -672,7 +693,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 backgroundColor: medsGreen.withValues(alpha: 0.15),
                 backgroundImage: hasAvatar ? NetworkImage(url) : null,
                 child: _avatarBusy
-                    ? const CircularProgressIndicator(color: medsGreen)
+                    ? const MedsLoader(color: medsGreen)
                     : (!hasAvatar
                         ? const Icon(Icons.person, size: 54, color: medsGreen)
                         : null),
@@ -702,7 +723,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           Text(
             _profile?.email ?? '',
-            style: const TextStyle(color: Colors.grey, fontSize: 13),
+            style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 13),
           ),
         ],
       ),
@@ -821,8 +842,8 @@ class _BleDebugPanelState extends State<_BleDebugPanel> {
         children: [
           Row(
             children: [
-              const Icon(Icons.bug_report_outlined,
-                  size: 16, color: MedsColors.muted),
+              Icon(Icons.bug_report_outlined,
+                  size: 16, color: MedsColors.mutedOf(context)),
               const SizedBox(width: 6),
               const Text('BLE debug',
                   style:
@@ -833,7 +854,7 @@ class _BleDebugPanelState extends State<_BleDebugPanel> {
                 height: 9,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: connected ? MedsColors.green : MedsColors.muted,
+                  color: connected ? MedsColors.green : MedsColors.mutedOf(context),
                 ),
               ),
               const SizedBox(width: 6),
@@ -847,20 +868,20 @@ class _BleDebugPanelState extends State<_BleDebugPanel> {
           _line('Frames', '${_ble.framesReceived}'),
           _line('Last frame', ageSecs == null ? '—' : '${ageSecs}s ago'),
           const SizedBox(height: 8),
-          const Text('Raw frame',
-              style: TextStyle(fontSize: 11, color: MedsColors.muted)),
+          Text('Raw frame',
+              style: TextStyle(fontSize: 12, color: MedsColors.mutedOf(context))),
           const SizedBox(height: 2),
           SelectableText(
             raw ?? '(no notifications yet)',
             style: const TextStyle(
-                fontFamily: 'monospace', fontSize: 11.5, height: 1.3),
+                fontFamily: 'monospace', fontSize: 12, height: 1.3),
           ),
           if (raw != null && !parses) ...[
             const SizedBox(height: 6),
-            const Text(
+            Text(
               '⚠ Frame is not valid JSON — likely MTU truncation. Check '
               'NimBLEDevice::setMTU(247) on the ESP32.',
-              style: TextStyle(fontSize: 11, color: MedsColors.red),
+              style: TextStyle(fontSize: 12, color: MedsColors.textOf(context, MedsColors.red)),
             ),
           ],
           Align(
@@ -889,7 +910,7 @@ class _BleDebugPanelState extends State<_BleDebugPanel> {
             width: 90,
             child: Text(label,
                 style:
-                    const TextStyle(fontSize: 12, color: MedsColors.muted)),
+                    TextStyle(fontSize: 12, color: MedsColors.mutedOf(context))),
           ),
           Expanded(
             child: Text(value, style: const TextStyle(fontSize: 12)),

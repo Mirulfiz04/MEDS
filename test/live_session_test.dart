@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:meds_flutter_no_python/theme/app_theme.dart';
 import 'package:meds_flutter_no_python/models/app_notification.dart';
 import 'package:meds_flutter_no_python/models/emotion_result.dart';
 import 'package:meds_flutter_no_python/models/sensor_reading.dart';
 import 'package:meds_flutter_no_python/models/session_aggregates.dart';
 import 'package:meds_flutter_no_python/services/live_session_store.dart';
+import 'package:meds_flutter_no_python/services/session_alert_controller.dart';
 import 'package:meds_flutter_no_python/viewmodels/live_session_controller.dart';
 import 'package:meds_flutter_no_python/widgets/meds_bottom_bar.dart';
 import 'package:meds_flutter_no_python/widgets/session_control_buttons.dart';
@@ -160,7 +162,7 @@ void main() {
     ));
     for (final label in ['Home', 'History', 'Insights', 'Profile']) {
       final t = tester.widget<Text>(find.text(label));
-      expect(t.style?.color, medsNavMuted);
+      expect(t.style?.color, MedsColors.mutedOnLight);
     }
   });
 
@@ -180,5 +182,24 @@ void main() {
     expect(ok, isTrue);
     expect(store.saved!.dominantEmotion, 'Happy');
     expect(store.saved!.averageBpm, 0); // no sensor → no BPM
+  });
+
+  test('12. a camera that fails to open still starts the timer and says so (#8)',
+      () async {
+    final c = LiveSessionController(
+      cameras: const [], // no camera: opening it throws a non-permission error
+      sessionId: 'sess-1',
+      useSensor: false,
+      useVoice: false,
+      store: FakeStore(),
+    );
+    await c.start();
+    expect(c.loading, isFalse);
+    c.tick();
+    expect(c.elapsed.inSeconds, 1); // not stuck at 00:00
+    expect(c.alerts.cameraState, IndicatorState.error);
+    expect(c.alerts.currentAlert?.type,
+        NotificationType.cameraPermissionRequired);
+    c.dispose();
   });
 }

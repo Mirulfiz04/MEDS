@@ -265,7 +265,7 @@ class DashboardData {
         .where((r) => _inRange(r.createdAt.toLocal(), start, end))
         .toList();
     final emotionCounts = <String, int>{};
-    for (final r in periodReadings) {
+    for (final r in periodReadings.where((r) => r.hasEmotion)) {
       emotionCounts[r.emotion] = (emotionCounts[r.emotion] ?? 0) + 1;
     }
     final totalDetections =

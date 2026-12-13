@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../models/detection_session.dart';
 import '../services/ai_summary_service.dart';
+import '../services/live_insight_rules.dart';
 import '../services/notification_router.dart';
 import '../services/notification_service.dart';
 import '../services/session_alert_controller.dart';
@@ -23,7 +24,7 @@ import '../widgets/session_status_banner.dart';
 import '../widgets/ui_kit.dart';
 import 'session_details_page.dart';
 
-const Color _accent = Color(0xFF6A5AE0);
+const Color _accent = MedsColors.accent;
 
 /// The live monitoring session. Reached after Session Readiness → Start. All
 /// hardware / ML / DB work lives in [LiveSessionController].
@@ -33,6 +34,9 @@ class LiveSessionScreen extends StatefulWidget {
   final ValueChanged<int> onOpenTab;
   final int? baselineBpm;
   final bool useSensor;
+
+  /// False for a session without the camera.
+  final bool useCamera;
 
   /// False when the user left voice recognition off on the readiness screen.
   final bool useVoice;
@@ -44,6 +48,7 @@ class LiveSessionScreen extends StatefulWidget {
     required this.onOpenTab,
     this.baselineBpm,
     this.useSensor = true,
+    this.useCamera = true,
     this.useVoice = true,
   });
 
@@ -59,6 +64,8 @@ class _LiveSessionScreenState extends State<LiveSessionScreen>
     userId: widget.session.userId,
     baselineBpm: widget.baselineBpm,
     useSensor: widget.useSensor,
+    useCamera: widget.useCamera,
+    useVoice: widget.useVoice,
   );
   bool _stopping = false;
   bool _autoPaused = false;
@@ -112,10 +119,13 @@ class _LiveSessionScreenState extends State<LiveSessionScreen>
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
               child: const Text('Cancel')),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: MedsColors.red),
-            child: const Text('End Session'),
+          Semantics(
+            identifier: 'session_stop_confirm',
+            child: FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              style: FilledButton.styleFrom(backgroundColor: MedsColors.red),
+              child: const Text('End Session'),
+            ),
           ),
         ],
       ),
@@ -169,6 +179,7 @@ class _LiveSessionScreenState extends State<LiveSessionScreen>
     final voice = await _c.voiceCheckIn();
     if (!mounted) return;
     final mismatch = _c.voiceMismatch;
+    final experimental = widget.useCamera ? '' : ' (experimental)';
     messenger.showSnackBar(SnackBar(
       content: Text(voice == null
           ? "Didn't catch that. Check the microphone permission and speak a "
@@ -177,13 +188,81 @@ class _LiveSessionScreenState extends State<LiveSessionScreen>
               ? 'Your voice sounds ${mismatch.toLowerCase()}. Take a moment if '
                   'you need it.'
               : 'Voice check-in: you sound ${voice.label.toLowerCase()} '
-                  '(${voice.confidence.round()}%).'),
+                  '(${voice.confidence.round()}%)$experimental.'),
     ));
   }
 
   // ---- Status mapping for the small cards ---------------------------------
 
+  /// Stands in for the preview and emotion cards when the camera is off.
+  Widget _noCameraCard() {
+    final state = _c.currentState;
+    final voice = _c.lastVoice;
+    final at = _c.lastVoiceElapsed;
+    return AppCard(
+      child: Column(
+        children: [
+          if (widget.useSensor)
+            // No word without a baseline and a good signal, just the number.
+            Text(
+                state != '—'
+                    ? 'Body: $state'
+                    : _c.displayBpm != null
+                        ? '${_c.displayBpm} BPM'
+                        : '—',
+                style:
+                    const TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
+          if (widget.useVoice) ...[
+            const SizedBox(height: 8),
+            Text(
+                voice == null || at == null
+                    ? 'Voice check-in every minute (experimental)'
+                    : 'At ${at.inMinutes}:'
+                        '${(at.inSeconds % 60).toString().padLeft(2, '0')} your '
+                        'voice sounded ${voice.label.toLowerCase()} '
+                        '(experimental)',
+                textAlign: TextAlign.center,
+                style:
+                    TextStyle(color: MedsColors.mutedOf(context), fontSize: 13)),
+          ],
+          if (_c.voicePrompt) ...[
+            const SizedBox(height: 12),
+            const Text('How are you feeling? Answer out loud.',
+                style: TextStyle(fontWeight: FontWeight.w600)),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                // container: without it both ids merge into one wide node.
+                Semantics(
+                  container: true,
+                  identifier: 'voice_skip',
+                  child: TextButton(
+                      onPressed: _c.skipVoicePrompt, child: const Text('Skip')),
+                ),
+                const SizedBox(width: 12),
+                Semantics(
+                  container: true,
+                  identifier: 'voice_check_now',
+                  child: FilledButton(
+                      onPressed: _c.recording ? _voiceCheckIn : null,
+                      child: const Text('Check now')),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
   ConnStatus _cameraStatus() {
+    if (!widget.useCamera) {
+      return ConnStatus(
+          label: 'Camera',
+          status: 'Off',
+          color: MedsColors.mutedOf(context),
+          icon: Icons.no_photography_outlined);
+    }
     return switch (_c.alerts.cameraState) {
       IndicatorState.ok => const ConnStatus(
           label: 'Camera',
@@ -205,10 +284,10 @@ class _LiveSessionScreenState extends State<LiveSessionScreen>
 
   ConnStatus _sensorStatus() {
     if (!widget.useSensor) {
-      return const ConnStatus(
+      return ConnStatus(
           label: 'Sensor',
           status: 'Off',
-          color: MedsColors.muted,
+          color: MedsColors.mutedOf(context),
           icon: Icons.sensors_off);
     }
     final (status, color) = switch (_c.sensor.sensorQuality) {
@@ -226,10 +305,10 @@ class _LiveSessionScreenState extends State<LiveSessionScreen>
 
   ConnStatus _signalStatus() {
     if (!widget.useSensor) {
-      return const ConnStatus(
+      return ConnStatus(
           label: 'Signal Quality',
           status: 'Off',
-          color: MedsColors.muted,
+          color: MedsColors.mutedOf(context),
           icon: Icons.signal_cellular_off);
     }
     final (status, color) = switch (_c.sensor.sensorQuality) {
@@ -248,7 +327,7 @@ class _LiveSessionScreenState extends State<LiveSessionScreen>
   /// it is listening.
   Widget _micCard() {
     final (status, color) = !widget.useVoice
-        ? ('Off for this session', MedsColors.muted)
+        ? ('Off for this session', MedsColors.mutedOf(context))
         : !_c.voiceAvailable
             ? ('Voice model unavailable', MedsColors.red)
             : _c.listening
@@ -264,8 +343,8 @@ class _LiveSessionScreenState extends State<LiveSessionScreen>
               Icon(widget.useVoice ? Icons.mic : Icons.mic_off,
                   color: MedsColors.purple, size: 20),
               const SizedBox(width: 10),
-              const Text('Microphone',
-                  style: TextStyle(fontSize: 12.5, color: MedsColors.muted)),
+              Text('Microphone',
+                  style: TextStyle(fontSize: 12.5, color: MedsColors.mutedOf(context))),
               const Spacer(),
               Text(status,
                   style: TextStyle(
@@ -326,7 +405,10 @@ class _LiveSessionScreenState extends State<LiveSessionScreen>
                     ),
                   ],
                   const SizedBox(height: 16),
-                  Row(
+                  if (!widget.useCamera)
+                    _noCameraCard()
+                  else
+                    Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
@@ -350,12 +432,13 @@ class _LiveSessionScreenState extends State<LiveSessionScreen>
                     ],
                   ),
                   const SizedBox(height: 16),
-                  widget.useSensor
+                  if (widget.useSensor || widget.useCamera)
+                    widget.useSensor
                       ? HeartRateCard(
                           bpm: _c.displayBpm,
                           statusText: _hrStatusText(),
                           rangeLabel: widget.baselineBpm != null
-                              ? '${widget.baselineBpm! - 12}–${widget.baselineBpm! + 22} BPM'
+                              ? '${widget.baselineBpm! - 12}–${widget.baselineBpm! + LiveInsightRules.alertAboveBaseline} BPM'
                               : '60–100 BPM',
                           history: _c.hrHistory,
                         )
@@ -478,9 +561,9 @@ class _LiveSessionScreenState extends State<LiveSessionScreen>
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Session Time',
+                        Text('Session Time',
                             style: TextStyle(
-                                color: MedsColors.muted, fontSize: 11.5)),
+                                color: MedsColors.mutedOf(context), fontSize: 12)),
                         Text(_fmt(_c.elapsed),
                             style: const TextStyle(
                                 fontSize: 20, fontWeight: FontWeight.bold)),
@@ -498,19 +581,19 @@ class _LiveSessionScreenState extends State<LiveSessionScreen>
                 child: Row(
                   children: [
                     Icon(Icons.fiber_manual_record,
-                        color: recording ? MedsColors.red : MedsColors.muted,
+                        color: recording ? MedsColors.red : MedsColors.mutedOf(context),
                         size: 18),
                     const SizedBox(width: 8),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Live Recording',
+                        Text('Live Recording',
                             style: TextStyle(
-                                color: MedsColors.muted, fontSize: 11.5)),
+                                color: MedsColors.mutedOf(context), fontSize: 12)),
                         Text(recording ? 'Recording…' : 'Paused',
                             style: TextStyle(
                                 color:
-                                    recording ? MedsColors.red : MedsColors.muted,
+                                    recording ? MedsColors.red : MedsColors.mutedOf(context),
                                 fontWeight: FontWeight.bold,
                                 fontSize: 14)),
                       ],
@@ -526,8 +609,17 @@ class _LiveSessionScreenState extends State<LiveSessionScreen>
             child: Text(
                 'Session ID: ${widget.session.sessionId.split('-').first}',
                 style:
-                    const TextStyle(color: MedsColors.muted, fontSize: 11)),
+                    TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
           ),
+          if (_c.unsavedCount > 0)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                  '${_c.unsavedCount} reading(s) not saved. Check your '
+                  'connection.',
+                  style:
+                      TextStyle(color: MedsColors.textOf(context, MedsColors.red), fontSize: 12)),
+            ),
         ],
       ),
     );
