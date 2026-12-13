@@ -9,9 +9,10 @@ people can try MEDS from a link on a laptop or iPhone.
 
 | Works in the browser | Android app only |
 |---|---|
-| Sign up, sign in, forgot password | Voice check-in ("Are you OK?") |
-| **Live session with webcam emotion detection** (camera-only) | ESP32 sensor (Wi-Fi or Bluetooth) |
-| Home, History, Insights, session details and charts | OS notifications (in-app notifications still show) |
+| Sign up, sign in, forgot password | ESP32 sensor (Wi-Fi or Bluetooth) |
+| **Live session with webcam emotion detection** | OS notifications (in-app notifications still show) |
+| **Voice check-in ("Are you OK?")** with the microphone | |
+| Home, History, Insights, session details and charts | |
 | AI summaries and insights (via the `ai-proxy` function) | |
 | Profile, edit profile, profile picture upload | |
 | Settings, theme, notification preferences | |
@@ -19,9 +20,10 @@ people can try MEDS from a link on a laptop or iPhone.
 | Admin screens | |
 
 **Start session** opens the same Session Readiness screen as the app. The
-browser asks for the webcam there (not when the site opens). Face recognition
-is the only signal on the web: the heart-rate sensor and voice switches are
-shown off, marked "Android app only". The live session then reads the face
+browser asks for the webcam there (not when the site opens). The heart-rate
+sensor switch is shown off, marked "Android app only". Voice recognition can be
+switched on as in the app: the browser then asks for the microphone, and the
+check-in records 3 s, cuts the silence and runs the same voice model. The live session then reads the face
 every 1.5 s and saves a reading every 5 s, exactly like the app, so the
 session shows up in History, Insights and the AI summary.
 
@@ -83,11 +85,15 @@ hidden ("Android-only for now").
     the libraries come from the jsDelivr CDN (pinned versions), and only when a
     session starts. One frame takes about 0.7 s on a laptop CPU. On web the
     body cues get head roll only (no pitch/yaw, eye-open or smile scores).
-  - `lib/services/voice_classifier.dart` imports `tflite_web_stub.dart`
-    instead of `tflite_flutter` in the browser.
+  - `lib/services/voice_classifier.dart` imports `tflite_web.dart` instead of
+    `tflite_flutter` in the browser. It runs `assets/voice_model.tflite`
+    through `medsEmotion.voice` in `web/meds_emotion.js`; recording (the
+    `record` plugin resamples the mic to 16 kHz) and the silence trimming stay
+    the same Dart code as the app. The runtime gets this model's first run
+    after loading wrong (all zeros), so the JS spends one run on silence first.
 - Runtime guards (`kIsWeb`): no camera list at startup (Session Readiness
   asks for it instead), no local-notification plugin, sensor setup hidden in
-  Settings, and the sensor/voice switches locked off in Session Readiness.
+  Settings, and the sensor switch locked off in Session Readiness.
   `lib/widgets/mobile_only_screen.dart` shows when there is no usable webcam. The rail
   is `MainShell._railLayout` in `lib/main.dart`.
 - The "Get the Android app" button opens
@@ -111,7 +117,5 @@ For quick development, `flutter run -d chrome` also works (no base href needed).
 
 - The web uses the same Supabase project and accounts as the app; data is
   shared.
-- The voice check-in on the web would need the voice model run the same way
-  plus the app's audio preprocessing in JavaScript — not done yet. The ESP32
-  can't be reached from an `https` page over its `http` Wi-Fi hotspot; Web
+- The ESP32 can't be reached from an `https` page over its `http` Wi-Fi hotspot; Web
   Bluetooth (Chrome/Edge only) is the possible route.

@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:record/record.dart';
 import 'package:tflite_flutter/tflite_flutter.dart'
-    if (dart.library.js_interop) 'tflite_web_stub.dart';
+    if (dart.library.js_interop) 'tflite_web.dart';
 
 import '../models/emotion_result.dart';
 

@@ -71,8 +71,8 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
     _c.startLiveSensorDetection();
   }
 
-  /// Browser sessions use the webcam only: the voice model and the ESP32
-  /// sensor still need the Android app.
+  /// Browser sessions use the webcam and, if switched on, the voice check-in:
+  /// the ESP32 sensor still needs the Android app.
   Future<void> _initWeb() async {
     var cams = const <CameraDescription>[];
     try {
@@ -81,9 +81,7 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
     if (!mounted) return;
     setState(() => _webCameras = cams);
     if (cams.isEmpty) return;
-    _c.state
-      ..useSensor = false
-      ..useVoice = false;
+    _c.state.useSensor = false;
     _c.runChecks();
     _c.loadPersonalBaseline();
   }
@@ -430,11 +428,9 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
             option(
                 Icons.mic,
                 'Voice recognition',
-                kIsWeb
-                    ? 'Voice check-in: Android app only'
-                    : '"Are you OK?" voice check-in during the session',
+                '"Are you OK?" voice check-in during the session',
                 s.useVoice,
-                kIsWeb ? null : _c.setUseVoice),
+                _c.setUseVoice),
           ],
         ),
       ),

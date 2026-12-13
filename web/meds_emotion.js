@@ -1,9 +1,10 @@
-// Face-emotion detection for the MEDS website. The web twin of
-// lib/services/emotion_classifier_mobile.dart: it runs the same
-// assets/model.tflite on the same kind of face crop, in the browser.
-// Called from lib/services/emotion_classifier_web.dart (window.medsEmotion).
-// Frames never leave the browser; the CDN only serves the libraries, which are
-// downloaded the first time a session starts, not when the site opens.
+// Face- and voice-emotion models for the MEDS website, run in the browser.
+// Face: the web twin of lib/services/emotion_classifier_mobile.dart, the same
+// assets/model.tflite on the same kind of face crop, called from
+// lib/services/emotion_classifier_web.dart. Voice: assets/voice_model.tflite
+// for the "Are you OK?" check-in, called from lib/services/tflite_web.dart.
+// Frames and audio never leave the browser; the CDN only serves the libraries,
+// which are downloaded the first time a session starts, not when the site opens.
 (function () {
   const CDN = 'https://cdn.jsdelivr.net/npm/';
   // tfjs-tflite 0.0.1-alpha.10 is built against tfjs-core 4.9.0: keep the pins together.
@@ -21,6 +22,9 @@
   let model = null;
   let detector = null;
   let loading = null;
+  let tfLoading = null;
+  let voiceModel = null;
+  let voiceLoading = null;
 
   function addScript(src) {
     return new Promise((resolve, reject) => {
@@ -33,11 +37,31 @@
     });
   }
 
+  /** tfjs + the TFLite WebAssembly runtime, shared by both models. */
+  function loadTf() {
+    if (!tfLoading) {
+      tfLoading = (async () => {
+        await addScript(TF_CORE);
+        await addScript(TF_CPU);
+        await addScript(TFLITE + 'dist/tf-tflite.min.js');
+        window.tflite.setWasmPath(TFLITE + 'wasm/'); // alpha.10 moved the runtime out of dist/
+      })();
+      tfLoading.catch(() => { tfLoading = null; });
+    }
+    return tfLoading;
+  }
+
+  /** Rejects if [promise] takes over 30 s: a stalled CDN must fail, not hang. */
+  function withTimeout(promise, what) {
+    return Promise.race([
+      promise,
+      new Promise((_, reject) => setTimeout(
+        () => reject(new Error(what + ' took too long to load')), 30000)),
+    ]);
+  }
+
   async function loadAll(modelUrl) {
-    await addScript(TF_CORE);
-    await addScript(TF_CPU);
-    await addScript(TFLITE + 'dist/tf-tflite.min.js');
-    window.tflite.setWasmPath(TFLITE + 'wasm/'); // alpha.10 moved the runtime out of dist/
+    await loadTf();
     // Before MediaPipe: both are Emscripten builds, and tfjs-tflite fails
     // (`_malloc` of undefined) if MediaPipe's WASM module set up first.
     // One thread: GitHub Pages can't send the cross-origin-isolation headers
@@ -55,13 +79,7 @@
   /** Loads both models once; a failed load can be retried. */
   async function load(modelUrl) {
     // A blocked or stalled CDN must fail (and show the camera alert), not hang.
-    if (!loading) {
-      loading = Promise.race([
-        loadAll(modelUrl),
-        new Promise((_, reject) => setTimeout(
-          () => reject(new Error('Face model took too long to load')), 30000)),
-      ]);
-    }
+    if (!loading) loading = withTimeout(loadAll(modelUrl), 'Face model');
     try {
       await loading;
     } catch (e) {
@@ -170,5 +188,44 @@
     return { probs: predict(crop.canvas), roll: crop.roll };
   }
 
-  window.medsEmotion = { load, classify };
+  async function loadVoiceModel(modelUrl) {
+    await loadTf();
+    const m = await window.tflite.loadTFLiteModel(modelUrl, { numThreads: 1 });
+    // The runtime returns all zeros for this model's first run after loading
+    // (later runs are right), so spend that run here, not on the user's answer.
+    const x = window.tf.zeros(m.inputs[0].shape.map((d) => Math.max(d, 1)));
+    try {
+      m.predict(x).dispose();
+    } finally {
+      x.dispose();
+    }
+    voiceModel = m;
+  }
+
+  /** Loads the voice model once; a failed load can be retried. */
+  async function loadVoice(modelUrl) {
+    if (!voiceLoading) voiceLoading = withTimeout(loadVoiceModel(modelUrl), 'Voice model');
+    try {
+      await voiceLoading;
+    } catch (e) {
+      voiceLoading = null;
+      throw e;
+    }
+  }
+
+  /** One prepared 3 s clip (Float32Array, 16 kHz) -> the 7 probabilities. */
+  function voice(clip) {
+    if (!voiceModel) throw new Error('Call medsEmotion.loadVoice first');
+    const x = window.tf.tensor(clip, [1, clip.length], 'float32');
+    try {
+      const y = voiceModel.predict(x);
+      const out = Array.from(y.dataSync());
+      y.dispose();
+      return out;
+    } finally {
+      x.dispose();
+    }
+  }
+
+  window.medsEmotion = { load, classify, loadVoice, voice };
 })();
