@@ -97,6 +97,11 @@ nothing is pushed and the website works as before.
    hook**: table `notifications`, event **Insert**, type **Supabase Edge
    Functions**, function `web-push`, method POST, and **Add auth header with
    service key** (the function only accepts the service-role key).
+   To check: allow notifications on the website, finish a session in the
+   app, then look at the `web-push` function's logs. `sent: 1` means it
+   works; a 403 means the webhook's auth header isn't the service-role key
+   the function compares against (`SUPABASE_SERVICE_ROLE_KEY`), and a 401
+   means the gateway rejected it before the function ran.
 
 Each browser subscribes when the user taps **Allow** in Notification
 settings, and again on each sign-in once allowed. Signing out removes that

@@ -58,6 +58,8 @@ Future<Widget> _startUp() async {
         break;
       case AuthChangeEvent.signedOut:
         notifications.reset();
+        // Also expired sessions / other tabs: the browser stops getting pushes.
+        if (kIsWeb) WebPush.disable();
         break;
       default:
         break;
