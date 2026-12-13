@@ -161,12 +161,15 @@ class WeeklyTrendChart extends StatelessWidget {
         rightTitles: AxisTitles(
           sideTitles: SideTitles(
             showTitles: true,
-            interval: 15,
-            reservedSize: 28,
+            // Ticks every 5 so each level's label sits where it starts
+            // (40 Low, 55 Mod, 70 Elev) once; a 15 step lands on 45/60/75.
+            interval: 5,
+            reservedSize: 34,
             getTitlesWidget: (v, _) {
-              if (v < 40 || v > 100) return const SizedBox.shrink();
-              return Text(stressAxisLabel(((v - 40) / 60 * 4 + 1).round()),
-                  style: white);
+              final i = (v - 40) / 15 + 1;
+              if (i != i.roundToDouble()) return const SizedBox.shrink();
+              return Text(stressAxisLabel(i.round()),
+                  maxLines: 1, softWrap: false, style: white);
             },
           ),
         ),
