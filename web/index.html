@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <!--
     If you are serving your web app in a path other than the root, change the
@@ -41,6 +41,8 @@
 </head>
 <body>
   <div id="meds-launch" aria-hidden="true"></div>
+  <!-- Small: defines window.medsEmotion. Its ML libraries load only when a session starts. -->
+  <script src="meds_emotion.js" defer></script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

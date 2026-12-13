@@ -1,5 +1,6 @@
 import 'package:camera/camera.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -263,6 +264,91 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final status =
+        FadeSlideIn(child: _StatusCard(latest: _latest, onStart: _startSession));
+    final overview = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _SectionRow(
+          title: 'Quick Overview',
+          linkLabel: 'View All',
+          onTap: _openMyAnalytics,
+        ),
+        const SizedBox(height: 12),
+        FadeSlideIn(
+          delay: const Duration(milliseconds: 120),
+          child: _OverviewGrid(
+            sessions: _sessionsThisWeek,
+            avgHr: _avgHr,
+            topEmotion: _topEmotion,
+            avgStress: _avgStress,
+          ),
+        ),
+      ],
+    );
+    final recent = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _SectionRow(
+          title: 'Recent Session',
+          linkLabel: 'View History',
+          onTap: () => widget.onOpenTab(1),
+        ),
+        const SizedBox(height: 12),
+        FadeSlideIn(
+          delay: const Duration(milliseconds: 180),
+          child: _RecentSessionCard(
+            session: _recentSession,
+            emotion: _recentEmotion,
+            avgHr: _recentHr,
+            state: _recentState,
+            loading: _loading,
+            onViewSummary: _openRecentSummary,
+          ),
+        ),
+      ],
+    );
+    final insight = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const FadeSlideIn(
+          delay: Duration(milliseconds: 220),
+          child: SectionHeader(
+            title: 'AI Insight',
+            icon: Icons.auto_awesome,
+            color: MedsColors.purple,
+          ),
+        ),
+        FadeSlideIn(
+          delay: const Duration(milliseconds: 260),
+          child: AiInsightCard(
+            autoGenerate: true,
+            cacheKey: 'home_${_auth.currentUser?.id ?? 'anon'}',
+            fetchReadings: () async {
+              final uid = _auth.currentUser?.id;
+              if (uid == null) return <EmotionReading>[];
+              return _svc.fetchReadingsForUser(uid, limit: 200);
+            },
+          ),
+        ),
+      ],
+    );
+    final trends = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _SectionRow(
+          title: 'Weekly Trends',
+          linkLabel: 'View Trends',
+          onTap: _openMyAnalytics,
+        ),
+        const SizedBox(height: 12),
+        FadeSlideIn(
+          delay: const Duration(milliseconds: 300),
+          child: _WeeklyTrendsCard(week: _week),
+        ),
+      ],
+    );
+
     return Scaffold(
       key: _scaffoldKey,
       drawer: _buildDrawer(),
@@ -275,73 +361,23 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               _header(),
               const SizedBox(height: 18),
-              FadeSlideIn(child: _StatusCard(latest: _latest, onStart: _startSession)),
+              // Wide browser window: the sections side by side in pairs, then
+              // the weekly chart full width (docs/design/WEB_LAYOUT.md §3).
+              if (kIsWeb && MediaQuery.sizeOf(context).width >= 840) ...[
+                _pair(status, overview),
+                const SizedBox(height: 22),
+                _pair(recent, insight),
+              ] else ...[
+                status,
+                const SizedBox(height: 22),
+                overview,
+                const SizedBox(height: 22),
+                recent,
+                const SizedBox(height: 22),
+                insight,
+              ],
               const SizedBox(height: 22),
-              _SectionRow(
-                title: 'Quick Overview',
-                linkLabel: 'View All',
-                onTap: _openMyAnalytics,
-              ),
-              const SizedBox(height: 12),
-              FadeSlideIn(
-                delay: const Duration(milliseconds: 120),
-                child: _OverviewGrid(
-                  sessions: _sessionsThisWeek,
-                  avgHr: _avgHr,
-                  topEmotion: _topEmotion,
-                  avgStress: _avgStress,
-                ),
-              ),
-              const SizedBox(height: 22),
-              _SectionRow(
-                title: 'Recent Session',
-                linkLabel: 'View History',
-                onTap: () => widget.onOpenTab(1),
-              ),
-              const SizedBox(height: 12),
-              FadeSlideIn(
-                delay: const Duration(milliseconds: 180),
-                child: _RecentSessionCard(
-                  session: _recentSession,
-                  emotion: _recentEmotion,
-                  avgHr: _recentHr,
-                  state: _recentState,
-                  loading: _loading,
-                  onViewSummary: _openRecentSummary,
-                ),
-              ),
-              const SizedBox(height: 22),
-              const FadeSlideIn(
-                delay: Duration(milliseconds: 220),
-                child: SectionHeader(
-                  title: 'AI Insight',
-                  icon: Icons.auto_awesome,
-                  color: MedsColors.purple,
-                ),
-              ),
-              FadeSlideIn(
-                delay: const Duration(milliseconds: 260),
-                child: AiInsightCard(
-                  autoGenerate: true,
-                  cacheKey: 'home_${_auth.currentUser?.id ?? 'anon'}',
-                  fetchReadings: () async {
-                    final uid = _auth.currentUser?.id;
-                    if (uid == null) return <EmotionReading>[];
-                    return _svc.fetchReadingsForUser(uid, limit: 200);
-                  },
-                ),
-              ),
-              const SizedBox(height: 22),
-              _SectionRow(
-                title: 'Weekly Trends',
-                linkLabel: 'View Trends',
-                onTap: _openMyAnalytics,
-              ),
-              const SizedBox(height: 12),
-              FadeSlideIn(
-                delay: const Duration(milliseconds: 300),
-                child: _WeeklyTrendsCard(week: _week),
-              ),
+              trends,
               const SizedBox(height: 18),
               Text(
                 'MEDS is for educational and wellbeing awareness only and is not '
@@ -355,6 +391,15 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+
+  Widget _pair(Widget left, Widget right) => Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: left),
+          const SizedBox(width: 16),
+          Expanded(child: right),
+        ],
+      );
 
   Widget _header() {
     return Row(

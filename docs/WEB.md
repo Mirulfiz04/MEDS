@@ -9,19 +9,27 @@ people can try MEDS from a link on a laptop or iPhone.
 
 | Works in the browser | Android app only |
 |---|---|
-| Sign up, sign in, forgot password | Live session (camera emotion detection) |
-| Home, History, Insights, session details and charts | Voice check-in ("Are you OK?") |
-| AI summaries and insights (via the `ai-proxy` function) | ESP32 sensor (Wi-Fi or Bluetooth) |
-| Profile, edit profile, profile picture upload | OS notifications (in-app notifications still show) |
+| Sign up, sign in, forgot password | Voice check-in ("Are you OK?") |
+| **Live session with webcam emotion detection** (camera-only) | ESP32 sensor (Wi-Fi or Bluetooth) |
+| Home, History, Insights, session details and charts | OS notifications (in-app notifications still show) |
+| AI summaries and insights (via the `ai-proxy` function) | |
+| Profile, edit profile, profile picture upload | |
 | Settings, theme, notification preferences | |
 | Email export, and "share as file" (browser share/download) | |
 | Admin screens | |
 
-On the web, the **Start session** button opens a page that says
-*"Live detection works in the Android app"* instead of the camera checks. It has
-a **Get the Android app** button (the latest GitHub Release, link also shown as
-text to copy to a phone) and a **View my sessions** button that goes to History.
-On iPhone/iPad browsers the download button is hidden ("Android-only for now").
+**Start session** opens the same Session Readiness screen as the app. The
+browser asks for the webcam there (not when the site opens). Face recognition
+is the only signal on the web: the heart-rate sensor and voice switches are
+shown off, marked "Android app only". The live session then reads the face
+every 1.5 s and saves a reading every 5 s, exactly like the app, so the
+session shows up in History, Insights and the AI summary.
+
+If the browser has no webcam or the user blocks it, the screen says
+*"No camera available"*, explains how to allow it, and offers **Get the
+Android app** (the latest GitHub Release, link also shown as text to copy to a
+phone) and **View my sessions**. On iPhone/iPad browsers the download button is
+hidden ("Android-only for now").
 
 ## Layout
 
@@ -32,9 +40,13 @@ On iPhone/iPad browsers the download button is hidden ("Android-only for now").
   The rail shows labels from 1200 px.
 - Only the web build gets the rail; the Android app is unchanged, including on
   tablets. Admin screens still use the bottom bar on web.
+- **Home** at 840 px and wider: Status | Quick overview, then Recent session |
+  AI insight side by side, Weekly trends full width.
+- **History** at 1200 px and wider: the list (480 px) on the left and the
+  selected session's details on the right; narrower windows open a page.
 - Layout rules come from `docs/design/WEB_LAYOUT.md` (design branch). Not done
-  yet from that spec: two-column Home, History list + details side by side,
-  640 px width cap on forms, and the admin rail.
+  yet from that spec: 640 px width cap on forms, 2-column Insights charts and
+  the admin rail.
 
 ## One-time setup (repo owner)
 
@@ -63,12 +75,20 @@ On iPhone/iPad browsers the download button is hidden ("Android-only for now").
   the Android code is unchanged:
   - `lib/services/emotion_classifier.dart` exports
     `emotion_classifier_mobile.dart` (tflite + ML Kit) on phones and
-    `emotion_classifier_web.dart` (stub) in the browser.
+    `emotion_classifier_web.dart` in the browser. The web one calls
+    `web/meds_emotion.js`, which runs the **same `assets/model.tflite`** with
+    the TFLite WebAssembly runtime (`@tensorflow/tfjs-tflite`) on a face crop
+    from Google's MediaPipe face detector: same 1.4x padded square crop, eyes
+    levelled, 224x224, RGB scaled to [-1, 1]. Frames stay in the browser; only
+    the libraries come from the jsDelivr CDN (pinned versions), and only when a
+    session starts. One frame takes about 0.7 s on a laptop CPU. On web the
+    body cues get head roll only (no pitch/yaw, eye-open or smile scores).
   - `lib/services/voice_classifier.dart` imports `tflite_web_stub.dart`
     instead of `tflite_flutter` in the browser.
-- Runtime guards (`kIsWeb`): no camera list at startup (it would ask for webcam
-  access), no local-notification plugin, sensor setup hidden in Settings, and
-  the live-session screen shows `lib/widgets/mobile_only_screen.dart`. The rail
+- Runtime guards (`kIsWeb`): no camera list at startup (Session Readiness
+  asks for it instead), no local-notification plugin, sensor setup hidden in
+  Settings, and the sensor/voice switches locked off in Session Readiness.
+  `lib/widgets/mobile_only_screen.dart` shows when there is no usable webcam. The rail
   is `MainShell._railLayout` in `lib/main.dart`.
 - The "Get the Android app" button opens
   `https://github.com/Mirulfiz04/MEDS/releases/latest`, which is empty until a
@@ -91,5 +111,7 @@ For quick development, `flutter run -d chrome` also works (no base href needed).
 
 - The web uses the same Supabase project and accounts as the app; data is
   shared.
-- Live detection in the browser would need the models converted to
-  TensorFlow.js and a browser face detector — not planned yet.
+- The voice check-in on the web would need the voice model run the same way
+  plus the app's audio preprocessing in JavaScript — not done yet. The ESP32
+  can't be reached from an `https` page over its `http` Wi-Fi hotspot; Web
+  Bluetooth (Chrome/Edge only) is the possible route.
