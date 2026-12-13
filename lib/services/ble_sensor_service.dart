@@ -85,7 +85,12 @@ class BleSensorService implements SensorService {
 
   @override
   Future<RawSensorReading> fetchReading() async {
-    if (!isConnected) await connect();
+    if (!isConnected) {
+      // In a browser connect() opens the device picker, so it must only run
+      // from a tap (Session Readiness calls it), never from a polling loop.
+      if (kIsWeb) throw Exception('BLE: sensor not connected');
+      await connect();
+    }
 
     final cached = _latest;
     final at = _latestAt;
@@ -105,12 +110,17 @@ class BleSensorService implements SensorService {
   /// Scans for [deviceName], connects, and subscribes to the data
   /// characteristic. Concurrent callers share a single in-flight attempt.
   Future<void> connect() {
-    if (isConnected) return Future.value();
+    // The web plugin never reports a link the ESP32 dropped, so on web a
+    // connection with no frame for [_staleAfter] counts as gone.
+    final stale = _latestAt == null ||
+        DateTime.now().difference(_latestAt!) > _staleAfter;
+    if (isConnected && !(kIsWeb && stale)) return Future.value();
     return _connecting ??=
         _doConnect().whenComplete(() => _connecting = null);
   }
 
   Future<void> _doConnect() async {
+    if (kIsWeb && _device != null) await disconnect(); // see connect()
     if (!await FlutterBluePlus.isSupported) {
       throw Exception('Bluetooth is not available on this device '
           '(BLE does not work on the emulator).');
@@ -172,11 +182,20 @@ class BleSensorService implements SensorService {
           completer.complete(r.device);
         }
       }
+    }, onError: (_) {
+      // Scan failed, or the browser's device picker was closed.
+      if (!completer.isCompleted) completer.complete(null);
     });
 
     // Scan unfiltered and match by name or saved id: FFF0 is a vendor default
-    // on many cheap devices, so it doesn't identify ours.
-    await FlutterBluePlus.startScan(timeout: _scanTimeout);
+    // on many cheap devices, so it doesn't identify ours. In a browser the
+    // "scan" is the device picker: list only our sensor, and name its service,
+    // because Web Bluetooth only exposes services asked for here.
+    await FlutterBluePlus.startScan(
+      timeout: _scanTimeout,
+      withNames: kIsWeb ? const [deviceName] : const [],
+      webOptionalServices: [serviceUuid],
+    );
 
     return completer.future
         .timeout(_scanTimeout, onTimeout: () => null)

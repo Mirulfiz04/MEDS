@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../services/auth_service.dart';
 import '../../theme/app_theme.dart';
@@ -411,15 +413,31 @@ class _LoginScreenState extends State<LoginScreen> {
 class _HeroImage extends StatelessWidget {
   const _HeroImage();
 
+  static const _path = 'assets/images/login_hero.png';
+
+  // Only request the file when it is bundled: on the website a missing asset
+  // is a 404 in the console on every visit.
+  static final Future<bool> _bundled = AssetManifest.loadFromAssetBundle(
+          rootBundle)
+      .then((m) => m.listAssets().contains(_path), onError: (_) => false);
+
   @override
   Widget build(BuildContext context) {
+    final image = Image.asset(
+      _path,
+      fit: BoxFit.contain,
+      errorBuilder: (_, __, ___) => const _HeroPlaceholder(),
+    );
     return SizedBox(
       height: 170,
-      child: Image.asset(
-        'assets/images/login_hero.png',
-        fit: BoxFit.contain,
-        errorBuilder: (_, __, ___) => const _HeroPlaceholder(),
-      ),
+      // The app loads the image directly, as before.
+      child: !kIsWeb
+          ? image
+          : FutureBuilder<bool>(
+              future: _bundled,
+              builder: (context, snap) =>
+                  snap.data == true ? image : const _HeroPlaceholder(),
+            ),
     );
   }
 }

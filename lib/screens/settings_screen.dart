@@ -503,13 +503,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Widget _buildSensorCard() {
-    // The ESP32 (Wi-Fi hotspot / Bluetooth) is only reachable from the phone app.
+    // The website reaches the ESP32 over Bluetooth only, from Session Readiness.
     if (kIsWeb) {
       return const _Card(
         child: ListTile(
-          leading: Icon(Icons.phone_android),
-          title: Text('Sensor setup is in the Android app'),
-          subtitle: Text('Pair the MEDS sensor or a smartwatch from your phone.'),
+          leading: Icon(Icons.bluetooth),
+          title: Text('The sensor connects when you start a session'),
+          subtitle: Text('Turn on the heart-rate sensor in Session Readiness '
+              'to pair the MEDS ESP32 over Bluetooth (Chrome or Edge). Wi-Fi '
+              'pairing is in the Android app.'),
         ),
       );
     }

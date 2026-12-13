@@ -1,4 +1,5 @@
 import 'package:camera/camera.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import '../services/data_export_service.dart';
@@ -151,7 +152,18 @@ class _HistoryScreenState extends State<HistoryScreen> {
     if (result != null) _vm.setFilters(result);
   }
 
+  /// Session shown beside the list in the wide web layout ([_split]).
+  String? _selectedId;
+
+  /// Wide browser window: list on the left, details on the right
+  /// (docs/design/WEB_LAYOUT.md §3). Narrower windows push a page as before.
+  bool get _split => kIsWeb && MediaQuery.sizeOf(context).width >= 1200;
+
   void _openSummary(String sessionId) {
+    if (_split) {
+      setState(() => _selectedId = sessionId);
+      return;
+    }
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => SessionDetailsPage(sessionId: sessionId),
@@ -189,7 +201,41 @@ class _HistoryScreenState extends State<HistoryScreen> {
         onSignOut: _auth.signOut,
       ),
       body: SafeArea(
-        child: ListenableBuilder(
+        child: _split ? _splitView() : _list(),
+      ),
+      ),
+    );
+  }
+
+  Widget _splitView() {
+    final id = _selectedId;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(width: 480, child: _list()),
+        const VerticalDivider(width: 1),
+        Expanded(
+          child: id == null
+              ? const EmptyState(
+                  icon: Icons.touch_app_outlined,
+                  title: 'Pick a session',
+                  message: 'Its details, charts and AI summary show here.',
+                )
+              : SessionDetailsPage(
+                  key: ValueKey(id),
+                  sessionId: id,
+                  onDeleted: () {
+                    setState(() => _selectedId = null);
+                    _vm.refresh();
+                  },
+                ),
+        ),
+      ],
+    );
+  }
+
+  Widget _list() {
+    return ListenableBuilder(
           listenable: _vm,
           builder: (context, _) {
             return Column(
@@ -220,10 +266,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
               ],
             );
           },
-        ),
-      ),
-      ),
-    );
+        );
   }
 
   Widget _header() {

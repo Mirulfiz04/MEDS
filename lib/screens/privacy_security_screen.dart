@@ -218,7 +218,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen> {
                         'readings to your account so you can review your '
                         'wellbeing over time. Voice check-ins use the '
                         'microphone for a few seconds; the audio is analysed on '
-                        'your phone and not kept. Your data is private to you '
+                        'your device and not kept. Your data is private to you '
                         '(and an administrator for support). It is never sold.',
                         style: TextStyle(fontSize: 13, height: 1.4),
                       ),

@@ -49,7 +49,7 @@ const files = [
   "supabase_setup_profile_extras.sql", "supabase_setup_registration_fields.sql",
   "supabase_setup_admin_user_mgmt.sql",
   "supabase_setup_hardening.sql", "supabase_setup_hardening.sql", // re-run safe?
-  "supabase_setup_session_times.sql",
+  "supabase_setup_session_times.sql", "supabase_setup_web_push.sql",
 ];
 for (const f of files) {
   try { await db.exec(readFileSync(`${APP}/${f}`, "utf8")); }
@@ -215,6 +215,18 @@ p = await one(`select length(name) len, consent_at > now() - interval '1 hour' f
 check(p.len === 100 && p.fresh === true, "long names are cut and consent cannot be back-dated");
 await rejects(A, `insert into public.emotion_readings (emotion, confidence, user_id) values (repeat('e', 33), 0.5, '${A}')`,
   "oversized emotion text is refused");
+
+// --- website push subscriptions: own browsers only ---------------------------
+await as(A, `insert into public.push_subscriptions (endpoint, user_id, p256dh, auth) values ('https://push/a', '${A}', 'p', 'k')`);
+await db.exec(`insert into public.push_subscriptions (endpoint, user_id, p256dh, auth) values ('https://push/b', '${B}', 'p', 'k')`);
+await rejects(A, `insert into public.push_subscriptions (endpoint, user_id, p256dh, auth) values ('https://push/x', '${B}', 'p', 'k')`,
+  "user cannot add a push subscription for someone else");
+r = await as(A, `select endpoint from public.push_subscriptions`);
+r2 = await as(A, `delete from public.push_subscriptions where endpoint = 'https://push/b'`);
+check(r.rows.length === 1 && r.rows[0].endpoint === "https://push/a" && r2.affectedRows === 0,
+  "user sees and deletes only own push subscriptions");
+await rejects(A, `update public.push_subscriptions set user_id = '${B}' where endpoint = 'https://push/a'`,
+  "user cannot hand a push subscription to someone else");
 
 // --- blocked users with a still-valid token ---------------------------------
 await db.exec(`update public.profiles set status = 'blocked' where id = '${A}'`);

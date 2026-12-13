@@ -15,6 +15,7 @@ import 'services/notification_router.dart';
 import 'services/notification_service.dart';
 import 'services/sensor_config.dart';
 import 'services/supabase_service.dart';
+import 'services/web_push.dart';
 import 'theme/app_theme.dart';
 import 'widgets/meds_bottom_bar.dart';
 
@@ -48,6 +49,7 @@ Future<Widget> _startUp() async {
       case AuthChangeEvent.initialSession:
         if (signedIn) {
           await notifications.loadFromRepo();
+          if (kIsWeb) WebPush.enable(); // no-op until notifications are allowed
           try {
             await notificationPrefs
                 .mergeFromServer(await SupabaseService().loadNotificationSettings());
@@ -56,6 +58,8 @@ Future<Widget> _startUp() async {
         break;
       case AuthChangeEvent.signedOut:
         notifications.reset();
+        // Also expired sessions / other tabs: the browser stops getting pushes.
+        if (kIsWeb) WebPush.disable();
         break;
       default:
         break;

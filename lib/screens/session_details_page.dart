@@ -29,10 +29,16 @@ class SessionDetailsPage extends StatefulWidget {
   final String sessionId;
   final bool scrollToAi;
 
+  /// Set when the page is shown inside another screen (History's wide web
+  /// layout) instead of as its own route: called after a delete in place of
+  /// closing the page.
+  final VoidCallback? onDeleted;
+
   const SessionDetailsPage({
     super.key,
     required this.sessionId,
     this.scrollToAi = false,
+    this.onDeleted,
   });
 
   @override
@@ -172,7 +178,8 @@ class _SessionDetailsPageState extends State<SessionDetailsPage> {
     final done = await _c.deleteSession();
     if (!mounted) return;
     if (done) {
-      Navigator.of(context).pop(true);
+      final onDeleted = widget.onDeleted;
+      onDeleted != null ? onDeleted() : Navigator.of(context).pop(true);
     } else {
       _snack('Could not delete the session.');
     }

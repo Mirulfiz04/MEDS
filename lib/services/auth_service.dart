@@ -1,6 +1,7 @@
 import 'package:image_picker/image_picker.dart' show XFile;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/user_profile.dart';
+import 'web_push.dart';
 
 /// Wraps Supabase auth, the `profiles` table, and the `avatars` storage bucket.
 class AuthService {
@@ -53,11 +54,18 @@ class AuthService {
     await _client.auth.signInWithPassword(email: email, password: password);
   }
 
-  Future<void> signOut() => _client.auth.signOut();
+  Future<void> signOut() async {
+    await WebPush.disable(); // website: while still signed in
+    await _client.auth.signOut();
+  }
 
   /// Signs out this account on every device/session.
-  Future<void> signOutEverywhere() =>
-      _client.auth.signOut(scope: SignOutScope.global);
+  Future<void> signOutEverywhere() async {
+    final id = currentUser?.id;
+    if (id != null) await WebPush.forgetAll(id);
+    await WebPush.disable();
+    await _client.auth.signOut(scope: SignOutScope.global);
+  }
 
   /// Sends a password-reset email to [email] (used by the "Forgot Password?"
   /// link on the login screen and "Change password" in Privacy & Security).
@@ -95,6 +103,7 @@ class AuthService {
   Future<void> deleteAccountData() async {
     final user = currentUser!;
     await _client.from('notifications').delete().eq('user_id', user.id);
+    await WebPush.forgetAll(user.id);
     await _client.from('emotion_readings').delete().eq('user_id', user.id);
     await _client.from('detection_sessions').delete().eq('user_id', user.id);
     await _removeAvatarFiles(user.id);

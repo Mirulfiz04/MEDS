@@ -39,18 +39,29 @@ class SessionReadinessScreen extends StatefulWidget {
 }
 
 class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
+  /// Web asks for the webcam here, not at startup: null until the browser
+  /// answers, empty if there is no camera or access was blocked.
+  List<CameraDescription>? _webCameras;
+  List<CameraDescription> get _cameras =>
+      kIsWeb ? (_webCameras ?? const []) : widget.cameras;
+
+  // On web, first read once the cameras are known (see build).
   late final SessionReadinessController _c = SessionReadinessController(
-    deviceService: RealDeviceCheckService(widget.cameras),
+    deviceService: RealDeviceCheckService(_cameras),
     baselineService: RealBaselineMeasurementService(),
-    emotionProbe: CameraEmotionProbe(widget.cameras),
+    emotionProbe: CameraEmotionProbe(_cameras),
     historyService: SupabaseBaselineHistoryService(),
   );
+  bool get _hasController => !kIsWeb || (_webCameras?.isNotEmpty ?? false);
   bool _starting = false;
 
   @override
   void initState() {
     super.initState();
-    if (kIsWeb) return; // live detection is app-only; build() shows why
+    if (kIsWeb) {
+      _initWeb();
+      return;
+    }
     _c.runChecks();
     // Learn the user's personal resting rate so the elevated-baseline check
     // adapts to them instead of a fixed number.
@@ -60,9 +71,26 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
     _c.startLiveSensorDetection();
   }
 
+  /// Browser sessions use the webcam and, if switched on, the voice check-in
+  /// and the ESP32 sensor over Web Bluetooth. The sensor starts off: turning
+  /// it on is the tap that opens the browser's device picker.
+  Future<void> _initWeb() async {
+    var cams = const <CameraDescription>[];
+    try {
+      cams = await availableCameras(); // shows the browser's camera prompt
+    } catch (_) {/* blocked or no camera: build() explains */}
+    if (!mounted) return;
+    setState(() => _webCameras = cams);
+    if (cams.isEmpty) return;
+    _c.state.useSensor = false;
+    _c.runChecks();
+    _c.loadPersonalBaseline();
+    _c.startLiveSensorDetection(); // idle until the sensor is switched on
+  }
+
   @override
   void dispose() {
-    if (!kIsWeb) _c.dispose(); // on web the controller was never created
+    if (_hasController) _c.dispose();
     super.dispose();
   }
 
@@ -160,7 +188,7 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
       // null straight away, so Home/History never reloaded after a session.
       final ran = await nav.push<bool>(MaterialPageRoute(
         builder: (_) => LiveSessionScreen(
-          cameras: widget.cameras,
+          cameras: _cameras,
           session: session,
           onOpenTab: widget.onOpenTab,
           baselineBpm: _c.state.baselineBpm,
@@ -208,7 +236,15 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (kIsWeb) return MobileOnlyScreen(onOpenTab: widget.onOpenTab);
+    if (kIsWeb && _webCameras == null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Live session')),
+        body: const Center(child: MedsLoader()),
+      );
+    }
+    if (!_hasController) {
+      return MobileOnlyScreen(onOpenTab: widget.onOpenTab, noCamera: true);
+    }
     return Scaffold(
       body: SafeArea(
         child: ListenableBuilder(
@@ -382,12 +418,20 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
             Semantics(
               container: true,
               identifier: 'heart_sensor_switch',
-              child: option(Icons.favorite, 'Heart-rate sensor',
-                  'ESP32 sensor + baseline reading', s.useSensor,
+              child: option(
+                  Icons.favorite,
+                  'Heart-rate sensor',
+                  kIsWeb
+                      ? 'ESP32 over Bluetooth (Chrome or Edge)'
+                      : 'ESP32 sensor + baseline reading',
+                  s.useSensor,
                   _c.setUseSensor),
             ),
-            option(Icons.mic, 'Voice recognition',
-                '"Are you OK?" voice check-in during the session', s.useVoice,
+            option(
+                Icons.mic,
+                'Voice recognition',
+                '"Are you OK?" voice check-in during the session',
+                s.useVoice,
                 _c.setUseVoice),
           ],
         ),
