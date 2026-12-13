@@ -71,8 +71,9 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
     _c.startLiveSensorDetection();
   }
 
-  /// Browser sessions use the webcam and, if switched on, the voice check-in:
-  /// the ESP32 sensor still needs the Android app.
+  /// Browser sessions use the webcam and, if switched on, the voice check-in
+  /// and the ESP32 sensor over Web Bluetooth. The sensor starts off: turning
+  /// it on is the tap that opens the browser's device picker.
   Future<void> _initWeb() async {
     var cams = const <CameraDescription>[];
     try {
@@ -84,6 +85,7 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
     _c.state.useSensor = false;
     _c.runChecks();
     _c.loadPersonalBaseline();
+    _c.startLiveSensorDetection(); // idle until the sensor is switched on
   }
 
   @override
@@ -420,10 +422,10 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
                   Icons.favorite,
                   'Heart-rate sensor',
                   kIsWeb
-                      ? 'ESP32 sensor: Android app only'
+                      ? 'ESP32 over Bluetooth (Chrome or Edge)'
                       : 'ESP32 sensor + baseline reading',
                   s.useSensor,
-                  kIsWeb ? null : _c.setUseSensor),
+                  _c.setUseSensor),
             ),
             option(
                 Icons.mic,

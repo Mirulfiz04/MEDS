@@ -6,6 +6,7 @@ import '../models/session_readiness.dart';
 import '../services/baseline_emotion_probe.dart';
 import '../services/baseline_history_service.dart';
 import '../services/baseline_measurement_service.dart';
+import '../services/ble_sensor_service.dart';
 import '../services/device_check_service.dart';
 import 'live_session_controller.dart' show LiveSessionController;
 
@@ -223,6 +224,13 @@ class SessionReadinessController extends ChangeNotifier {
       ..fingerDetection = FingerDetection.checking
       ..signalQuality = SignalQuality.checking;
     _notify();
+    // Website: connecting opens the browser's device picker, which only a tap
+    // may do. This runs from the sensor switch, Retry and Check Again.
+    if (kIsWeb) {
+      try {
+        await BleSensorService.instance.connect();
+      } catch (_) {/* picker closed / not found: shown as disconnected */}
+    }
     await _readSensor();
   }
 

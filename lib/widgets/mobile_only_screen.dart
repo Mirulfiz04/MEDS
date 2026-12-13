@@ -35,8 +35,7 @@ class MobileOnlyScreen extends StatelessWidget {
         message: noCamera
             ? 'Live sessions on the website read your face through the '
                 'webcam. Allow camera access for this site in your browser '
-                '(or connect a webcam), then start the session again. The '
-                'heart-rate sensor needs the Android app.'
+                '(or connect a webcam), then start the session again.'
                 '${iOS ? ' The app is Android-only for now.' : ''}'
             : 'Emotion detection, the voice check-in and the heart-rate '
                 'sensor run on your phone. Sessions you record there show up '

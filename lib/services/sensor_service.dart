@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 import '../models/sensor_reading.dart';
 import 'ble_sensor_service.dart';
 import 'esp32_sensor_service.dart';
@@ -23,6 +25,9 @@ abstract class SensorService {
 /// long-lived connection, so the shared singleton is returned — never a new
 /// scan/connect per reading.
 SensorService createSensorService({Duration? timeout, String? baseUrl}) {
+  // An https page can't reach the ESP32's http hotspot: the website uses
+  // Web Bluetooth, whatever this browser's saved transport says.
+  if (kIsWeb) return BleSensorService.instance;
   switch (sensorConfig.transport) {
     case SensorTransport.ble:
       return BleSensorService.instance;

@@ -9,9 +9,10 @@ people can try MEDS from a link on a laptop or iPhone.
 
 | Works in the browser | Android app only |
 |---|---|
-| Sign up, sign in, forgot password | ESP32 sensor (Wi-Fi or Bluetooth) |
+| Sign up, sign in, forgot password | ESP32 sensor over Wi-Fi |
 | **Live session with webcam emotion detection** | OS notifications (in-app notifications still show) |
 | **Voice check-in ("Are you OK?")** with the microphone | |
+| **ESP32 heart-rate sensor over Bluetooth** (Chrome or Edge) | |
 | Home, History, Insights, session details and charts | |
 | AI summaries and insights (via the `ai-proxy` function) | |
 | Profile, edit profile, profile picture upload | |
@@ -21,7 +22,10 @@ people can try MEDS from a link on a laptop or iPhone.
 
 **Start session** opens the same Session Readiness screen as the app. The
 browser asks for the webcam there (not when the site opens). The heart-rate
-sensor switch is shown off, marked "Android app only". Voice recognition can be
+sensor starts off. Switching it on opens the browser's Bluetooth device picker
+(listing only `MEDS_ESP32`); once it is picked, finger detection, the baseline
+reading and the live heart rate work as in the app. Web Bluetooth is in Chrome
+and Edge only, so in other browsers the sensor shows "Disconnected". Voice recognition can be
 switched on as in the app: the browser then asks for the microphone, and the
 check-in records 3 s, cuts the silence and runs the same voice model. The live session then reads the face
 every 1.5 s and saves a reading every 5 s, exactly like the app, so the
@@ -93,7 +97,12 @@ hidden ("Android-only for now").
     after loading wrong (all zeros), so the JS spends one run on silence first.
 - Runtime guards (`kIsWeb`): no camera list at startup (Session Readiness
   asks for it instead), no local-notification plugin, sensor setup hidden in
-  Settings, and the sensor switch locked off in Session Readiness.
+  Settings (the website always uses Bluetooth: `createSensorService` returns
+  `BleSensorService` on web). A browser only opens the device picker straight
+  after a tap, so on web `BleSensorService.fetchReading` never connects by
+  itself; Session Readiness connects from the sensor switch, **Retry
+  Connection** and **Check Again**. If the link drops during a live session,
+  the heart rate shows as disconnected until the next session.
   `lib/widgets/mobile_only_screen.dart` shows when there is no usable webcam. The rail
   is `MainShell._railLayout` in `lib/main.dart`.
 - The "Get the Android app" button opens
@@ -117,5 +126,5 @@ For quick development, `flutter run -d chrome` also works (no base href needed).
 
 - The web uses the same Supabase project and accounts as the app; data is
   shared.
-- The ESP32 can't be reached from an `https` page over its `http` Wi-Fi hotspot; Web
-  Bluetooth (Chrome/Edge only) is the possible route.
+- The ESP32 can't be reached from an `https` page over its `http` Wi-Fi
+  hotspot, which is why the website uses Bluetooth only.
