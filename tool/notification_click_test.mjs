@@ -28,12 +28,20 @@ if (!process.argv[2]) {
       const body = readFileSync(join(root, path.endsWith("/") || !path ? join(path, "index.html") : path));
       res.writeHead(200, { "Content-Type": types[extname(path) || ".html"] ?? "application/octet-stream" }).end(body);
     } catch { res.writeHead(404).end(); }
-  }).listen(8796, "127.0.0.1");
+  });
+  await new Promise((ok, fail) => server.once("error", fail).listen(8796, "127.0.0.1", ok)).catch((e) => {
+    console.log(`FAIL: cannot serve on 127.0.0.1:8796 (${e.code}). Is another click test still running?`);
+    process.exit(1);
+  });
 }
+try { await fetch(`http://127.0.0.1:9341/json/version`); console.log("FAIL: port 9341 is in use (an earlier test Chrome?). Close it and retry."); process.exit(1); } catch {}
 const site = (process.argv[2] ?? "http://127.0.0.1:8796/").replace(/\/?$/, "/");
 const chromePath = process.argv[3] ?? "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const port = 9341;
+// Chrome's own popups, not Windows toasts: a toast click goes to the default
+// Chrome profile, never to this temporary one, so the test could not see it.
 const chrome = spawn(chromePath, [`--remote-debugging-port=${port}`, "--no-first-run",
+  "--disable-features=NativeNotifications,SystemNotifications",
   `--user-data-dir=${mkdtempSync(join(tmpdir(), "meds-click-"))}`, "about:blank"], { stdio: "ignore" });
 process.on("SIGINT", () => { chrome.kill(); process.exit(130); });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -73,8 +81,15 @@ const openSite = async () => {
   await sleep(3000); // Flutter's first frame + LocalNotifications.init
   return { targetId, s };
 };
-const show = (s, body, deepLink) => evaluate(s,
-  `medsPush.show('MEDS click test', ${JSON.stringify(body)}, ${JSON.stringify(deepLink)}, ${JSON.stringify(deepLink)})`);
+// The app's own show, then the same notification again with requireInteraction:
+// Chrome's popups otherwise vanish after ~8 s with nowhere to find them.
+const show = (s, body, deepLink) => evaluate(s, `(async () => {
+  const tag = ${JSON.stringify(deepLink)};
+  await medsPush.show('MEDS click test', ${JSON.stringify(body)}, tag, tag);
+  const r = await navigator.serviceWorker.getRegistration(new URL('push/', document.baseURI).href);
+  const [n] = await r.getNotifications({ tag });
+  await r.showNotification(n.title, { body: n.body, icon: n.icon, tag, data: n.data, requireInteraction: true });
+})()`);
 
 const results = {};
 try {
@@ -84,7 +99,7 @@ try {
   const open = await openSite();
   await show(open.s, "Click me: the site is open", "meds://session/click-test-open");
   console.log("\n>>> CLICK the 'MEDS click test' notification (site open). Waiting 300 s...");
-  console.log("    (Gone from the corner? Windows keeps it in the notification panel: click the clock.)");
+  console.log("    (It is Chrome's own popup, bottom right of the screen. Click its text, not the X.)");
   await waitFor("Session Details on the open site", async () => (await screenText(open.s)).includes("Session Details"), 300);
   results.siteOpen = "PASS: the click opened Session Details on the open site";
   console.log(results.siteOpen);

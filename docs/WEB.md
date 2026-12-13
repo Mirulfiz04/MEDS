@@ -188,8 +188,10 @@ a "MEDS click test" notification and waits. Click it; then click the second
 one, which it shows after closing the site's tab. Each click must land on
 Session Details: the first in the open site, the second by reopening the site
 on `?deeplink=`. It prints PASS or FAIL for each and exits 0 only if both
-pass. On Windows a notification that has left the corner is in the
-notification panel (click the clock).
+pass. The notifications are Chrome's own popups at the bottom right of the
+screen, not Windows ones (a Windows notification's click goes to your normal
+Chrome profile, never to the test's), and they stay until clicked. Click the
+text, not the X. Being signed out is fine.
 
 ## Notes
 
