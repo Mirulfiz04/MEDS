@@ -24,7 +24,6 @@ class LocalNotifications {
       'Session, AI insight and wellbeing-trend notifications.';
 
   static bool _initialized = false;
-  static void Function(String? deepLink)? _onSelect; // website clicks
 
   /// Initializes the plugin. [onSelect] is called with the tapped
   /// notification's deep-link payload when the app is in the foreground or
@@ -36,8 +35,8 @@ class LocalNotifications {
     // The plugin has no web version: the website uses the browser's own
     // notifications (BrowserNotifications) instead.
     if (kIsWeb) {
-      _onSelect = onSelect;
       _initialized = BrowserNotifications.supported;
+      BrowserNotifications.onOpen((link) => onSelect?.call(link));
       return;
     }
     const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
@@ -101,11 +100,12 @@ class LocalNotifications {
   static Future<void> show(AppNotification n) async {
     if (!_initialized) return;
     if (kIsWeb) {
-      BrowserNotifications.show(
+      // Tagged with its id, so a server push of the same row replaces it.
+      await BrowserNotifications.show(
         title: n.title,
         body: n.message,
         tag: n.notificationId,
-        onClick: () => _onSelect?.call(n.deepLink),
+        deepLink: n.deepLink,
       );
       return;
     }
@@ -131,7 +131,8 @@ class LocalNotifications {
   /// If the app was launched by tapping a notification (terminated state),
   /// returns its deep-link payload so main can route after the first frame.
   static Future<String?> launchDeepLink() async {
-    if (kIsWeb) return null; // a click on the website routes in show()
+    // Website: a notification clicked with the site closed opens it on this.
+    if (kIsWeb) return Uri.base.queryParameters['deeplink'];
     try {
       final details = await _plugin.getNotificationAppLaunchDetails();
       if (details?.didNotificationLaunchApp ?? false) {

@@ -3,10 +3,15 @@ class BrowserNotifications {
   static bool get supported => false;
   static String get permission => 'denied';
   static Future<String> requestPermission() async => 'denied';
-  static void show({
+  static Future<void> show({
     required String title,
     required String body,
     required String tag,
-    void Function()? onClick,
-  }) {}
+    String? deepLink,
+  }) async {}
+  static void onOpen(void Function(String deepLink) handler) {}
+  static Future<Map<String, dynamic>?> subscribe(
+          String publicKey, String userId) async =>
+      null;
+  static Future<String?> unsubscribe() async => null;
 }

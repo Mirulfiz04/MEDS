@@ -10,10 +10,10 @@ people can try MEDS from a link on a laptop or iPhone.
 | Works in the browser | Android app only |
 |---|---|
 | Sign up, sign in, forgot password | ESP32 sensor over Wi-Fi |
-| **Live session with webcam emotion detection** | OS notifications once the site is closed (no server push) |
+| **Live session with webcam emotion detection** | |
 | **Voice check-in ("Are you OK?")** with the microphone | |
 | **ESP32 heart-rate sensor over Bluetooth** (Chrome or Edge) | |
-| **OS notifications while the site is open** (allowed in Notification settings) | |
+| **OS notifications** (allowed in Notification settings), and with the site closed for ones from your other devices once server push is set up | |
 | Home, History, Insights, session details and charts | |
 | AI summaries and insights (via the `ai-proxy` function) | |
 | Profile, edit profile, profile picture upload | |
@@ -72,6 +72,37 @@ hidden ("Android-only for now").
 3. Push to `main` (or run the **Web (GitHub Pages)** workflow by hand from the
    **Actions** tab). The first deploy takes ~5 minutes.
 
+### Server push (optional)
+
+Lets a browser show the account's notifications from its other devices (a
+session finished in the Android app, its AI insight, the weekly trend) while
+the website is closed. Only those four types are pushed: sensor and camera
+alerts stay on the device running the session. Until all four steps are done,
+nothing is pushed and the website works as before.
+
+1. **Table:** run `supabase_setup_web_push.sql` in the Supabase **SQL Editor**.
+2. **Keys:** make a VAPID key pair and store it as function secrets (the
+   private key never goes in the repo):
+
+   ```
+   npx web-push generate-vapid-keys
+   supabase secrets set --project-ref vcgbfnuopsiraxhgwtgb VAPID_PUBLIC_KEY=<public> VAPID_PRIVATE_KEY=<private>
+   ```
+
+   Optional: `VAPID_SUBJECT` (a `mailto:` or `https:` contact for the push
+   services; defaults to the website's URL).
+3. **Function:** merge to `main`; CI deploys `supabase/functions/web-push`
+   with the others.
+4. **Webhook:** Supabase dashboard → **Database → Webhooks → Create a new
+   hook**: table `notifications`, event **Insert**, type **Supabase Edge
+   Functions**, function `web-push`, method POST, and **Add auth header with
+   service key** (the function only accepts the service-role key).
+
+Each browser subscribes when the user taps **Allow** in Notification
+settings, and again on each sign-in once allowed. Signing out removes that
+browser's subscription; **Sign out everywhere** and deleting the account
+remove all of them.
+
 ## How it works
 
 - Workflow: `.github/workflows/web.yml` builds with
@@ -97,12 +128,18 @@ hidden ("Android-only for now").
     the same Dart code as the app. The runtime gets this model's first run
     after loading wrong (all zeros), so the JS spends one run on silence first.
 - Runtime guards (`kIsWeb`): no camera list at startup (Session Readiness
-  asks for it instead), OS notifications through the browser's Notification
-  API instead of the local-notification plugin (`browser_notifications_web.dart`,
-  called from `LocalNotifications`; no permission prompt at startup, the
-  **Allow** button in Notification settings asks; a click focuses the tab and
-  opens the notification's deep link; Chrome on Android shows none, as it only
-  allows them from a service worker), sensor setup hidden in
+  asks for it instead), OS notifications through a service worker instead
+  of the local-notification plugin (`web/push/sw.js`, registered by
+  `web/meds_push.js` in its own `push/` scope so it never touches Flutter's;
+  called from `LocalNotifications` via `browser_notifications_web.dart`). No
+  permission prompt at startup: the **Allow** button in Notification settings
+  asks. Notifications are tagged with their row id, so a server push of a row
+  the open site already showed replaces it instead of showing twice. A click
+  focuses the site and opens the deep link, or opens the site on
+  `?deeplink=…` (`LocalNotifications.launchDeepLink`). Server push:
+  `WebPush` saves the browser's subscription in `push_subscriptions`; the
+  `web-push` function, called by the database webhook, sends to the user's
+  browsers and deletes the ones the push service reports gone. Sensor setup hidden in
   Settings (the website always uses Bluetooth: `createSensorService` returns
   `BleSensorService` on web). A browser only opens the device picker straight
   after a tap, so on web `BleSensorService.fetchReading` never connects by

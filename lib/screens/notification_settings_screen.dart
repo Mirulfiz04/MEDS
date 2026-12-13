@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../services/browser_notifications.dart';
 import '../services/notification_prefs.dart';
+import '../services/web_push.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ui_kit.dart';
 
@@ -142,16 +143,17 @@ class _BrowserPermissionCardState extends State<_BrowserPermissionCard> {
   Future<void> _ask() async {
     final p = await BrowserNotifications.requestPermission();
     if (mounted) setState(() => _permission = p);
+    if (p == 'granted') await WebPush.enable();
   }
 
   @override
   Widget build(BuildContext context) {
     final subtitle = switch (_permission) {
-      'granted' => 'On. They show while MEDS is open in a browser tab.',
+      'granted' => 'On for this browser.',
       'denied' => 'Blocked. Allow notifications for this site in your '
           "browser's site settings, then reload the page.",
-      _ => 'Get these notifications from your computer even when MEDS is in '
-          'a background tab.',
+      _ => 'Get these notifications on this computer, including ones from '
+          'your phone while this site is closed.',
     };
     return AppCard(
       padding: const EdgeInsets.symmetric(vertical: 4),
