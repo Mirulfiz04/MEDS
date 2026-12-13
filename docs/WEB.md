@@ -10,9 +10,10 @@ people can try MEDS from a link on a laptop or iPhone.
 | Works in the browser | Android app only |
 |---|---|
 | Sign up, sign in, forgot password | ESP32 sensor over Wi-Fi |
-| **Live session with webcam emotion detection** | OS notifications (in-app notifications still show) |
+| **Live session with webcam emotion detection** | OS notifications once the site is closed (no server push) |
 | **Voice check-in ("Are you OK?")** with the microphone | |
 | **ESP32 heart-rate sensor over Bluetooth** (Chrome or Edge) | |
+| **OS notifications while the site is open** (allowed in Notification settings) | |
 | Home, History, Insights, session details and charts | |
 | AI summaries and insights (via the `ai-proxy` function) | |
 | Profile, edit profile, profile picture upload | |
@@ -96,7 +97,12 @@ hidden ("Android-only for now").
     the same Dart code as the app. The runtime gets this model's first run
     after loading wrong (all zeros), so the JS spends one run on silence first.
 - Runtime guards (`kIsWeb`): no camera list at startup (Session Readiness
-  asks for it instead), no local-notification plugin, sensor setup hidden in
+  asks for it instead), OS notifications through the browser's Notification
+  API instead of the local-notification plugin (`browser_notifications_web.dart`,
+  called from `LocalNotifications`; no permission prompt at startup, the
+  **Allow** button in Notification settings asks; a click focuses the tab and
+  opens the notification's deep link; Chrome on Android shows none, as it only
+  allows them from a service worker), sensor setup hidden in
   Settings (the website always uses Bluetooth: `createSensorService` returns
   `BleSensorService` on web). A browser only opens the device picker straight
   after a tap, so on web `BleSensorService.fetchReading` never connects by

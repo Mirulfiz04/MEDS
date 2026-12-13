@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import '../models/app_notification.dart';
+import 'browser_notifications.dart';
 
 /// The ONLY file that imports `flutter_local_notifications`. Everything else
 /// talks to OS notifications through [NotificationService.push] (a [PushFn]),
@@ -23,6 +24,7 @@ class LocalNotifications {
       'Session, AI insight and wellbeing-trend notifications.';
 
   static bool _initialized = false;
+  static void Function(String? deepLink)? _onSelect; // website clicks
 
   /// Initializes the plugin. [onSelect] is called with the tapped
   /// notification's deep-link payload when the app is in the foreground or
@@ -30,8 +32,14 @@ class LocalNotifications {
   static Future<void> init({
     void Function(String? deepLink)? onSelect,
   }) async {
-    // No web implementation in this plugin; in-app notifications still work.
-    if (_initialized || kIsWeb) return;
+    if (_initialized) return;
+    // The plugin has no web version: the website uses the browser's own
+    // notifications (BrowserNotifications) instead.
+    if (kIsWeb) {
+      _onSelect = onSelect;
+      _initialized = BrowserNotifications.supported;
+      return;
+    }
     const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
     const iosInit = DarwinInitializationSettings(
       requestAlertPermission: false,
@@ -66,6 +74,9 @@ class LocalNotifications {
   /// granted (or not required). Denials are handled gracefully by callers —
   /// in-app notifications still work without OS permission.
   static Future<bool> requestPermission() async {
+    // Website: no prompt at startup (browsers block prompts that don't come
+    // from a tap); Notification settings has the Allow button.
+    if (kIsWeb) return BrowserNotifications.permission == 'granted';
     try {
       final android = _plugin.resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin>();
@@ -89,6 +100,15 @@ class LocalNotifications {
   /// Shows an OS notification for [n], carrying its deep link as the payload.
   static Future<void> show(AppNotification n) async {
     if (!_initialized) return;
+    if (kIsWeb) {
+      BrowserNotifications.show(
+        title: n.title,
+        body: n.message,
+        tag: n.notificationId,
+        onClick: () => _onSelect?.call(n.deepLink),
+      );
+      return;
+    }
     const details = NotificationDetails(
       android: AndroidNotificationDetails(
         _channelId,
@@ -111,6 +131,7 @@ class LocalNotifications {
   /// If the app was launched by tapping a notification (terminated state),
   /// returns its deep-link payload so main can route after the first frame.
   static Future<String?> launchDeepLink() async {
+    if (kIsWeb) return null; // a click on the website routes in show()
     try {
       final details = await _plugin.getNotificationAppLaunchDetails();
       if (details?.didNotificationLaunchApp ?? false) {

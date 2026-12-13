@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
+import '../services/browser_notifications.dart';
 import '../services/notification_prefs.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ui_kit.dart';
@@ -19,6 +21,10 @@ class NotificationSettingsScreen extends StatelessWidget {
         builder: (context, _) => ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            if (kIsWeb && BrowserNotifications.supported) ...[
+              const _BrowserPermissionCard(),
+              const SizedBox(height: 14),
+            ],
             AppCard(
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: Column(
@@ -117,6 +123,46 @@ class NotificationSettingsScreen extends StatelessWidget {
           style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14.5)),
       subtitle: Text(subtitle,
           style: TextStyle(fontSize: 12, color: MedsColors.mutedOf(context))),
+    );
+  }
+}
+
+/// Website only: the browser must be asked from a tap before MEDS can show
+/// OS notifications (the app asks at startup instead).
+class _BrowserPermissionCard extends StatefulWidget {
+  const _BrowserPermissionCard();
+
+  @override
+  State<_BrowserPermissionCard> createState() => _BrowserPermissionCardState();
+}
+
+class _BrowserPermissionCardState extends State<_BrowserPermissionCard> {
+  String _permission = BrowserNotifications.permission;
+
+  Future<void> _ask() async {
+    final p = await BrowserNotifications.requestPermission();
+    if (mounted) setState(() => _permission = p);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final subtitle = switch (_permission) {
+      'granted' => 'On. They show while MEDS is open in a browser tab.',
+      'denied' => 'Blocked. Allow notifications for this site in your '
+          "browser's site settings, then reload the page.",
+      _ => 'Get these notifications from your computer even when MEDS is in '
+          'a background tab.',
+    };
+    return AppCard(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: ListTile(
+        leading: const Icon(Icons.notifications_active_outlined),
+        title: const Text('Browser notifications'),
+        subtitle: Text(subtitle),
+        trailing: _permission == 'default'
+            ? FilledButton(onPressed: _ask, child: const Text('Allow'))
+            : null,
+      ),
     );
   }
 }
