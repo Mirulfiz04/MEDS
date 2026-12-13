@@ -19,21 +19,13 @@ await db.exec(`
   create function auth.uid() returns uuid language sql stable as
     $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
   create schema storage;
-  create table storage.buckets (id text primary key, name text, public boolean);
+  create table storage.buckets (id text primary key, name text, public boolean,
+    file_size_limit bigint, allowed_mime_types text[]);
   create table storage.objects (id uuid primary key default gen_random_uuid(),
     bucket_id text, name text);
   alter table storage.objects enable row level security;
   create function storage.foldername(name text) returns text[] language sql
     immutable as $$ select string_to_array(name, '/') $$;
-  -- emotion_readings predates the setup files (see the schema dump)
-  create table public.emotion_readings (id bigserial primary key,
-    created_at timestamptz default now(), emotion text not null,
-    confidence real not null, hr int default 0, spo2 int default 0,
-    sensor_quality text default 'WAITING');
-  -- policies made by hand in the dashboard; hardening must remove them
-  create policy "allow_all" on public.emotion_readings using (true) with check (true);
-  create policy "Allow public insert emotion readings" on public.emotion_readings for insert with check (true);
-  create policy "Allow public read emotion readings" on public.emotion_readings for select using (true);
   -- Supabase's default grants
   grant usage on schema public, auth, storage to anon, authenticated;
   grant all on all tables in schema public, storage to anon, authenticated;
@@ -42,20 +34,45 @@ await db.exec(`
   alter default privileges in schema public grant all on sequences to anon, authenticated;
 `);
 
+const handMade = `
+  -- policies made by hand in the dashboard; hardening must remove them
+  create policy "allow_all" on public.emotion_readings using (true) with check (true);
+  create policy "Allow public insert emotion readings" on public.emotion_readings for insert with check (true);
+  create policy "Allow public read emotion readings" on public.emotion_readings for select using (true);
+`;
+
 const files = [
-  "supabase_setup.sql", "supabase_setup_sessions.sql", "supabase_setup_admin.sql",
+  "supabase_setup.sql", "supabase_setup_emotion_readings.sql",
+  "supabase_setup_sessions.sql", "supabase_setup_admin.sql",
   "supabase_setup_user_analytics.sql", "supabase_setup_notifications.sql",
   "supabase_setup_session_summary.sql", "supabase_setup_session_review.sql",
   "supabase_setup_profile_extras.sql", "supabase_setup_registration_fields.sql",
   "supabase_setup_admin_user_mgmt.sql",
   "supabase_setup_hardening.sql", "supabase_setup_hardening.sql", // re-run safe?
+  "supabase_setup_review_fixes.sql", "supabase_setup_review_fixes.sql",
   "supabase_setup_session_times.sql",
+  "supabase_setup_session_modules.sql",
 ];
 for (const f of files) {
-  try { await db.exec(readFileSync(`${APP}/${f}`, "utf8")); }
+  try { await db.exec(readFileSync(`${APP}/${f}`, "utf8"));
+    if (f === "supabase_setup_emotion_readings.sql") await db.exec(handMade); }
   catch (e) { console.error(`FAILED in ${f}:`, e.message); process.exit(1); }
 }
 console.log("ok  all setup files + hardening (twice) ran");
+
+// supabase/migrations/ must be the same SQL, in the same order, as the files above.
+import { readdirSync } from "node:fs";
+{
+  const norm = (t) => t.replace(/\r\n/g, "\n");
+  const unique = [...new Set(files)];
+  const mig = readdirSync(`${APP}/supabase/migrations`).sort();
+  assert.equal(mig.length, unique.length, "migrations count matches setup files");
+  unique.forEach((f, i) => assert.equal(
+    norm(readFileSync(`${APP}/supabase/migrations/${mig[i]}`, "utf8")),
+    norm(readFileSync(`${APP}/${f}`, "utf8")),
+    `migration ${mig[i]} differs from ${f}`));
+  console.log("ok  supabase/migrations matches the setup files, in order");
+}
 
 const A = "00000000-0000-0000-0000-00000000000a"; // normal user
 const B = "00000000-0000-0000-0000-00000000000b"; // admin
@@ -227,5 +244,66 @@ check(await take(A, "email", 10) === false, "blocked user gets no email or AI al
 await db.exec(`update public.profiles set status = 'blocked' where id = '${B}'`);
 n = (await as(B, `select count(*)::int c from public.profiles`)).rows[0].c;
 check(n === 1, "blocked admin sees only own profile");
+
+// the checks below need both test users active again
+await db.exec(`update public.profiles set status = 'active' where id in ('${A}', '${B}')`);
+
+// --- 7. review fixes (supabase_setup_review_fixes.sql) -----------------------
+await as(A, `update public.profiles set email = 'b@x.io' where id = $1`, [A]);
+p = await one(`select email from public.profiles where id = '${A}'`);
+check(p.email === "a@x.io", "user cannot change profile email to someone else's");
+
+await as(B, `insert into storage.objects (bucket_id, name) values ('avatars', '${B}/avatar.png')`);
+n = (await as(A, `select count(*)::int c from storage.objects where bucket_id = 'avatars'`)).rows[0].c;
+check(n === 1, "user lists only own avatar folder");
+await db.exec(`set role anon`);
+n = (await db.query(`select count(*)::int c from storage.objects`)).rows[0].c;
+await db.exec(`reset role`);
+check(n === 0, "signed-out callers cannot list the avatars bucket");
+
+const bkt = await one(`select file_size_limit, allowed_mime_types from storage.buckets where id = 'avatars'`);
+check(Number(bkt.file_size_limit) === 2097152 && bkt.allowed_mime_types.includes("image/jpeg") && !bkt.allowed_mime_types.includes("text/html"),
+  "avatars bucket has a size limit and only allows images");
+
+await rejects(A, `insert into public.emotion_readings (emotion, confidence, user_id) values ('x', 150, '${A}')`,
+  "confidence above 100 is rejected");
+await rejects(A, `insert into public.emotion_readings (emotion, confidence, user_id, sensor_source) values ('x', 50, '${A}', 'toaster')`,
+  "unknown sensor_source is rejected");
+await as(A, `insert into public.emotion_readings (emotion, confidence, hr, spo2, user_id, sensor_source) values ('calm', 50, 72, null, $1, 'ble_hr')`, [A]);
+console.log("ok  smartwatch reading (spo2 null, source ble_hr) saves");
+
+await db.exec(`set role anon`);
+await assert.rejects(() => db.query(`select public.delete_my_account()`));
+await db.exec(`reset role`);
+console.log("ok  signed-out callers cannot use delete_my_account");
+await as(A, `select public.delete_my_account()`);
+const left = await one(`select
+  (select count(*) from auth.users where id = '${A}')::int u,
+  (select count(*) from public.profiles where id = '${A}')::int p,
+  (select count(*) from public.detection_sessions where user_id = '${A}')::int s,
+  (select count(*) from public.emotion_readings where user_id = '${A}')::int r,
+  (select count(*) from public.rate_limit_events where user_id = '${A}')::int l`);
+check(Object.values(left).every((v) => v === 0), "delete_my_account removes login, profile, sessions, readings, limits");
+n = (await db.query(`select count(*)::int c from auth.users where id = '${B}'`)).rows[0].c;
+check(n === 1, "delete_my_account leaves other users alone");
+
+// --- 8. re-running hardening after the fixes must not undo them --------------
+// (AI_SETUP.md tells people to run supabase_setup_hardening.sql; it says safe to re-run.)
+const D = "00000000-0000-0000-0000-00000000000d";
+await db.exec(`insert into auth.users (id, email, raw_user_meta_data) values ('${D}','d@x.io','{}')`);
+await db.exec(readFileSync(`${APP}/supabase_setup_hardening.sql`, "utf8"));
+await as(D, `update public.profiles set email = 'b@x.io' where id = $1`, [D]);
+p = await one(`select email from public.profiles where id = '${D}'`);
+check(p.email === "d@x.io", "re-running hardening keeps the profile email lock");
+n = (await as(D, `select count(*)::int c from storage.objects where bucket_id = 'avatars'`)).rows[0].c;
+check(n === 0, "re-running hardening keeps avatar listing limited to own folder");
+
+await db.exec(`alter table public.emotion_readings drop constraint emotion_readings_user_id_fkey;
+  alter table public.emotion_readings add constraint other_name
+    foreign key (user_id) references auth.users(id) on delete set null;`);
+await db.exec(readFileSync(`${APP}/supabase_setup_review_fixes.sql`, "utf8"));
+const fks = (await db.query(`select confdeltype from pg_constraint where contype = 'f'
+  and conrelid = 'public.emotion_readings'::regclass and confrelid = 'auth.users'::regclass`)).rows;
+check(fks.length === 1 && fks[0].confdeltype === "c", "readings keep one cascading user key, whatever its old name");
 
 console.log("\nALL CHECKS PASSED");
