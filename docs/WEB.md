@@ -104,7 +104,8 @@ hidden ("Android-only for now").
   Connection** and **Check Again**. The web plugin doesn't report a link the
   ESP32 dropped, so on web a connection with no frame for 5 s counts as gone
   and the next of those taps reconnects. If the link drops during a live
-  session, the heart rate shows as disconnected until the next session.
+  session, the "Heart-rate sensor disconnected" banner's **Retry Connection**
+  button reconnects the same way (`LiveSessionController.retrySensor`).
   `lib/widgets/mobile_only_screen.dart` shows when there is no usable webcam. The rail
   is `MainShell._railLayout` in `lib/main.dart`.
 - The "Get the Android app" button opens

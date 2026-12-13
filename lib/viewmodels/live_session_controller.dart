@@ -11,6 +11,7 @@ import '../models/multimodal_result.dart';
 import '../models/sensor_reading.dart';
 import '../models/session_aggregates.dart';
 import '../models/session_summary.dart';
+import '../services/ble_sensor_service.dart';
 import '../services/body_cues.dart';
 import '../services/emotion_classifier.dart';
 import '../services/emotion_fusion.dart';
@@ -291,7 +292,17 @@ class LiveSessionController extends ChangeNotifier {
     }
   }
 
-  Future<void> retrySensor() => _fetchSensor();
+  /// The alert banner's Retry Connection button.
+  Future<void> retrySensor() async {
+    // Website: the polls never reconnect, because the browser's device picker
+    // may only open from a tap like this one.
+    if (kIsWeb) {
+      try {
+        await BleSensorService.instance.connect();
+      } catch (_) {/* picker closed / not found: stays disconnected */}
+    }
+    await _fetchSensor();
+  }
 
   // A slow sensor can take longer than the 1 s poll: never overlap requests.
   bool _fetching = false;
