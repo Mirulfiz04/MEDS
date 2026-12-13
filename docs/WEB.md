@@ -173,6 +173,24 @@ python -m http.server 8765 --directory site
 
 For quick development, `flutter run -d chrome` also works (no base href needed).
 
+### Notification click test
+
+Browsers give automation no way to click an OS notification, so this test
+needs a person:
+
+```bash
+flutter build web
+node tool/notification_click_test.mjs
+```
+
+It opens a separate Chrome (its own throwaway profile) on `build/web`, shows
+a "MEDS click test" notification and waits. Click it; then click the second
+one, which it shows after closing the site's tab. Each click must land on
+Session Details: the first in the open site, the second by reopening the site
+on `?deeplink=`. It prints PASS or FAIL for each and exits 0 only if both
+pass. On Windows a notification that has left the corner is in the
+notification panel (click the clock).
+
 ## Notes
 
 - The web uses the same Supabase project and accounts as the app; data is
