@@ -20,8 +20,8 @@ class _ValidSession {
 ///   • session status == 'completed'
 ///   • facial readings counted only when confidence >= [minConfidence]
 ///   • HR readings counted only when hr > 0 and sensor quality is acceptable
-///   • a session is valid only with >= 3 confident facial readings AND >= 1
-///     valid HR reading
+///   • a session is valid with >= 3 confident facial readings; heart rate is
+///     optional (#90), and BPM figures use only the sessions that have it
 class InsightsCalculator {
   static const double minConfidence = 40;
   static const Set<String> acceptableQuality = {'GOOD', 'HOLDING HR'};
@@ -58,7 +58,7 @@ class InsightsCalculator {
             .where((r) => r.hr > 0 && acceptableQuality.contains(r.sensorQuality))
             .map((r) => r.hr)
             .toList();
-        if (facial.length < 3 || hr.isEmpty) continue;
+        if (facial.length < 3) continue;
         final stressFrac =
             facial.where((r) => _stressful.contains(r.emotion)).length /
                 facial.length;
@@ -67,7 +67,7 @@ class InsightsCalculator {
           facial,
           hr,
           1 + stressFrac * 4,
-          hr.reduce((a, b) => a + b) / hr.length,
+          hr.isEmpty ? 0 : hr.reduce((a, b) => a + b) / hr.length,
         ));
       }
       return out;
@@ -169,9 +169,10 @@ class InsightsCalculator {
 
     return order.map((k) {
       final xs = buckets[k]!;
+      final bpm = _avgBpm(xs);
       return TrendPoint(
         label: label(xs.first),
-        bpm: _avgBpm(xs),
+        bpm: bpm > 0 ? bpm : null,
         stress: _avgStress(xs),
       );
     }).toList();
