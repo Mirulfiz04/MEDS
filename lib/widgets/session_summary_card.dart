@@ -72,7 +72,7 @@ class SessionSummaryCard extends StatelessWidget {
                           letterSpacing: 1)),
                   Text(st.label,
                       style: TextStyle(
-                          color: st.color,
+                          color: MedsColors.textOf(context, st.color),
                           fontWeight: FontWeight.bold,
                           fontSize: 18)),
                 ],

@@ -618,7 +618,7 @@ class _LiveSessionScreenState extends State<LiveSessionScreen>
                   '${_c.unsavedCount} reading(s) not saved. Check your '
                   'connection.',
                   style:
-                      const TextStyle(color: MedsColors.red, fontSize: 12)),
+                      TextStyle(color: MedsColors.textOf(context, MedsColors.red), fontSize: 12)),
             ),
         ],
       ),

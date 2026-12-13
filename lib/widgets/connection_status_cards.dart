@@ -77,7 +77,7 @@ class ConnectionStatusCards extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                  color: s.color, fontWeight: FontWeight.w600, fontSize: 13)),
+                  color: MedsColors.textOf(context, s.color), fontWeight: FontWeight.w600, fontSize: 13)),
         ],
       ),
     );

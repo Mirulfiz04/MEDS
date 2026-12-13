@@ -531,7 +531,7 @@ class _SectionRow extends StatelessWidget {
         TextButton(
           onPressed: onTap,
           style: TextButton.styleFrom(
-            foregroundColor: _accent,
+            foregroundColor: Theme.of(context).colorScheme.primary,
             padding: EdgeInsets.zero,
             minimumSize: const Size(0, 0),
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -692,7 +692,7 @@ class _StatusCard extends StatelessWidget {
               onPressed: onStart,
               style: FilledButton.styleFrom(
                 backgroundColor: Colors.white,
-                foregroundColor: _accent,
+                foregroundColor: Theme.of(context).colorScheme.primary,
                 padding: const EdgeInsets.symmetric(vertical: 14),
               ),
               icon: const Icon(Icons.play_circle_fill),
@@ -1043,7 +1043,7 @@ class _RecentSessionCard extends StatelessWidget {
               OutlinedButton(
                 onPressed: onViewSummary,
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: _accent,
+                  foregroundColor: Theme.of(context).colorScheme.primary,
                   side: BorderSide(color: _accent.withValues(alpha: 0.4)),
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   visualDensity: VisualDensity.compact,

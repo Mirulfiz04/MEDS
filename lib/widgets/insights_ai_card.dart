@@ -142,7 +142,7 @@ class _InsightsAiCardState extends State<InsightsAiCard> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(_error ?? 'Could not generate an insight.',
-                style: const TextStyle(color: MedsColors.red, fontSize: 13)),
+                style: TextStyle(color: MedsColors.textOf(context, MedsColors.red), fontSize: 13)),
             const SizedBox(height: 10),
             Align(
               alignment: Alignment.centerLeft,
@@ -170,7 +170,7 @@ class _InsightsAiCardState extends State<InsightsAiCard> {
                   TextButton.icon(
                     onPressed: _viewFull,
                     style: TextButton.styleFrom(
-                        foregroundColor: _accent, padding: EdgeInsets.zero),
+                        foregroundColor: Theme.of(context).colorScheme.primary, padding: EdgeInsets.zero),
                     icon: const Icon(Icons.open_in_full, size: 15),
                     label: const Text('View Full Insight'),
                   ),

@@ -164,22 +164,26 @@ class Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tint = color.withValues(alpha: 0.15);
+    // Bright green or amber on its own pale tint is ~1.6:1; darken it (#66).
+    final fg = MedsColors.readableOn(
+        Color.alphaBlend(tint, Theme.of(context).colorScheme.surface), color);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
+        color: tint,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 13, color: color),
+            Icon(icon, size: 13, color: fg),
             const SizedBox(width: 4),
           ],
           Text(text,
               style: TextStyle(
-                  color: color, fontWeight: FontWeight.bold, fontSize: 12)),
+                  color: fg, fontWeight: FontWeight.bold, fontSize: 12)),
         ],
       ),
     );

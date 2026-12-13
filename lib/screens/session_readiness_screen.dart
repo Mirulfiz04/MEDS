@@ -236,7 +236,7 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
                 OutlinedButton.icon(
                   onPressed: _c.runChecks,
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: _accent,
+                    foregroundColor: Theme.of(context).colorScheme.primary,
                     side: BorderSide(color: _accent.withValues(alpha: 0.5)),
                     padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
@@ -721,11 +721,11 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
             ],
             if (s.baselineStatus == BaselineStatus.failed) ...[
               const SizedBox(height: 10),
-              const Text(
+              Text(
                 'Couldn\'t capture a baseline this time — this is optional and '
                 'won\'t block you. For a baseline, keep your finger still on the '
                 'sensor and tap Measure Again.',
-                style: TextStyle(fontSize: 12, color: MedsColors.amber),
+                style: TextStyle(fontSize: 12, color: MedsColors.textOf(context, MedsColors.amber)),
               ),
             ],
             if (s.baselineNotCalm || s.baselineLooksElevated) ...[

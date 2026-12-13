@@ -266,7 +266,7 @@ class _EmailExportSheetState extends State<_EmailExportSheet> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(_error!,
-                          style: const TextStyle(color: MedsColors.red)),
+                          style: TextStyle(color: MedsColors.textOf(context, MedsColors.red))),
                     ),
                   ]),
                 ),

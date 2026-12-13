@@ -37,8 +37,8 @@ class HeartRateChart extends StatelessWidget {
                 const TextSpan(text: 'Average '),
                 TextSpan(
                     text: '${analytics.avgBpm} BPM',
-                    style: const TextStyle(
-                        color: _accent, fontWeight: FontWeight.w600)),
+                    style: TextStyle(
+                        color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w600)),
                 const TextSpan(text: '  ·  Max '),
                 TextSpan(
                     text: '${analytics.maxBpm} BPM',
