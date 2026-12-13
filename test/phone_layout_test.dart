@@ -3,6 +3,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:meds_flutter_no_python/models/detection_session.dart';
+import 'package:meds_flutter_no_python/screens/home_screen.dart';
 import 'package:meds_flutter_no_python/theme/app_theme.dart';
 import 'package:meds_flutter_no_python/widgets/insights_empty_state.dart';
 import 'package:meds_flutter_no_python/widgets/session_summary_card.dart';
@@ -36,7 +37,7 @@ List<String> _cutText(WidgetTester tester) => tester.allRenderObjects
     .toList();
 
 void main() {
-  for (final scale in [1.0, 1.3]) {
+  for (final scale in [1.0, 1.25, 1.3]) {
     testWidgets('Insights empty state fits a phone at ${scale}x text (#82)',
         (tester) async {
       await _pump(
@@ -77,6 +78,29 @@ void main() {
       expect(find.byType(FittedBox), findsNothing);
       for (final t in ['15 Nov 2026', '10:40:41 AM', '10:52:46 AM']) {
         expect(find.text(t), findsOneWidget);
+      }
+    });
+
+    testWidgets('Home overview values are not cut off at ${scale}x (#82)',
+        (tester) async {
+      // avgStress 2.5 reads 'Moderate', the longest level ("Moder..." on the Mi 11).
+      await _pump(
+          tester,
+          const OverviewGrid(
+              sessions: 22, avgHr: 72, topEmotion: 'Surprise', avgStress: 2.5),
+          scale);
+      expect(tester.takeException(), isNull);
+      // Values only: the test font's square glyphs make labels wider than on a
+      // phone, and the same rule can't bound the shrunk size (~16 px on the Mi 11).
+      final cut = _cutText(tester);
+      for (final t in ['Moderate', 'Surprise', '72']) {
+        expect(cut.where((c) => c.contains(t)), isEmpty, reason: t);
+        expect(
+            find.ancestor(
+                of: find.textContaining(t, findRichText: true),
+                matching: find.byType(FittedBox)),
+            findsOneWidget,
+            reason: t);
       }
     });
   }
