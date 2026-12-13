@@ -205,12 +205,10 @@ class LiveSessionController extends ChangeNotifier {
         await _initCamera();
         if (!_disposed) alerts.setCameraReady();
       } catch (e) {
-        final code = e is CameraException ? e.code.toLowerCase() : '';
-        if (code.contains('access') ||
-            code.contains('permission') ||
-            code.contains('denied')) {
-          alerts.setCameraPermissionRequired();
-        }
+        // Any failure, not just a denied permission, must show on screen;
+        // the banner's button retries like retryCamera() does.
+        debugPrint('⚠️ Camera not started: $e');
+        if (!_disposed) alerts.setCameraPermissionRequired();
       }
     }
     if (_disposed) return;
