@@ -101,8 +101,10 @@ hidden ("Android-only for now").
   `BleSensorService` on web). A browser only opens the device picker straight
   after a tap, so on web `BleSensorService.fetchReading` never connects by
   itself; Session Readiness connects from the sensor switch, **Retry
-  Connection** and **Check Again**. If the link drops during a live session,
-  the heart rate shows as disconnected until the next session.
+  Connection** and **Check Again**. The web plugin doesn't report a link the
+  ESP32 dropped, so on web a connection with no frame for 5 s counts as gone
+  and the next of those taps reconnects. If the link drops during a live
+  session, the heart rate shows as disconnected until the next session.
   `lib/widgets/mobile_only_screen.dart` shows when there is no usable webcam. The rail
   is `MainShell._railLayout` in `lib/main.dart`.
 - The "Get the Android app" button opens

@@ -88,7 +88,7 @@ class BleSensorService implements SensorService {
     if (!isConnected) {
       // In a browser connect() opens the device picker, so it must only run
       // from a tap (Session Readiness calls it), never from a polling loop.
-      if (kIsWeb) throw StateError('BLE: sensor not connected');
+      if (kIsWeb) throw Exception('BLE: sensor not connected');
       await connect();
     }
 
@@ -110,12 +110,17 @@ class BleSensorService implements SensorService {
   /// Scans for [deviceName], connects, and subscribes to the data
   /// characteristic. Concurrent callers share a single in-flight attempt.
   Future<void> connect() {
-    if (isConnected) return Future.value();
+    // The web plugin never reports a link the ESP32 dropped, so on web a
+    // connection with no frame for [_staleAfter] counts as gone.
+    final stale = _latestAt == null ||
+        DateTime.now().difference(_latestAt!) > _staleAfter;
+    if (isConnected && !(kIsWeb && stale)) return Future.value();
     return _connecting ??=
         _doConnect().whenComplete(() => _connecting = null);
   }
 
   Future<void> _doConnect() async {
+    if (kIsWeb && _device != null) await disconnect(); // see connect()
     if (!await FlutterBluePlus.isSupported) {
       throw Exception('Bluetooth is not available on this device '
           '(BLE does not work on the emulator).');
