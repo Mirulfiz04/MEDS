@@ -5,6 +5,7 @@ import '../models/detection_session.dart';
 import '../services/ai_summary_service.dart';
 import '../services/supabase_service.dart';
 import '../theme/app_theme.dart';
+import 'insight_body.dart';
 import 'ui_kit.dart';
 import 'meds_loader.dart';
 
@@ -91,12 +92,16 @@ class _SessionAiSummaryCardState extends State<SessionAiSummaryCard> {
           ),
           const SizedBox(height: 12),
           _content(),
-          const SizedBox(height: 10),
-          Text(
-            'This is a wellness insight to support self-awareness — not a medical '
-            'diagnosis.',
-            style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12),
-          ),
+          // A finished insight carries its own note (InsightBody).
+          if (_busy || _status != 'completed' || _insight == null) ...[
+            const SizedBox(height: 10),
+            Text(
+              'This is a wellness insight to support self-awareness — not a '
+              'medical diagnosis.',
+              style:
+                  TextStyle(color: MedsColors.mutedOf(context), fontSize: 12),
+            ),
+          ],
         ],
       ),
     );
@@ -120,7 +125,7 @@ class _SessionAiSummaryCardState extends State<SessionAiSummaryCard> {
     }
 
     if (_status == 'completed' && _insight != null) {
-      return _InsightView(insight: _insight!);
+      return InsightBody(insight: _insight!);
     }
 
     if (_status == 'failed') {
@@ -173,80 +178,6 @@ class _SessionAiSummaryCardState extends State<SessionAiSummaryCard> {
             ),
           ),
         ),
-      ],
-    );
-  }
-}
-
-/// Read-only rendering of a completed [AiInsight].
-class _InsightView extends StatelessWidget {
-  final AiInsight insight;
-  const _InsightView({required this.insight});
-
-  @override
-  Widget build(BuildContext context) {
-    final color = MedsColors.stress(insight.stressLevel);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.monitor_heart, size: 14, color: color),
-              const SizedBox(width: 6),
-              Text('AI estimate: ${insight.stressLevel} stress',
-                  style: TextStyle(
-                      color: color,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12)),
-            ],
-          ),
-        ),
-        const SizedBox(height: 14),
-        _block('Summary', insight.emotionalSummary),
-        const SizedBox(height: 14),
-        _block('Trend analysis', insight.trendAnalysis),
-        const SizedBox(height: 14),
-        const Text('Recommendations',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-        const SizedBox(height: 6),
-        ...insight.recommendations.map((r) => Padding(
-              padding: const EdgeInsets.symmetric(vertical: 3),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Padding(
-                    padding: EdgeInsets.only(top: 2),
-                    child: Icon(Icons.check_circle,
-                        size: 14, color: Color(0xFF00DC64)),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                      child: Text(r,
-                          style:
-                              const TextStyle(fontSize: 13, height: 1.35))),
-                ],
-              ),
-            )),
-      ],
-    );
-  }
-
-  Widget _block(String title, String body) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(title,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-        const SizedBox(height: 4),
-        Text(body.isEmpty ? '—' : body,
-            style: const TextStyle(fontSize: 13, height: 1.4)),
       ],
     );
   }

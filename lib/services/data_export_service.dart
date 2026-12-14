@@ -167,9 +167,9 @@ class DataExportService {
           pw.SizedBox(height: 16),
           _sectionTitle('AI insight'),
           _paragraph(s.aiSummary!.emotionalSummary),
-          if (s.aiSummary!.recommendations.isNotEmpty)
+          if (s.aiSummary!.allTips.isNotEmpty)
             _paragraph('Recommendations: '
-                '${s.aiSummary!.recommendations.join('; ')}'),
+                '${s.aiSummary!.allTips.join('; ')}'),
         ],
         pw.SizedBox(height: 16),
         _sectionTitle('Readings (${readings.length})'),
