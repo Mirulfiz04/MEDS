@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../viewmodels/live_session_controller.dart';
 
-/// Green/amber status banner with an animated indicator dot, reflecting the
+/// Green/amber status banner with an indicator dot, reflecting the
 /// current [LiveStatus].
 class SessionStatusBanner extends StatelessWidget {
   final LiveStatus status;
@@ -47,7 +47,11 @@ class SessionStatusBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          _PulsingDot(color: color),
+          Container(
+            width: 14,
+            height: 14,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -71,49 +75,6 @@ class SessionStatusBanner extends StatelessWidget {
             child: Icon(icon, color: color, size: 20),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _PulsingDot extends StatefulWidget {
-  final Color color;
-  const _PulsingDot({required this.color});
-
-  @override
-  State<_PulsingDot> createState() => _PulsingDotState();
-}
-
-class _PulsingDotState extends State<_PulsingDot>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _c =
-      AnimationController(vsync: this, duration: const Duration(seconds: 1))
-        ..repeat(reverse: true);
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _c,
-      builder: (context, _) => Container(
-        width: 14,
-        height: 14,
-        decoration: BoxDecoration(
-          color: widget.color,
-          shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-              color: widget.color.withValues(alpha: 0.5 * (1 - _c.value)),
-              blurRadius: 8 * _c.value,
-              spreadRadius: 4 * _c.value,
-            ),
-          ],
-        ),
       ),
     );
   }

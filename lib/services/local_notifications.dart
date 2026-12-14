@@ -39,7 +39,9 @@ class LocalNotifications {
       BrowserNotifications.onOpen((link) => onSelect?.call(link));
       return;
     }
-    const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
+    // Android draws only the alpha of a small icon, so the launcher icon shows
+    // as a blank square. res/raw/keep.xml stops the release build dropping it.
+    const androidInit = AndroidInitializationSettings('ic_stat_meds');
     const iosInit = DarwinInitializationSettings(
       requestAlertPermission: false,
       requestBadgePermission: false,

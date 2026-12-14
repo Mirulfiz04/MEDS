@@ -63,6 +63,7 @@ class MedsBottomBar extends StatelessWidget {
         child: InkWell(
           onTap: () => onSelect(i),
           customBorder: const StadiumBorder(),
+          splashFactory: NoSplash.splashFactory,
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 6),
             child: Column(
