@@ -5,6 +5,7 @@ import '../models/emotion_reading.dart';
 import '../services/ai_service.dart';
 import '../services/insight_cache.dart';
 import '../theme/app_theme.dart';
+import 'insight_body.dart';
 import 'ui_kit.dart';
 import 'meds_loader.dart';
 
@@ -203,7 +204,7 @@ class _AiInsightCardState extends State<AiInsightCard> {
               ),
             )
           else if (_insight != null) ...[
-            _body(_insight!),
+            InsightBody(insight: _insight!),
             const SizedBox(height: 8),
             Align(
               alignment: Alignment.centerRight,
@@ -240,74 +241,6 @@ class _AiInsightCardState extends State<AiInsightCard> {
               ),
             ),
           ],
-        ],
-      ),
-    );
-  }
-
-  Widget _body(AiInsight i) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _stressBadge(i.stressLevel),
-        const SizedBox(height: 14),
-        _block('Summary', i.emotionalSummary),
-        const SizedBox(height: 14),
-        _block('Trend analysis', i.trendAnalysis),
-        const SizedBox(height: 14),
-        const Text('Recommendations',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-        const SizedBox(height: 6),
-        ...i.recommendations.map((r) => Padding(
-              padding: const EdgeInsets.symmetric(vertical: 3),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Padding(
-                    padding: EdgeInsets.only(top: 2),
-                    child:
-                        Icon(Icons.check_circle, size: 14, color: _accent),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                      child: Text(r,
-                          style:
-                              const TextStyle(fontSize: 13, height: 1.35))),
-                ],
-              ),
-            )),
-      ],
-    );
-  }
-
-  Widget _block(String title, String body) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(title,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-        const SizedBox(height: 4),
-        Text(body, style: const TextStyle(fontSize: 13, height: 1.4)),
-      ],
-    );
-  }
-
-  Widget _stressBadge(String level) {
-    final color = MedsColors.stress(level);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.monitor_heart, size: 14, color: color),
-          const SizedBox(width: 6),
-          Text('AI estimate: $level stress',
-              style: TextStyle(
-                  color: color, fontWeight: FontWeight.bold, fontSize: 12)),
         ],
       ),
     );

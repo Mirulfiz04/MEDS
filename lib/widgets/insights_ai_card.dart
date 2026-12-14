@@ -4,6 +4,7 @@ import '../models/ai_insight.dart';
 import '../models/emotion_reading.dart';
 import '../services/ai_service.dart';
 import '../theme/app_theme.dart';
+import 'insight_body.dart';
 import 'ui_kit.dart';
 import 'meds_loader.dart';
 
@@ -86,16 +87,6 @@ class _InsightsAiCardState extends State<InsightsAiCard> {
     }
   }
 
-  void _viewFull() {
-    final i = _insight;
-    if (i == null) return;
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => _FullInsightSheet(insight: i),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return AppCard(
@@ -156,108 +147,7 @@ class _InsightsAiCardState extends State<InsightsAiCard> {
           ],
         );
       case _State.done:
-        final i = _insight!;
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(i.emotionalSummary,
-                      style: const TextStyle(fontSize: 13, height: 1.45)),
-                  const SizedBox(height: 10),
-                  TextButton.icon(
-                    onPressed: _viewFull,
-                    style: TextButton.styleFrom(
-                        foregroundColor: Theme.of(context).colorScheme.primary, padding: EdgeInsets.zero),
-                    icon: const Icon(Icons.open_in_full, size: 15),
-                    label: const Text('View Full Insight'),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            const Icon(Icons.psychology_alt, size: 40, color: _accent),
-          ],
-        );
+        return InsightBody(insight: _insight!);
     }
   }
-}
-
-class _FullInsightSheet extends StatelessWidget {
-  final AiInsight insight;
-  const _FullInsightSheet({required this.insight});
-
-  @override
-  Widget build(BuildContext context) {
-    final color = MedsColors.stress(insight.stressLevel);
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('AI wellness insight',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 12),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(20)),
-                child: Text('AI estimate: ${insight.stressLevel} stress',
-                    style: TextStyle(
-                        color: color,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12)),
-              ),
-              const SizedBox(height: 14),
-              _block('Summary', insight.emotionalSummary),
-              const SizedBox(height: 12),
-              _block('Trend analysis', insight.trendAnalysis),
-              const SizedBox(height: 12),
-              const Text('Recommendations',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-              const SizedBox(height: 4),
-              ...insight.recommendations.map((r) => Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 3),
-                    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      const Padding(
-                          padding: EdgeInsets.only(top: 2),
-                          child: Icon(Icons.check_circle,
-                              size: 14, color: Color(0xFF00A84B))),
-                      const SizedBox(width: 8),
-                      Expanded(
-                          child: Text(r,
-                              style:
-                                  const TextStyle(fontSize: 13, height: 1.4))),
-                    ]),
-                  )),
-              const SizedBox(height: 12),
-              Text(
-                'This is a wellness insight to support self-awareness — not a '
-                'medical diagnosis.',
-                style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _block(String title, String body) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title,
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-          const SizedBox(height: 4),
-          Text(body.isEmpty ? '—' : body,
-              style: const TextStyle(fontSize: 13, height: 1.4)),
-        ],
-      );
 }
