@@ -43,22 +43,37 @@ class NotificationService extends ChangeNotifier {
 
   final List<AppNotification> _items = [];
   final Map<String, DateTime> _lastByKey = {};
+  final Set<String> _unsaved = {};
+  int _generation = 0;
+  bool loadFailed = false;
 
   List<AppNotification> get items => List.unmodifiable(_items);
   int get unreadCount => _items.where((n) => !n.isRead).length;
   bool get hasUnread => unreadCount > 0;
 
-  /// Loads recent notifications from the backend (call after login).
+  /// Loads recent notifications: after login, on app resume and when the list
+  /// opens. On failure the list is kept and [loadFailed] is set.
   Future<void> loadFromRepo() async {
     final r = repo;
     if (r == null) return;
+    final generation = _generation;
     try {
       final loaded = await r.loadRecent(limit: 100);
+      if (generation != _generation) return; // signed out meanwhile
+      // Alerts that never reached the server exist only here.
+      final local =
+          _items.where((n) => _unsaved.contains(n.notificationId)).toList();
       _items
         ..clear()
-        ..addAll(loaded);
-      notifyListeners();
-    } catch (_) {/* offline — keep whatever we have */}
+        ..addAll(loaded)
+        ..addAll(local)
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      loadFailed = false;
+    } catch (_) {
+      if (generation != _generation) return;
+      loadFailed = true;
+    }
+    notifyListeners();
   }
 
   /// Adds a notification.
@@ -91,6 +106,7 @@ class NotificationService extends ChangeNotifier {
         if (saved != null) item = saved;
       } catch (_) {/* keep the client-side draft if the insert fails */}
     }
+    if (identical(item, draft)) _unsaved.add(item.notificationId);
 
     _items.insert(0, item);
     notifyListeners();
@@ -132,6 +148,9 @@ class NotificationService extends ChangeNotifier {
   void reset() {
     _items.clear();
     _lastByKey.clear();
+    _unsaved.clear();
+    _generation++;
+    loadFailed = false;
     notifyListeners();
   }
 
