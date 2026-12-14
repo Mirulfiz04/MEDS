@@ -246,8 +246,10 @@ class AiService {
 
   /// Builds a compact, token-efficient text summary of the readings. We send
   /// aggregates (not every row) to keep requests small and cheap.
-  String _buildDataSummary(List<EmotionReading> readings) {
-    // Readings arrive newest-first.
+  String _buildDataSummary(List<EmotionReading> input) {
+    // Newest-first: callers pass either order (a session's are oldest-first).
+    final readings = [...input]
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     // Heart-rate-only rows carry no emotion and must not count as one.
     final emotional = readings.where((r) => r.hasEmotion).toList();
     final counts = <String, int>{};

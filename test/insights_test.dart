@@ -93,7 +93,33 @@ void main() {
     );
     await vm.load();
     vm.setPeriod(InsightsPeriod.today);
-    expect(vm.data.validSessions, 1); // only 'ok'
+    // 'ok', and 'nohr': a face-only session counts (#90).
+    expect(vm.data.validSessions, 2);
+  });
+
+  test('2b. face-only sessions count; BPM comes only from sessions with HR',
+      () async {
+    final vm = InsightsViewModel(
+      source: FakeSource([
+        session('hr', _now.subtract(const Duration(days: 1))),
+        session('face', _now.subtract(const Duration(hours: 1))),
+      ], [
+        ...validReadings('hr', 'Happy', 80),
+        ...List.generate(
+            4, (_) => reading('face', 'Fear', 0, quality: 'DISCONNECTED')),
+      ]),
+      clock: () => _now,
+    );
+    await vm.load();
+    vm.setPeriod(InsightsPeriod.week);
+    expect(vm.data.validSessions, 2);
+    expect(vm.data.avgBpm, 80); // the face-only session doesn't pull it to 0
+    expect(vm.data.trend.map((p) => p.bpm), [80, null]);
+    expect(vm.data.trend.last.stress, 5); // all Fear
+
+    vm.setPeriod(InsightsPeriod.today);
+    expect(vm.data.validSessions, 1);
+    expect(vm.data.avgBpm, 0); // shown as '--'
   });
 
   test('3. average BPM is computed correctly', () async {
