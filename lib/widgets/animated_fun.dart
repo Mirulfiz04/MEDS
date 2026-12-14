@@ -5,59 +5,20 @@ import 'package:flutter/material.dart';
 /// lively and fun. Everything here is self-contained (each widget owns its
 /// own ticker) so it can be dropped anywhere without extra setup.
 
-/// Fades + slides a child up into place on first build. Use a staggered
-/// [delay] on a list of widgets to get a pleasing cascade.
-class FadeSlideIn extends StatefulWidget {
+/// Shows the child at once: the owner found the fade-in cascade distracting
+/// (#138). shortcut: the call sites stay; drop this wrapper with the restyle (#140).
+class FadeSlideIn extends StatelessWidget {
   final Widget child;
   final Duration delay;
-  final double offset;
 
   const FadeSlideIn({
     super.key,
     required this.child,
     this.delay = Duration.zero,
-    this.offset = 0.10,
   });
 
   @override
-  State<FadeSlideIn> createState() => _FadeSlideInState();
-}
-
-class _FadeSlideInState extends State<FadeSlideIn>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 520),
-  );
-
-  @override
-  void initState() {
-    super.initState();
-    Future.delayed(widget.delay, () {
-      if (mounted) _c.forward();
-    });
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final curved = CurvedAnimation(parent: _c, curve: Curves.easeOutCubic);
-    return FadeTransition(
-      opacity: curved,
-      child: SlideTransition(
-        position: Tween<Offset>(
-          begin: Offset(0, widget.offset),
-          end: Offset.zero,
-        ).animate(curved),
-        child: widget.child,
-      ),
-    );
-  }
+  Widget build(BuildContext context) => child;
 }
 
 /// A number that smoothly rolls from its previous value to [value] whenever
@@ -196,7 +157,15 @@ class PulsingHeart extends StatefulWidget {
 class _PulsingHeartState extends State<PulsingHeart>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c =
-      AnimationController(vsync: this, duration: _period)..repeat();
+      AnimationController(vsync: this, duration: _period);
+  bool _still = false; // the phone's reduce-motion setting
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _still = MediaQuery.disableAnimationsOf(context);
+    _still ? _c.stop() : _c.repeat();
+  }
 
   Duration get _period {
     final bpm = widget.bpm.clamp(40, 200);
@@ -208,9 +177,8 @@ class _PulsingHeartState extends State<PulsingHeart>
     super.didUpdateWidget(old);
     if (old.bpm != widget.bpm) {
       _c.duration = _period;
-      _c
-        ..reset()
-        ..repeat();
+      _c.reset();
+      if (!_still) _c.repeat();
     }
   }
 
@@ -222,7 +190,7 @@ class _PulsingHeartState extends State<PulsingHeart>
 
   @override
   Widget build(BuildContext context) {
-    if (widget.bpm <= 0) {
+    if (widget.bpm <= 0 || _still) {
       return Icon(Icons.favorite, color: widget.color, size: widget.size);
     }
     return AnimatedBuilder(
@@ -256,7 +224,14 @@ class _WavingHandState extends State<WavingHand>
   late final AnimationController _c = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 2400),
-  )..repeat();
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Still under reduce motion; at t = 0 the hand is upright.
+    MediaQuery.disableAnimationsOf(context) ? _c.reset() : _c.repeat();
+  }
 
   @override
   void dispose() {
