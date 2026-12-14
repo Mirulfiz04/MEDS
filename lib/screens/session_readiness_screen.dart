@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -20,18 +22,24 @@ import '../widgets/meds_loader.dart';
 
 const Color _accent = MedsColors.accent;
 
-/// Pre-flight checks before a live monitoring session. Replaces the older
-/// device-check screen with camera / sensor / baseline / system checks and a
-/// preparation checklist; Start stays disabled until everything mandatory
-/// passes ([SessionReadiness.canStartSession]).
+/// Pre-flight checks before a live monitoring session: camera / sensor /
+/// baseline / system. On a phone the session starts by itself once everything
+/// mandatory passes ([SessionReadiness.canStartSession]); warnings are asked
+/// about once, and touching the screen keeps the user here.
 class SessionReadinessScreen extends StatefulWidget {
   final List<CameraDescription> cameras;
   final ValueChanged<int> onOpenTab;
+
+  /// Test seams: fake checks, and what "start the session" does.
+  final SessionReadinessController? controller;
+  final Future<void> Function()? onStart;
 
   const SessionReadinessScreen({
     super.key,
     required this.cameras,
     required this.onOpenTab,
+    this.controller,
+    this.onStart,
   });
 
   @override
@@ -46,14 +54,22 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
       kIsWeb ? (_webCameras ?? const []) : widget.cameras;
 
   // On web, first read once the cameras are known (see build).
-  late final SessionReadinessController _c = SessionReadinessController(
-    deviceService: RealDeviceCheckService(_cameras),
-    baselineService: RealBaselineMeasurementService(),
-    emotionProbe: CameraEmotionProbe(_cameras),
-    historyService: SupabaseBaselineHistoryService(),
-  );
+  late final SessionReadinessController _c = widget.controller ??
+      SessionReadinessController(
+        deviceService: RealDeviceCheckService(_cameras),
+        baselineService: RealBaselineMeasurementService(),
+        emotionProbe: CameraEmotionProbe(_cameras),
+        historyService: SupabaseBaselineHistoryService(),
+      );
   bool get _hasController => !kIsWeb || (_webCameras?.isNotEmpty ?? false);
   bool _starting = false;
+  bool _asking = false; // the warnings dialog is open
+
+  /// Phone only: tap Live, quick checks, straight in. The website waits for its
+  /// button, because starting there can need a tap (Bluetooth picker).
+  bool _auto = !kIsWeb;
+  Timer? _countdown;
+  static const _autoStartDelay = Duration(seconds: 2);
 
   @override
   void initState() {
@@ -62,6 +78,13 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
       _initWeb();
       return;
     }
+    _c.addListener(_watchReadiness);
+    _init();
+  }
+
+  Future<void> _init() async {
+    await _c.loadChoice(); // decides what gets checked
+    if (!mounted) return;
     _c.runChecks();
     // Learn the user's personal resting rate so the elevated-baseline check
     // adapts to them instead of a fixed number.
@@ -69,6 +92,50 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
     // Keep watching the sensor so finger placement is picked up live and the
     // baseline measures automatically — no manual re-check needed.
     _c.startLiveSensorDetection();
+  }
+
+  /// Counts down to the start while everything stays ready. The delay also lets
+  /// a finger just detected begin its baseline before anything is decided.
+  void _watchReadiness() {
+    if (!_auto ||
+        !_c.canStart ||
+        _c.state.overall != OverallStatus.ready) {
+      _countdown?.cancel();
+      _countdown = null;
+      return;
+    }
+    _countdown ??= Timer(_autoStartDelay, () {
+      _countdown = null;
+      final app = WidgetsBinding.instance.lifecycleState;
+      // Never open the camera behind the user's back.
+      if (!mounted ||
+          (app != null && app != AppLifecycleState.resumed) ||
+          !(ModalRoute.of(context)?.isCurrent ?? false)) {
+        return;
+      }
+      _onStartPressed();
+    });
+  }
+
+  /// Any touch means the user wants to look or change something here.
+  void _stay() {
+    final wasCounting = _countdown != null;
+    _auto = false;
+    _countdown?.cancel();
+    _countdown = null;
+    if (wasCounting && mounted) setState(() {});
+  }
+
+  void _onLiveButton() {
+    if (_c.canStart) {
+      _onStartPressed();
+      return;
+    }
+    _stay();
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(const SnackBar(
+          content: Text('Fix the items marked in red to start.')));
   }
 
   /// Browser sessions use the webcam and, if switched on, the voice check-in
@@ -90,6 +157,7 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
 
   @override
   void dispose() {
+    _countdown?.cancel();
     if (_hasController) _c.dispose();
     super.dispose();
   }
@@ -127,6 +195,8 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
   /// should know readings may be less accurate, so we warn first and let them
   /// continue. If there's nothing to warn about we start straight away.
   Future<void> _onStartPressed() async {
+    _stay(); // one start or one question, never again by itself
+    if (_starting || _asking) return;
     final s = _c.state;
     final warnings = <String>[
       if (s.faceWarning)
@@ -144,6 +214,7 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
     ];
 
     if (warnings.isNotEmpty) {
+      _asking = true;
       final proceed = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
@@ -166,13 +237,17 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
           ],
         ),
       );
-      if (proceed != true) return;
+      _asking = false;
+      if (proceed != true || !mounted) return;
     }
     await _start();
   }
 
   Future<void> _start() async {
     setState(() => _starting = true);
+    await _c.saveChoice();
+    final override = widget.onStart;
+    if (override != null) return override();
     // Free the readiness camera probe up front so the front camera is fully
     // released before the live session opens it — doing this ahead of the
     // startSession() network call gives the emulator's camera the whole
@@ -217,8 +292,9 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
             'We check your camera, heart-rate sensor, a short baseline reading '
             'and storage before starting. The baseline measures automatically '
             'once your finger is on the sensor, and the camera checks you look '
-            'calm so your resting heart rate is accurate. Fix any red items, '
-            'complete the checklist, then tap Start Session.\n\nAmber items '
+            'calm so your resting heart rate is accurate. When everything is '
+            'ready the session starts by itself; touch the screen to stay here. '
+            'Fix any red items first.\n\nAmber items '
             '(no face seen, poor signal, an elevated or not-calm baseline, AI '
             'or internet offline) are warnings only — they won\'t stop you, and your AI '
             'summary is generated later.\n\nUnder Session options, choose what '
@@ -247,7 +323,9 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
     }
     return Scaffold(
       body: SafeArea(
-        child: ListenableBuilder(
+        child: Listener(
+          onPointerDown: (_) => _stay(),
+          child: ListenableBuilder(
           listenable: _c,
           builder: (context, _) {
             final s = _c.state;
@@ -258,6 +336,13 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
                 _header(),
                 const SizedBox(height: 14),
                 _overallBanner(s.overall),
+                if (_countdown != null) ...[
+                  const SizedBox(height: 8),
+                  Text('Starting… touch the screen to stay here.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                          fontSize: 13, color: MedsColors.mutedOf(context))),
+                ],
                 const SizedBox(height: 18),
                 _optionsCard(s),
                 if (s.useCamera) _cameraCard(s),
@@ -267,8 +352,6 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
                 ],
                 if (s.useVoice) _voiceCard(s),
                 _systemCard(s),
-                const SizedBox(height: 4),
-                _checklistCard(s),
                 const SizedBox(height: 16),
                 OutlinedButton.icon(
                   onPressed: _c.runChecks,
@@ -305,21 +388,29 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
                             fontWeight: FontWeight.bold, fontSize: 15)),
                   ),
                 ),
+                const SizedBox(height: 10),
+                Text(
+                    'MEDS is for wellness monitoring and is not a medical '
+                    'diagnosis.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                        fontSize: 12, color: MedsColors.mutedOf(context))),
               ],
             );
           },
+          ),
         ),
       ),
       floatingActionButton: SizedBox(
         width: 58,
         height: 58,
         child: FloatingActionButton(
-          onPressed: _c.runChecks,
+          onPressed: _onLiveButton,
           backgroundColor: medsNavAccent,
           foregroundColor: Colors.white,
           elevation: 3,
           shape: const CircleBorder(),
-          tooltip: 'Re-check',
+          tooltip: 'Start session',
           child: const Icon(Icons.center_focus_strong, size: 26),
         ),
       ),
@@ -822,35 +913,6 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _checklistCard(SessionReadiness s) {
-    return AppCard(
-      padding: const EdgeInsets.fromLTRB(16, 10, 12, 6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: const [
-              Icon(Icons.checklist, color: _accent, size: 20),
-              SizedBox(width: 10),
-              Text('Preparation Checklist',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15.5)),
-            ],
-          ),
-          const SizedBox(height: 4),
-          ...s.requiredPrepItems.map((item) => CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                dense: true,
-                controlAffinity: ListTileControlAffinity.leading,
-                activeColor: _accent,
-                value: s.prepConfirmed.contains(item.key),
-                onChanged: (v) => _c.togglePrep(item.key, v ?? false),
-                title: Text(item.label, style: const TextStyle(fontSize: 13.5)),
-              )),
-        ],
       ),
     );
   }

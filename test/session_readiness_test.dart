@@ -27,13 +27,10 @@ SessionReadinessController ctrl({
 Future<void> fullyReady(SessionReadinessController c) async {
   await c.runChecks();
   await c.measureBaseline();
-  for (final item in kPrepItems) {
-    c.togglePrep(item.key, true);
-  }
 }
 
 void main() {
-  test('1. all checks pass + baseline + checklist → can start', () async {
+  test('1. all checks pass + baseline → can start', () async {
     final c = ctrl();
     await fullyReady(c);
     expect(c.state.overall, OverallStatus.ready);
@@ -130,25 +127,9 @@ void main() {
     final c = ctrl(baseline: const MockBaselineMeasurementService(succeed: false));
     await c.runChecks();
     await c.measureBaseline();
-    for (final item in kPrepItems) {
-      c.togglePrep(item.key, true);
-    }
     expect(c.state.baselineCompleted, isFalse);
     expect(c.state.baselineWarning, isTrue);
     expect(c.canStart, isTrue);
-  });
-
-  test('9. preparation checklist is required', () async {
-    final c = ctrl();
-    await c.runChecks();
-    await c.measureBaseline();
-    expect(c.canStart, isFalse); // nothing ticked yet
-    for (final item in kPrepItems) {
-      c.togglePrep(item.key, true);
-    }
-    expect(c.canStart, isTrue);
-    c.togglePrep('seated', false);
-    expect(c.canStart, isFalse);
   });
 
   testWidgets('10. bottom bar shows the Live flow active (no list tab lit)',
@@ -259,11 +240,6 @@ void main() {
     );
     c.setUseSensor(false);
     await c.runChecks();
-    // Camera-only drops the finger + baseline checklist items.
-    expect(c.state.requiredPrepItems.length, 3);
-    for (final item in c.state.requiredPrepItems) {
-      c.togglePrep(item.key, true);
-    }
     // Sensor disconnected + no baseline, but ignored in camera-only mode.
     expect(c.canStart, isTrue);
   });
@@ -278,14 +254,10 @@ void main() {
     );
     c.setUseSensor(false);
     await c.runChecks();
-    for (final item in kPrepItems) {
-      c.togglePrep(item.key, true);
-    }
     expect(c.canStart, isTrue); // voice off: the mic is not looked at
 
     c.setUseVoice(true);
     await c.retryVoice();
-    expect(c.state.requiredPrepItems.any((i) => i.key == 'voice'), isTrue);
     expect(c.canStart, isFalse); // mic denied
 
     c.state.micPermission = MicPermission.granted;

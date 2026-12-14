@@ -43,7 +43,6 @@ SessionReadiness ready({bool face = false, bool hr = false, bool voice = false})
       ..micPermission = MicPermission.granted
       ..voiceModel = VoiceModelStatus.ready;
   }
-  s.prepConfirmed.addAll(s.requiredPrepItems.map((i) => i.key));
   return s;
 }
 
@@ -159,13 +158,6 @@ void main() {
 
     test('nothing chosen cannot start', () {
       expect(ready().canStartSession, isFalse);
-    });
-
-    test('the face checklist item only applies with the camera', () {
-      expect(ready(hr: true).requiredPrepItems.map((i) => i.key),
-          isNot(contains('face')));
-      expect(ready(face: true).requiredPrepItems.map((i) => i.key),
-          contains('face'));
     });
 
     test('the last chosen signal cannot be switched off', () {

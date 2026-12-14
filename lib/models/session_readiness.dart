@@ -38,21 +38,6 @@ enum OverallStatus { checking, actionRequired, ready }
 /// optional inline [message] shown only when there's a problem.
 typedef CheckView = ({String text, CheckLevel level, String? message});
 
-/// The required preparation-checklist items (all must be ticked to start).
-const List<({String key, String label})> kPrepItems = [
-  (key: 'seated', label: 'I am seated and ready.'),
-  (key: 'face', label: 'My face is clearly visible.'),
-  (key: 'finger', label: 'My finger is placed correctly on the sensor.'),
-  (key: 'still', label: 'I have remained still for the baseline measurement.'),
-  (key: 'voice', label: 'I am in a quiet place and can answer out loud.'),
-  (key: 'mic', label: 'I allow MEDS to use my microphone during this session.'),
-  (
-    key: 'disclaimer',
-    label: 'I understand that this system is for wellness monitoring and is '
-        'not a medical diagnosis.'
-  ),
-];
-
 /// The full readiness state. Mutable so the controller can update individual
 /// checks; the UI reads the computed booleans + [canStartSession].
 class SessionReadiness {
@@ -101,8 +86,6 @@ class SessionReadiness {
   /// Live microphone level (0..1) while the voice test is listening.
   double voiceLevel = 0;
 
-  Set<String> prepConfirmed;
-
   SessionReadiness({
     this.useCamera = true,
     this.useSensor = true,
@@ -126,8 +109,7 @@ class SessionReadiness {
     this.storage = StorageStatus.checking,
     this.internet = NetStatus.online,
     this.aiService = AiStatus.available,
-    Set<String>? prepConfirmed,
-  }) : prepConfirmed = prepConfirmed ?? <String>{};
+  });
 
   // ---- Mandatory checks (model field names per spec) ----------------------
   bool get cameraPermissionReady => cameraPermission == CameraPermission.granted;
@@ -207,18 +189,6 @@ class SessionReadiness {
       baselineStatus == BaselineStatus.completed &&
       baselineCalmness == BaselineCalmness.notCalm;
 
-  /// Checklist items required for the current mode (finger + baseline items are
-  /// dropped in camera-only mode).
-  List<({String key, String label})> get requiredPrepItems => kPrepItems
-      .where((i) =>
-          (useCamera || i.key != 'face') &&
-          (useSensor || (i.key != 'finger' && i.key != 'still')) &&
-          (useVoice || (i.key != 'voice' && i.key != 'mic')))
-      .toList();
-
-  bool get preparationConfirmed =>
-      requiredPrepItems.every((i) => prepConfirmed.contains(i.key));
-
   /// Sensor checks, only relevant when [useSensor] is on.
   ///
   /// Only the sensor connection and a detected finger are mandatory. Signal
@@ -240,9 +210,9 @@ class SessionReadiness {
       (!useVoice || voiceReady) &&
       storageReady;
 
-  /// True only when every mandatory check passes and the checklist is complete.
-  /// Internet and AI availability are intentionally excluded.
-  bool get canStartSession => _devicesReady && preparationConfirmed;
+  /// True when every mandatory check passes. Internet and AI availability are
+  /// intentionally excluded.
+  bool get canStartSession => _devicesReady;
 
   bool get _anyChecking {
     if (storage == StorageStatus.checking) return true;
@@ -270,16 +240,7 @@ class SessionReadiness {
 
   OverallStatus get overall {
     if (_anyChecking) return OverallStatus.checking;
-    // Ignoring the (optional) checklist, are all the device checks green?
     return _devicesReady ? OverallStatus.ready : OverallStatus.actionRequired;
-  }
-
-  void togglePrep(String key, bool value) {
-    if (value) {
-      prepConfirmed.add(key);
-    } else {
-      prepConfirmed.remove(key);
-    }
   }
 }
 
