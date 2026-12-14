@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/session_readiness.dart';
 import '../services/baseline_emotion_probe.dart';
@@ -323,9 +324,34 @@ class SessionReadinessController extends ChangeNotifier {
     }
   }
 
-  void togglePrep(String key, bool value) {
-    state.togglePrep(key, value);
-    _notify();
+  static const _cameraKey = 'session_use_camera';
+  static const _sensorKey = 'session_use_sensor';
+  static const _voiceKey = 'session_use_voice';
+
+  /// The signals used for the last session, so Live does not ask again. Call
+  /// before the first checks.
+  Future<void> loadChoice() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final camera = prefs.getBool(_cameraKey) ?? state.useCamera;
+      final sensor = prefs.getBool(_sensorKey) ?? state.useSensor;
+      final voice = prefs.getBool(_voiceKey) ?? state.useVoice;
+      if (!camera && !sensor && !voice) return;
+      state
+        ..useCamera = camera
+        ..useSensor = sensor
+        ..useVoice = voice;
+      _notify();
+    } catch (_) {/* no storage: keep the defaults */}
+  }
+
+  Future<void> saveChoice() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_cameraKey, state.useCamera);
+      await prefs.setBool(_sensorKey, state.useSensor);
+      await prefs.setBool(_voiceKey, state.useVoice);
+    } catch (_) {/* not remembered; the session still starts */}
   }
 
   /// Releases the baseline camera probe's camera and awaits it, so the next
