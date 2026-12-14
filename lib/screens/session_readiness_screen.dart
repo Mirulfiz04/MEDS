@@ -252,7 +252,8 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
           builder: (context, _) {
             final s = _c.state;
             return ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+              // The docked Live button overlaps the body by half its height.
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 56),
               children: [
                 _header(),
                 const SizedBox(height: 14),

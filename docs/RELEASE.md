@@ -32,6 +32,16 @@ keyPassword=<your key password>
 `flutter build apk --release` then signs with it. Without `key.properties`,
 release builds fall back to the debug key (fine for demos, not accepted by Play).
 
+**If the build fails with just `25.0.4`** (#63): Flutter picked Android
+Studio's JDK 25, which this Gradle setup can't read. Build with JDK 17
+through Gradle instead; the APK lands in the same place
+(`build/app/outputs/flutter-apk/app-release.apk`):
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-17.0.21.10002-hotspot"
+cd android; .\gradlew.bat assembleRelease; cd ..
+```
+
 ## 3. Add the GitHub secrets (once)
 
 Repo → **Settings → Secrets and variables → Actions → New repository secret**:
