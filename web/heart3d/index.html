@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MEDS 3D heart</title>
+<link rel="icon" href="../favicon.png">
+<style>
+  body { margin: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column;
+    background: #F5F7FA; color: #1B2333; font-family: system-ui, sans-serif; text-align: center; }
+  header { display: flex; justify-content: center; align-items: center; gap: 10px; padding: 16px 16px 0; }
+  header img { width: 40px; height: 40px; }
+  h1 { margin: 0; font-size: 22px; }
+  main { flex: 1; min-height: 0; position: relative; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  footer { padding: 0 24px 24px; }
+  output { display: block; font-size: 32px; font-weight: 800; color: #6A5AE0; }
+  input { width: min(100%, 360px); height: 32px; accent-color: #6A5AE0; }
+  p { margin: 8px 0 0; font-size: 13px; color: #5F6B7D; }
+</style>
+</head>
+<body>
+<header>
+  <img src="../icons/Icon-192.png" alt="">
+  <h1>MEDS</h1>
+</header>
+<main><canvas role="img" aria-label="A purple heart that beats at the speed set by the slider"></canvas></main>
+<footer>
+  <output for="bpm">72 BPM</output>
+  <input id="bpm" type="range" min="40" max="180" value="72" aria-label="Heart rate in beats per minute">
+  <p id="note">Demo only: the speed comes from the slider, not from a sensor.</p>
+</footer>
+<script type="module">
+const slider = document.getElementById('bpm');
+const output = document.querySelector('output');
+const note = document.getElementById('note');
+const show = () => { output.value = `${slider.value} BPM`; };
+slider.addEventListener('input', show);
+show(); // a reload can keep the old slider position
+
+try {
+  const THREE = await import('./three.module.js');
+  const canvas = document.querySelector('canvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x6a5ae0, 2.2));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.4);
+  sun.position.set(-4, 6, 8);
+  scene.add(sun);
+
+  // The logo's own outline and pulse line (lib/widgets/meds_logo.dart),
+  // moved to the origin with y pointing up.
+  const at = (x, y) => [(x - 512) / 100, (525 - y) / 100];
+  const curve = (s, ...p) => s.bezierCurveTo(...at(p[0], p[1]), ...at(p[2], p[3]), ...at(p[4], p[5]));
+  const outline = new THREE.Shape();
+  outline.moveTo(...at(512, 780));
+  curve(outline, 330, 650, 230, 560, 230, 430);
+  curve(outline, 230, 340, 300, 270, 390, 270);
+  curve(outline, 445, 270, 490, 300, 512, 345);
+  curve(outline, 534, 300, 579, 270, 634, 270);
+  curve(outline, 724, 270, 794, 340, 794, 430);
+  curve(outline, 794, 560, 694, 650, 512, 780);
+
+  const depth = 0.8, bevel = 0.55;
+  const body = new THREE.ExtrudeGeometry(outline, {
+    depth, curveSegments: 48, bevelThickness: bevel, bevelSize: 0.35, bevelSegments: 12,
+  });
+  body.translate(0, 0, -depth / 2);
+  const heart = new THREE.Group();
+  heart.add(new THREE.Mesh(body, new THREE.MeshStandardMaterial({ color: 0x7a5cf0, roughness: 0.35 })));
+
+  const front = depth / 2 + bevel + 0.05;
+  const point = (x, y) => new THREE.Vector3(...at(x, y), front);
+  const corners = [[300, 470], [410, 470], [450, 400], [500, 540], [540, 450], [580, 450]].map(p => point(...p));
+  const trace = new THREE.CurvePath();
+  for (let i = 1; i < corners.length; i++) trace.add(new THREE.LineCurve3(corners[i - 1], corners[i]));
+  trace.add(new THREE.QuadraticBezierCurve3(corners.at(-1), point(640, 520), point(700, 450)));
+  const white = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 });
+  heart.add(new THREE.Mesh(new THREE.TubeGeometry(trace, 400, 0.13, 12), white));
+  // round off the line's ends and sharp corners
+  for (const p of [...corners, point(700, 450)]) {
+    const dot = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), white);
+    dot.position.copy(p);
+    heart.add(dot);
+  }
+  scene.add(heart);
+
+  const draw = () => renderer.render(scene, camera);
+  new ResizeObserver(() => {
+    const { clientWidth: w, clientHeight: h } = canvas.parentElement;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    // far enough to fit the heart (about 7 x 6.5 with room to beat) either way round
+    camera.position.z = 1 + Math.max(7, 7 / camera.aspect) / (2 * Math.tan(camera.fov * Math.PI / 360)); // +1: the front face is nearer
+    camera.updateProjectionMatrix();
+    draw();
+  }).observe(canvas.parentElement);
+
+  // "lub-dub": a strong squeeze then a smaller one, once per beat.
+  const pulse = (phase, peak) => Math.exp(-(((phase - peak) / 0.06) ** 2));
+  let phase = 0, last;
+  const beat = now => {
+    const dt = Math.min((now - (last ?? now)) / 1000, 0.1);
+    last = now;
+    phase = (phase + dt * slider.value / 60) % 1; // accumulated, so the slider never jumps
+    heart.scale.setScalar(1 + 0.09 * pulse(phase, 0.15) + 0.05 * pulse(phase, 0.4));
+    heart.rotation.y = Math.sin(now / 2400) * 0.45;
+    draw();
+  };
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const demoNote = note.textContent;
+  const apply = () => {
+    renderer.setAnimationLoop(reduced.matches ? null : beat);
+    note.textContent = reduced.matches
+      ? 'Animation is off because your device asks for reduced motion.'
+      : demoNote;
+    if (reduced.matches) {
+      last = undefined;
+      heart.scale.setScalar(1);
+      heart.rotation.y = 0.3;
+      draw();
+    }
+  };
+  reduced.addEventListener('change', apply);
+  apply();
+} catch (error) {
+  console.error(error);
+  note.textContent = 'This browser could not show the 3D heart.';
+}
+</script>
+</body>
+</html>
