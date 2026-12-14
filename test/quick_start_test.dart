@@ -9,8 +9,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 // Go Live works like face unlock: quick checks, then straight in (#136, #137).
 class _Device extends MockDeviceCheckService {
-  _Device({super.camera, super.sensor});
+  _Device({super.camera, super.sensor, super.delay});
   int cameraChecks = 0;
+  bool plugged = false; // the sensor appears after the first checks
+
+  @override
+  Future<SensorSnapshot> checkSensor() async => plugged
+      ? const (
+          connection: SensorConnection.connected,
+          finger: FingerDetection.detected,
+          signal: SignalQuality.good,
+          bpm: 72,
+        )
+      : await super.checkSensor();
 
   @override
   Future<CameraSnapshot> checkCamera() {
@@ -127,6 +138,32 @@ void main() {
     expect(starts, 0);
     expect(device.cameraChecks, 1);
     expect(find.text('Fix the items marked in red to start.'), findsOneWidget);
+  });
+
+  testWidgets('tapping Live again during the checks changes nothing',
+      (tester) async {
+    await open(tester, _Device(delay: const Duration(seconds: 4)));
+    await tester.tap(liveButton);
+    await tester.tap(liveButton);
+    await tester.pump();
+    expect(starts, 0);
+    expect(find.byType(SnackBar), findsNothing);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pump(const Duration(seconds: 3));
+    expect(starts, 1); // still starts by itself
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 10));
+  });
+
+  testWidgets('a finger placed after a Live tap still starts by itself',
+      (tester) async {
+    final device = _Device(sensor: _noSensor);
+    await open(tester, device);
+    await tester.tap(liveButton);
+    device.plugged = true;
+    await tester.pump(const Duration(seconds: 2)); // the sensor poll
+    await tester.pump(const Duration(seconds: 3));
+    expect(starts, 1);
   });
 
   testWidgets('the last choice of signals is remembered', (tester) async {

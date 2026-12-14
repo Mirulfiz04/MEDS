@@ -126,12 +126,14 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
     if (wasCounting && mounted) setState(() {});
   }
 
+  /// The docked button sits where Live was, so an impatient second tap lands
+  /// here: during the checks it must change nothing.
   void _onLiveButton() {
+    if (_c.state.overall == OverallStatus.checking) return;
     if (_c.canStart) {
       _onStartPressed();
       return;
     }
-    _stay();
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(const SnackBar(
