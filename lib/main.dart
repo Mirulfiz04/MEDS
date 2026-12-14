@@ -41,6 +41,13 @@ Future<Widget> _startUp() async {
   await LocalNotifications.init(onSelect: handleDeepLink);
   await LocalNotifications.requestPermission();
 
+  // Another device or the server may have added notifications meanwhile.
+  AppLifecycleListener(onResume: () {
+    if (Supabase.instance.client.auth.currentUser != null) {
+      notifications.loadFromRepo();
+    }
+  });
+
   // Load per-user notifications + synced settings on sign-in; clear on sign-out.
   Supabase.instance.client.auth.onAuthStateChange.listen((state) async {
     final signedIn = Supabase.instance.client.auth.currentUser != null;
