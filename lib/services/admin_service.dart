@@ -68,7 +68,8 @@ abstract interface class AdminUsersSource {
 /// Admin-only data access. Every method here relies on the admin RLS policies
 /// from `supabase_setup_admin.sql`; a non-admin will simply get their own rows.
 class AdminService implements AdminUsersSource {
-  final SupabaseClient _db = Supabase.instance.client;
+  final SupabaseClient _db;
+  AdminService([SupabaseClient? db]) : _db = db ?? Supabase.instance.client;
 
   // ---- Users --------------------------------------------------------------
 
@@ -84,13 +85,11 @@ class AdminService implements AdminUsersSource {
     );
   }
 
-  Future<void> setUserRole(String userId, String role) async {
-    await _db.from('profiles').update({'role': role}).eq('id', userId);
-  }
+  Future<void> setUserRole(String userId, String role) =>
+      _updateProfile(userId, {'role': role});
 
-  Future<void> setUserStatus(String userId, String status) async {
-    await _db.from('profiles').update({'status': status}).eq('id', userId);
-  }
+  Future<void> setUserStatus(String userId, String status) =>
+      _updateProfile(userId, {'status': status});
 
   /// Creates a new account as an administrator. Runs the sign-up on a *separate*
   /// Supabase client so the administrator's own session is never replaced, then
@@ -139,33 +138,26 @@ class AdminService implements AdminUsersSource {
     if (role != null) patch['role'] = role;
     if (status != null) patch['status'] = status;
     if (patch.isEmpty) return;
-    await _db.from('profiles').update(patch).eq('id', userId);
+    await _updateProfile(userId, patch);
   }
 
-  /// Fully deletes a user account.
-  ///
-  /// Prefers the `admin_delete_user` security-definer RPC (from
-  /// `supabase_setup_admin_user_mgmt.sql`), which removes the user's data AND
-  /// their auth login so they can no longer sign in. If that function is not
-  /// installed, it falls back to removing the profile row (+ best-effort data)
-  /// via the admin RLS policies — note the auth login then survives until it is
-  /// removed server-side.
+  /// Fully deletes a user account: data and login, through the
+  /// `admin_delete_user` function (`supabase_setup_admin_user_mgmt.sql`).
+  /// Throws if it cannot; a partial delete would leave the login working.
   @override
   Future<void> deleteUser(String userId) async {
-    try {
-      await _db.rpc('admin_delete_user', params: {'target_id': userId});
-      return;
-    } catch (_) {
-      // Function missing / insufficient privilege — fall back to RLS deletes.
-    }
-    for (final table in ['notifications', 'emotion_readings', 'detection_sessions']) {
-      try {
-        await _db.from(table).delete().eq('user_id', userId);
-      } catch (_) {
-        // No admin delete policy on these tables — ignore and continue.
-      }
-    }
-    await _db.from('profiles').delete().eq('id', userId);
+    await _db.rpc('admin_delete_user', params: {'target_id': userId});
+  }
+
+  /// A write that row-level security refuses changes nothing and raises no
+  /// error, so ask for the changed row and fail when there is none.
+  Future<void> _updateProfile(String userId, Map<String, dynamic> patch) async {
+    final rows = await _db
+        .from('profiles')
+        .update(patch)
+        .eq('id', userId)
+        .select('id');
+    if (rows.isEmpty) throw Exception('Nothing was changed.');
   }
 
   Future<List<DetectionSession>> fetchSessionsForUser(String userId) {
