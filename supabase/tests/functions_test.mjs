@@ -5,7 +5,7 @@ import { stripTypeScriptTypes } from "node:module";
 import assert from "node:assert/strict";
 
 const sent = [];
-function load(name, user) {
+function load(name, user, create) {
   const source = readFileSync(new URL(`../functions/${name}/index.ts`, import.meta.url), "utf8");
   const js = stripTypeScriptTypes(source).replace(/^import .*$/gm, "");
   let handler;
@@ -19,6 +19,7 @@ function load(name, user) {
     messages = {
       create: async (req) => {
         sent.push(req);
+        if (create) return create(Anthropic);
         return { stop_reason: "end_turn", content: [{ type: "text", text: "{}" }] };
       },
     };
@@ -28,9 +29,14 @@ function load(name, user) {
     return { ok: true };
   };
   new Function("Deno", "createClient", "Anthropic", "fetch", js)(Deno, createClient, Anthropic, fetch);
-  return async (body) => (await handler(new Request("http://local", {
-    method: "POST", headers: { Authorization: "stub" }, body: JSON.stringify(body),
-  }))).status;
+  const call = async (body) => {
+    const res = await handler(new Request("http://local", {
+      method: "POST", headers: { Authorization: "stub" }, body: JSON.stringify(body),
+    }));
+    call.error = (await res.clone().json()).error;
+    return res.status;
+  };
+  return call;
 }
 
 const me = { id: "u", email: "a@x.io", email_confirmed_at: "2026-01-01" };
@@ -51,6 +57,24 @@ assert.equal(await ai({ system: "s", prompt: "p", schema: { d: "x".repeat(30_000
 assert.equal(sent.length, 0);
 assert.equal(await ai({ system: "s", prompt: "p", schema: { type: "object" } }), 200);
 console.log("ok  ai: the response schema counts toward the size limit");
+
+// Each failure says what went wrong, and never names a secret or a file.
+const ask = { system: "s", prompt: "p", schema: { type: "object" } };
+const apiError = (status, message) => (A) => {
+  throw Object.assign(new A.APIError(message), { status });
+};
+for (const [create, code, want] of [
+  [() => ({ stop_reason: "max_tokens", content: [] }), 502, /cut off/],
+  [apiError(401, "invalid x-api-key"), 502, /not set up correctly/],
+  [apiError(400, "Your credit balance is too low"), 502, /usage limit/],
+  [apiError(429, "rate"), 429, /rate limit/],
+]) {
+  const run = load("ai-proxy", me, create);
+  assert.equal(await run(ask), code);
+  assert.match(run.error, want);
+  assert.doesNotMatch(run.error, /ANTHROPIC|\.sql|key/i);
+}
+console.log("ok  ai: each failure gets its own reason");
 
 // web-push: only the database webhook may send, only to that user's browsers,
 // only the cross-device types; gone browsers are removed.

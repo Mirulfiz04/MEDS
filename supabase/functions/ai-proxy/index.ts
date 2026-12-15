@@ -63,7 +63,8 @@ Deno.serve(async (req: Request) => {
 
     const apiKey = Deno.env.get("ANTHROPIC_API_KEY");
     if (!apiKey) {
-      return json({ error: "Server AI is not configured (ANTHROPIC_API_KEY)." }, 500);
+      console.error("ANTHROPIC_API_KEY is not set");
+      return json({ error: NOT_SET_UP }, 500);
     }
 
     const limited = await rateLimited(supabase, "ai", MAX_REQUESTS_PER_HOUR);
@@ -88,6 +89,9 @@ Deno.serve(async (req: Request) => {
     const text = msg.content
       .flatMap((b) => (b.type === "text" ? [b.text] : []))
       .join("");
+    if (msg.stop_reason === "max_tokens") {
+      return json({ error: "The AI answer was cut off. Try again." }, 502);
+    }
     if (msg.stop_reason !== "end_turn" || !text) {
       return json({ error: "The AI returned an incomplete answer. Try again." }, 502);
     }
@@ -96,7 +100,7 @@ Deno.serve(async (req: Request) => {
   } catch (e) {
     console.error(e);
     if (e instanceof Anthropic.APIError) {
-      return json({ error: friendlyClaudeError(e.status) }, e.status === 429 ? 429 : 502);
+      return json({ error: friendlyClaudeError(e.status, e.message) }, e.status === 429 ? 429 : 502);
     }
     return json({ error: "Unexpected error. Please try again." }, 500);
   }
@@ -127,7 +131,7 @@ async function rateLimited(
   });
   if (error) {
     console.error(error);
-    return json({ error: "Server rate limit is not set up (run supabase_setup_hardening.sql)." }, 500);
+    return json({ error: NOT_SET_UP }, 500);
   }
   if (!allowed) {
     return json({ error: "Too many AI requests. Please try again later." }, 429);
@@ -135,10 +139,14 @@ async function rateLimited(
   return null;
 }
 
-function friendlyClaudeError(status: number | undefined): string {
+// Shown to every user, so it names the kind of problem, never a secret or file.
+const NOT_SET_UP = "The AI service is not set up correctly. Tell the administrator.";
+
+function friendlyClaudeError(status: number | undefined, detail = ""): string {
   if (status === undefined) return "The server could not reach Claude. Try again shortly.";
-  if (status === 401 || status === 403) {
-    return "Claude rejected the server's API key (check the ANTHROPIC_API_KEY secret).";
+  if (status === 401 || status === 403) return NOT_SET_UP;
+  if (/credit balance|usage limit/i.test(detail)) {
+    return "The AI service has reached its usage limit. Tell the administrator.";
   }
   if (status === 429) return "AI rate limit reached. Please wait a moment and try again.";
   if (status >= 500) return "The AI service is busy right now. Try again shortly.";
