@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../models/user_profile.dart';
@@ -119,7 +119,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       return 'No route to the sensor. Join the MEDS_ESP32 Wi-Fi (keep mobile '
           'data on for internet).';
     }
-    return s;
+    debugPrint(s);
+    return 'Could not reach the sensor.';
   }
 
   void _setTransport(SensorTransport t) {
@@ -183,7 +184,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       return 'Could not find MEDS_ESP32. Make sure the ESP32 is powered, '
           'running the BLE firmware, and Bluetooth is on.';
     }
-    return s;
+    debugPrint(s);
+    return 'Could not reach the sensor over Bluetooth.';
   }
 
   Future<void> _load() async {
