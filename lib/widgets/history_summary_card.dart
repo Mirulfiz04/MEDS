@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../viewmodels/history_view_model.dart';
 
-/// Compact 3-up summary for the History screen (Total Sessions / Avg BPM /
-/// Most Frequent Emotion). Recomputes from whatever is currently filtered.
+/// Compact summary for the History screen (Avg BPM, Most Frequent Emotion and
+/// the session counts). Recomputes from whatever is currently filtered.
 class HistorySummaryCard extends StatelessWidget {
   final HistorySummary summary;
   const HistorySummaryCard({super.key, required this.summary});
@@ -22,16 +22,6 @@ class HistorySummaryCard extends StatelessWidget {
         Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Expanded(
-            child: _cell(context, 
-              icon: Icons.event_note,
-              color: MedsColors.purple,
-              label: 'Total Sessions',
-              value: '${summary.totalSessions}',
-              sub: 'This filter',
-            ),
-          ),
-          _divider(context),
           Expanded(
             child: _cell(context, 
               icon: Icons.favorite,

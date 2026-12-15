@@ -4,6 +4,7 @@ import 'package:meds_flutter_no_python/models/detection_session.dart';
 import 'package:meds_flutter_no_python/models/emotion_reading.dart';
 import 'package:meds_flutter_no_python/models/insights_data.dart';
 import 'package:meds_flutter_no_python/models/session_summary.dart';
+import 'package:meds_flutter_no_python/screens/home_screen.dart';
 import 'package:meds_flutter_no_python/services/insights_calculator.dart';
 import 'package:meds_flutter_no_python/theme/app_theme.dart';
 import 'package:meds_flutter_no_python/viewmodels/history_view_model.dart';
@@ -110,6 +111,21 @@ void main() {
     expect(sum(1).hasResults, isFalse);
   });
 
+  test('Home shows values only from sessions with results', () {
+    final now = _start.add(const Duration(hours: 1));
+    final none = weekOverview([_session('completed')], _faces(2), now);
+    expect(none.validSessions, 0);
+    expect(none.avgBpm, 0);
+    expect(none.hasData, isFalse);
+    final one = weekOverview([_session('completed')], _faces(3), now);
+    expect((one.validSessions, one.avgBpm, one.dominantEmotion),
+        (1, 70, 'Happy'));
+    final lastWeek =
+        weekOverview([_session('completed')], _faces(3),
+            now.add(const Duration(days: 7)));
+    expect(lastWeek.validSessions, 0);
+  });
+
   testWidgets('History says how many have results', (tester) async {
     Future<void> show(int total, int withResults) => _pump(
         tester,
@@ -122,6 +138,9 @@ void main() {
                 topEmotionPercent: 100)));
     await show(3, 2);
     expect(find.text('3 sessions · 2 with results'), findsOneWidget);
+    expect(find.text('Total Sessions'), findsNothing);
+    expect(find.text('Avg. BPM'), findsOneWidget);
+    expect(find.text('Most Frequent'), findsOneWidget);
     await show(1, 0);
     expect(find.text('1 session · 0 with results'), findsOneWidget);
   });

@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/stress_level.dart';
 import '../models/detection_session.dart';
 import '../models/emotion_reading.dart';
+import '../models/insights_data.dart';
 import '../services/auth_service.dart';
 import '../services/insights_calculator.dart';
 import '../services/notification_prefs.dart';
@@ -42,6 +43,22 @@ String greetingFor(int hour) => switch (hour) {
       _ => 'Good evening',
     };
 
+/// This week's overview cards, by the same rule as Insights: only sessions with
+/// results count, for the number of sessions and every value beside it.
+@visibleForTesting
+InsightsData weekOverview(List<DetectionSession> sessions,
+    List<EmotionReading> readings, DateTime now) {
+  final monday = DateTime(now.year, now.month, now.day - (now.weekday - 1));
+  return InsightsCalculator.compute(
+    sessions: sessions,
+    readings: readings,
+    start: monday,
+    end: DateTime(monday.year, monday.month, monday.day + 7),
+    prevStart: DateTime(monday.year, monday.month, monday.day - 7),
+    prevEnd: monday,
+  );
+}
+
 class HomeScreen extends StatefulWidget {
   final List<CameraDescription> cameras;
   final ValueChanged<int> onOpenTab;
@@ -69,10 +86,7 @@ class _HomeScreenState extends State<HomeScreen> {
   // Dashboard data.
   bool _loading = true;
   EmotionReading? _latest;
-  int _sessionsThisWeek = 0;
-  int? _avgHr;
-  String? _topEmotion;
-  double? _avgStress;
+  InsightsData _overview = InsightsData.empty;
   DetectionSession? _recentSession;
   String? _recentEmotion;
   int? _recentHr;
@@ -136,15 +150,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
       setState(() {
         _latest = readings.isNotEmpty ? readings.first : null;
-        _sessionsThisWeek = sessions
-            .where((s) =>
-                !s.startTime.toLocal().isBefore(weekStart) &&
-                InsightsCalculator.hasResults(
-                    s, bySession[s.sessionId] ?? const <EmotionReading>[]))
-            .length;
-        _avgHr = _avgHrOf(thisWeek);
-        _topEmotion = _modeEmotion(thisWeek);
-        _avgStress = _stressIndex(thisWeek);
+        _overview = weekOverview(sessions, readings, now);
         _recentSession = recent;
         _recentEmotion = _modeEmotion(recentReadings);
         _recentHr = _avgHrOf(recentReadings);
@@ -283,10 +289,10 @@ class _HomeScreenState extends State<HomeScreen> {
         FadeSlideIn(
           delay: const Duration(milliseconds: 120),
           child: OverviewCards(
-            sessions: _sessionsThisWeek,
-            avgHr: _avgHr,
-            emotion: _topEmotion,
-            stress: _avgStress,
+            sessions: _overview.validSessions,
+            avgHr: _overview.avgBpm > 0 ? _overview.avgBpm : null,
+            emotion: _overview.hasData ? _overview.dominantEmotion : null,
+            stress: _overview.hasData ? _overview.stressIndicator : null,
             sessionsNote: 'This Week',
             heartNote: 'This Week',
             emotionNote: 'This Week',
