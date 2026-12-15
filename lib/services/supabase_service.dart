@@ -33,11 +33,19 @@ class SupabaseService implements NotificationRepo {
   SupabaseClient get _db => Supabase.instance.client;
 
   /// Shared by every instance, so a failed reading outlives the screen.
-  static final _readings = ReadingQueue((rows) async {
-    await Supabase.instance.client
-        .from('emotion_readings')
-        .insert(rows, defaultToNull: false);
-  });
+  static final _readings = ReadingQueue(ignoringRepeats(
+    upsert: (rows) async {
+      await Supabase.instance.client.from('emotion_readings').upsert(rows,
+          onConflict: 'user_id,client_id',
+          ignoreDuplicates: true,
+          defaultToNull: false);
+    },
+    insert: (rows) async {
+      await Supabase.instance.client
+          .from('emotion_readings')
+          .insert(rows, defaultToNull: false);
+    },
+  ));
 
   /// The signed-in user's id, or null when signed out.
   String? get currentUserId => _db.auth.currentUser?.id;

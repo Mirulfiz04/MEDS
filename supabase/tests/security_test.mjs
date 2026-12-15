@@ -50,6 +50,7 @@ const files = [
   "supabase_setup_admin_user_mgmt.sql",
   "supabase_setup_hardening.sql", "supabase_setup_hardening.sql", // re-run safe?
   "supabase_setup_session_times.sql", "supabase_setup_web_push.sql",
+  "supabase_setup_reading_ids.sql", "supabase_setup_reading_ids.sql", // re-run safe?
 ];
 for (const f of files) {
   try { await db.exec(readFileSync(`${APP}/${f}`, "utf8")); }
@@ -208,6 +209,16 @@ await db.exec(`alter table public.detection_sessions disable trigger sessions_fi
   alter table public.detection_sessions enable trigger sessions_fix_end_time;`);
 await db.exec(readFileSync(`${APP}/supabase_setup_session_times.sql`, "utf8"));
 check((await times(sT)).zero, "an already stored bad row is repaired");
+
+// --- resent readings (issue #158) -------------------------------------------
+const rid = "00000000-0000-4000-8000-000000000001";
+const send = (uid) => as(uid, `insert into public.emotion_readings (emotion, confidence, user_id, client_id)
+  values ('Happy', 0.5, $1, $2) on conflict (user_id, client_id) do nothing`, [uid, rid]);
+await send(A);
+await send(A); // the resend: no error, no second row
+await send(B);
+check((await one(`select count(*)::int c from public.emotion_readings where client_id = '${rid}'`)).c === 2,
+  "a resent reading is stored once, per user");
 
 // --- limits and consent date ------------------------------------------------
 await as(A, `update public.profiles set name = repeat('n', 5000), consent_at = '2000-01-01' where id = $1`, [A]);
