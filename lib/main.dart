@@ -17,6 +17,7 @@ import 'services/sensor_config.dart';
 import 'services/supabase_service.dart';
 import 'services/web_push.dart';
 import 'theme/app_theme.dart';
+import 'widgets/page_column.dart';
 import 'widgets/tab_fade.dart';
 import 'widgets/meds_bottom_bar.dart';
 
@@ -105,6 +106,7 @@ class MEDSApp extends StatelessWidget {
         theme: buildLightTheme(),
         darkTheme: buildDarkTheme(),
         themeMode: themeController.mode,
+        builder: (context, child) => PageColumn(child: child!),
         home: AuthGate(cameras: cameras),
       ),
     );
@@ -142,68 +144,6 @@ class _MainShellState extends State<MainShell> {
     }
   }
 
-  Widget _railLayout(Widget pages, double width) {
-    final extended = width >= 1200;
-    return Scaffold(
-      body: Row(
-        children: [
-          NavigationRail(
-            extended: extended,
-            selectedIndex: _index,
-            onDestinationSelected: (i) => setState(() => _index = i),
-            leading: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: extended
-                  ? FloatingActionButton.extended(
-                      onPressed: _startLive,
-                      backgroundColor: medsNavAccent,
-                      foregroundColor: Colors.white,
-                      icon: const Icon(Icons.center_focus_strong),
-                      label: const Text('Start session'),
-                    )
-                  : FloatingActionButton(
-                      onPressed: _startLive,
-                      backgroundColor: medsNavAccent,
-                      foregroundColor: Colors.white,
-                      tooltip: 'Start a live session',
-                      child: const Icon(Icons.center_focus_strong),
-                    ),
-            ),
-            destinations: const [
-              NavigationRailDestination(
-                  icon: Icon(Icons.home_outlined),
-                  selectedIcon: Icon(Icons.home),
-                  label: Text('Home')),
-              NavigationRailDestination(
-                  icon: Icon(Icons.history_outlined),
-                  selectedIcon: Icon(Icons.history),
-                  label: Text('History')),
-              NavigationRailDestination(
-                  icon: Icon(Icons.insights_outlined),
-                  selectedIcon: Icon(Icons.insights),
-                  label: Text('Insights')),
-              NavigationRailDestination(
-                  icon: Icon(Icons.person_outline),
-                  selectedIcon: Icon(Icons.person),
-                  label: Text('Profile')),
-            ],
-          ),
-          const VerticalDivider(width: 1),
-          Expanded(
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: ConstrainedBox(
-                constraints:
-                    BoxConstraints(maxWidth: width >= 840 ? 1120 : 720),
-                child: pages,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final pages = TabFade(
@@ -232,9 +172,6 @@ class _MainShellState extends State<MainShell> {
         ],
       ),
     );
-    final width = MediaQuery.sizeOf(context).width;
-    // Wide browser window: side rail + centred, width-limited content.
-    if (kIsWeb && width >= 600) return _railLayout(pages, width);
     return Scaffold(
       body: pages,
       floatingActionButton: SizedBox(
