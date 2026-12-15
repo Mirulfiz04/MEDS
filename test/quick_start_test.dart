@@ -95,6 +95,7 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
     expect(find.text('Start with warnings?'), findsOneWidget);
+    expect(find.textContaining('emulator'), findsNothing); // #159
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 10));

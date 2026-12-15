@@ -36,7 +36,8 @@ class AiSummaryService {
     try {
       final readings = await _svc.fetchReadingsForSession(sessionId);
       if (readings.isEmpty) {
-        await _fail(sessionId, 'No readings to analyze.', userId);
+        // Stored so the session card can say so; no alert, a retry cannot help.
+        await _setFailed(sessionId, 'No readings to analyze.');
         return null;
       }
 
@@ -62,9 +63,13 @@ class AiSummaryService {
   }
 
   Future<void> _fail(String sessionId, String error, String? userId) async {
+    await _setFailed(sessionId, error);
+    await notifications.aiSummaryFailed(sessionId: sessionId, userId: userId);
+  }
+
+  Future<void> _setFailed(String sessionId, String error) async {
     try {
       await _svc.setSessionAiStatus(sessionId, 'failed', error: error);
     } catch (_) {}
-    await notifications.aiSummaryFailed(sessionId: sessionId, userId: userId);
   }
 }
