@@ -65,4 +65,44 @@ void main() {
     final raw = frame(0, hrValid: 0, algoHr: 80, ir: 0, red: 0);
     expect(play(SensorFilter(), raw, 6).hr, 0);
   });
+
+  test('a first reading of 130 with no history is not halved and needs 5 in a row', () {
+    final filter = SensorFilter();
+    final first = filter.process(frame(130));
+    expect(first.hr, 0);
+    expect(first.sensorQuality, 'BAD SIGNAL');
+    expect(play(filter, frame(130), 3).hr, 0);
+    final held = play(filter, frame(130), 1);
+    expect(held.hr, 130);
+    expect(held.sensorQuality, 'GOOD');
+  });
+
+  test('a real jump from 70 to 110 is held back for 4 readings, then shown', () {
+    final filter = SensorFilter();
+    play(filter, frame(70), 5);
+    final early = play(filter, frame(110), 4);
+    expect(early.hr, 70);
+    expect(early.sensorQuality, 'HOLDING HR');
+    expect(play(filter, frame(110), 1).hr, 110);
+  });
+
+  test('a lifted finger keeps the shown value, and a new placement is read afresh', () {
+    final filter = SensorFilter();
+    play(filter, frame(70), 5);
+    final lifted = filter.process(frame(0, hrValid: 0, status: 'no_finger'));
+    expect(lifted.hr, 70);
+    expect(lifted.sensorQuality, 'NO FINGER');
+    final placed = play(filter, frame(76), 5);
+    expect(placed.sensorQuality, 'GOOD');
+    expect(placed.hr, closeTo(76, 1));
+  });
+
+  test('a source with only BPM stays GOOD frame after frame', () {
+    final filter = SensorFilter();
+    for (final bpm in [68, 70, 72, 71, 69, 73]) {
+      final out = filter.process(frame(bpm, ir: 0, red: 0));
+      expect(out.sensorQuality, 'GOOD');
+      expect(out.hr, greaterThan(0));
+    }
+  });
 }
