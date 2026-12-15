@@ -1,3 +1,4 @@
+import '../services/insights_calculator.dart';
 import 'package:intl/intl.dart';
 
 import 'ai_insight.dart';
@@ -67,6 +68,9 @@ class SessionSummary {
   final String status; // session status: active | completed | cancelled
   final DateTime createdAt;
 
+  /// Counted by Insights and Home; see [InsightsCalculator.hasResults].
+  final bool hasResults;
+
   const SessionSummary({
     required this.sessionId,
     required this.userId,
@@ -83,6 +87,7 @@ class SessionSummary {
     required this.aiSummaryStatus,
     required this.aiSummary,
     required this.status,
+    this.hasResults = false,
     required this.createdAt,
   });
 
@@ -157,6 +162,7 @@ class SessionSummary {
     final cameraOff = readings.any((r) => !r.hasEmotion);
 
     return SessionSummary(
+      hasResults: InsightsCalculator.hasResults(s, readings),
       sessionId: s.sessionId,
       userId: s.userId,
       startTime: s.startTime,

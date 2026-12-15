@@ -18,7 +18,8 @@ class HistorySummaryCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: MedsColors.purple.withValues(alpha: 0.18)),
       ),
-      child: Row(
+      child: Column(children: [
+        Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Expanded(
@@ -55,6 +56,14 @@ class HistorySummaryCard extends StatelessWidget {
           ),
         ],
       ),
+        const SizedBox(height: 10),
+        Text(
+            '${summary.totalSessions} '
+            '${summary.totalSessions == 1 ? 'session' : 'sessions'} · '
+            '${summary.sessionsWithResults} with results',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 12, color: MedsColors.mutedOf(context))),
+      ]),
     );
   }
 

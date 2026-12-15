@@ -8,6 +8,7 @@ import '../models/stress_level.dart';
 import '../models/detection_session.dart';
 import '../models/emotion_reading.dart';
 import '../services/auth_service.dart';
+import '../services/insights_calculator.dart';
 import '../services/notification_prefs.dart';
 import '../services/notification_service.dart';
 import '../services/supabase_service.dart';
@@ -16,6 +17,7 @@ import '../theme/app_theme.dart';
 import '../widgets/ai_insight_card.dart';
 import '../widgets/animated_fun.dart';
 import '../widgets/notification_bell.dart';
+import '../widgets/overview_cards.dart';
 import '../widgets/ui_kit.dart';
 import 'emotion_analytics_screen.dart';
 import 'session_details_page.dart';
@@ -101,8 +103,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final uid = _auth.currentUser?.id;
     if (uid == null) return;
     try {
-      final readings = await _svc.fetchReadingsForUser(uid, limit: 500);
-      final sessions = await _svc.fetchSessions(limit: 50);
+      final readings = await _svc.fetchReadingsForUser(uid);
+      final sessions = await _svc.fetchSessions();
       if (!mounted) return;
 
       final now = DateTime.now();
@@ -135,7 +137,10 @@ class _HomeScreenState extends State<HomeScreen> {
       setState(() {
         _latest = readings.isNotEmpty ? readings.first : null;
         _sessionsThisWeek = sessions
-            .where((s) => !s.startTime.toLocal().isBefore(weekStart))
+            .where((s) =>
+                !s.startTime.toLocal().isBefore(weekStart) &&
+                InsightsCalculator.hasResults(
+                    s, bySession[s.sessionId] ?? const <EmotionReading>[]))
             .length;
         _avgHr = _avgHrOf(thisWeek);
         _topEmotion = _modeEmotion(thisWeek);
@@ -277,11 +282,15 @@ class _HomeScreenState extends State<HomeScreen> {
         const SizedBox(height: 12),
         FadeSlideIn(
           delay: const Duration(milliseconds: 120),
-          child: OverviewGrid(
+          child: OverviewCards(
             sessions: _sessionsThisWeek,
             avgHr: _avgHr,
-            topEmotion: _topEmotion,
-            avgStress: _avgStress,
+            emotion: _topEmotion,
+            stress: _avgStress,
+            sessionsNote: 'This Week',
+            heartNote: 'This Week',
+            emotionNote: 'This Week',
+            stressNote: 'This Week',
           ),
         ),
       ],
@@ -851,157 +860,6 @@ class _StatusCard extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-// ---- Quick overview -------------------------------------------------------
-
-@visibleForTesting
-class OverviewGrid extends StatelessWidget {
-  final int sessions;
-  final int? avgHr;
-  final String? topEmotion;
-  final double? avgStress;
-
-  const OverviewGrid({
-    super.key,
-    required this.sessions,
-    required this.avgHr,
-    required this.topEmotion,
-    required this.avgStress,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: _StatCard(
-            icon: Icons.event_note,
-            color: MedsColors.purple,
-            label: 'Sessions',
-            value: '$sessions',
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _StatCard(
-            icon: Icons.favorite,
-            color: MedsColors.pink,
-            label: 'Avg. Heart Rate',
-            value: avgHr != null ? '$avgHr' : '--',
-            unit: 'BPM',
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _StatCard(
-            icon: Icons.mood,
-            color: MedsColors.greenDark,
-            label: 'Top Emotion',
-            value: topEmotion ?? '--',
-            small: true,
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _StatCard(
-            icon: Icons.speed,
-            color: MedsColors.amber,
-            label: 'Avg. Stress',
-            value: avgStress != null ? stressLevelOfIndex(avgStress!) : '--',
-            small: true,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _StatCard extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-  final String label;
-  final String value;
-  final String? unit;
-  final bool small;
-
-  const _StatCard({
-    required this.icon,
-    required this.color,
-    required this.label,
-    required this.value,
-    this.unit,
-    this.small = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: softShadow(context),
-      ),
-      child: Column(
-        children: [
-          Container(
-            width: 30,
-            height: 30,
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(9),
-            ),
-            child: Icon(icon, color: color, size: 16),
-          ),
-          const SizedBox(height: 7),
-          SizedBox(
-            // Two label lines; grows with the text size so 130% is not clipped.
-            height: MediaQuery.textScalerOf(context).scale(28),
-            child: Center(
-              child: Text(
-                label,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                    fontSize: 12, height: 1.1, color: MedsColors.mutedOf(context)),
-              ),
-            ),
-          ),
-          const SizedBox(height: 4),
-          // Shrinks a long value ("Moderate" at 125% text) instead of cutting it.
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text.rich(
-            TextSpan(
-              text: value,
-              style: TextStyle(
-                fontSize: small ? 14 : 18,
-                fontWeight: FontWeight.bold,
-                color: Theme.of(context).colorScheme.onSurface,
-              ),
-              children: [
-                if (unit != null)
-                  TextSpan(
-                    text: ' $unit',
-                    style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.normal,
-                        color: MedsColors.mutedOf(context)),
-                  ),
-              ],
-            ),
-              maxLines: 1,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text('This Week',
-              style: TextStyle(fontSize: 12, color: MedsColors.mutedOf(context))),
-        ],
-      ),
     );
   }
 }

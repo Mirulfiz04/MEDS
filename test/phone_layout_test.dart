@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:meds_flutter_no_python/widgets/overview_cards.dart';
 import 'package:meds_flutter_no_python/models/detection_session.dart';
-import 'package:meds_flutter_no_python/screens/home_screen.dart';
 import 'package:meds_flutter_no_python/theme/app_theme.dart';
 import 'package:meds_flutter_no_python/widgets/insights_empty_state.dart';
 import 'package:meds_flutter_no_python/widgets/session_summary_card.dart';
@@ -86,8 +86,8 @@ void main() {
       // avgStress 2.5 reads 'Moderate', the longest level ("Moder..." on the Mi 11).
       await _pump(
           tester,
-          const OverviewGrid(
-              sessions: 22, avgHr: 72, topEmotion: 'Surprise', avgStress: 2.5),
+          const OverviewCards(
+              sessions: 22, avgHr: 72, emotion: 'Surprise', stress: 2.5),
           scale);
       expect(tester.takeException(), isNull);
       // Values only: the test font's square glyphs make labels wider than on a
