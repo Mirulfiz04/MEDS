@@ -23,7 +23,11 @@ import 'widgets/meds_bottom_bar.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   // The opening animation plays while startup runs.
-  runApp(AppOpening(ready: _startUp()));
+  runApp(AppOpening(
+    ready: _startUp(),
+    // Signed out, the first page is the login, which has the logo to glide to.
+    waitForLogo: () => Supabase.instance.client.auth.currentSession == null,
+  ));
 }
 
 Future<Widget> _startUp() async {
