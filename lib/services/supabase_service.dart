@@ -8,6 +8,7 @@ import '../models/session_liveness.dart';
 import 'notification_service.dart';
 import 'paged_fetch.dart';
 import 'reading_queue.dart';
+import 'time_limit_client.dart';
 import 'trend_service.dart';
 
 /// An update that named a column this database doesn't have (Postgres, or
@@ -26,8 +27,8 @@ class SupabaseService implements NotificationRepo {
   static String get url => _url;
   static String get publishableKey => _anonKey;
 
-  static Future<void> init() =>
-      Supabase.initialize(url: _url, publishableKey: _anonKey);
+  static Future<void> init() => Supabase.initialize(
+      url: _url, publishableKey: _anonKey, httpClient: TimeLimitClient());
 
   SupabaseClient get _db => Supabase.instance.client;
 
