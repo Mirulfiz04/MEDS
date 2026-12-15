@@ -6,6 +6,7 @@ import '../../services/sensor_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/ui_kit.dart';
 import '../../widgets/meds_loader.dart';
+import '../../services/friendly_error.dart';
 
 enum _Health { checking, ok, warn, fail }
 
@@ -74,7 +75,7 @@ class _AdminStatusScreenState extends State<AdminStatusScreen> {
       final n = await _admin.countRows('profiles');
       _set(_database, _Health.ok, 'Connected · $n profiles');
     } catch (e) {
-      _set(_database, _Health.fail, 'Query failed: $e');
+      _set(_database, _Health.fail, 'Query failed: ${friendlyError(e)}');
     }
   }
 
@@ -92,7 +93,7 @@ class _AdminStatusScreenState extends State<AdminStatusScreen> {
       final n = await _admin.countRows('emotion_readings');
       _set(_readingsTable, _Health.ok, '$n readings');
     } catch (e) {
-      _set(_readingsTable, _Health.fail, 'Query failed: $e');
+      _set(_readingsTable, _Health.fail, 'Query failed: ${friendlyError(e)}');
     }
   }
 

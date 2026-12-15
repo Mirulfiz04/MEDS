@@ -19,6 +19,7 @@ import '../widgets/readiness_status_row.dart';
 import '../widgets/ui_kit.dart';
 import 'live_session_screen.dart';
 import '../widgets/meds_loader.dart';
+import '../services/friendly_error.dart';
 
 const Color _accent = MedsColors.accent;
 
@@ -278,7 +279,7 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
       if (!mounted) return;
       setState(() => _starting = false);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Could not start session: $e'),
+        content: Text('Could not start session: ${friendlyError(e)}'),
         backgroundColor: Colors.red.shade700,
       ));
     }
