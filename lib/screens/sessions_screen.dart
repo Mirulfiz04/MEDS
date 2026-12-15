@@ -7,6 +7,7 @@ import '../theme/app_theme.dart';
 import '../widgets/session_ai_summary_card.dart';
 import '../widgets/ui_kit.dart';
 import '../widgets/meds_loader.dart';
+import '../services/friendly_error.dart';
 
 class SessionsScreen extends StatefulWidget {
   const SessionsScreen({super.key});
@@ -369,7 +370,7 @@ class _SessionDetailLoaderScreenState extends State<SessionDetailLoaderScreen> {
       final s = await _svc.fetchSession(widget.sessionId);
       if (mounted) setState(() => _session = s);
     } catch (e) {
-      if (mounted) setState(() => _error = 'Could not open session: $e');
+      if (mounted) setState(() => _error = 'Could not open session: ${friendlyError(e)}');
     }
   }
 

@@ -8,6 +8,7 @@ import '../../services/admin_service.dart';
 import '../../widgets/ui_kit.dart';
 import '../../widgets/meds_loader.dart';
 import '../../theme/app_theme.dart';
+import '../../services/friendly_error.dart';
 
 class AdminReportsScreen extends StatefulWidget {
   const AdminReportsScreen({super.key});
@@ -44,7 +45,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
       _summary = _buildSummary(users, sessions, readings, totalReadings);
       _sessionsCsv = _buildSessionsCsv(users, sessions);
     } catch (e) {
-      _summary = 'Failed to build report: $e';
+      _summary = 'Failed to build report: ${friendlyError(e)}';
     } finally {
       if (mounted) setState(() => _loading = false);
     }

@@ -5,6 +5,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/admin/user_badges.dart';
 import '../../widgets/ui_kit.dart';
 import '../../widgets/meds_loader.dart';
+import '../../services/friendly_error.dart';
 
 /// Administrator form for creating a new account. The sign-up runs on a
 /// throwaway client (see [AdminService.createUser]) so the administrator stays
@@ -59,7 +60,7 @@ class _AdminAddUserScreenState extends State<AdminAddUserScreen> {
         setState(() => _submitting = false);
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           backgroundColor: MedsColors.red,
-          content: Text('Could not create user: $e'),
+          content: Text('Could not create user: ${friendlyError(e)}'),
         ));
       }
     }

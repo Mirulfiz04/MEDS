@@ -4,6 +4,7 @@ import '../../services/auth_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/ui_kit.dart';
 import '../../widgets/meds_loader.dart';
+import '../../services/friendly_error.dart';
 
 /// Accent colour — shared with the login screen via `authAccent`.
 const Color _accent = authAccent;
@@ -112,9 +113,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
         );
       }
     } on AuthException catch (e) {
-      _showError(e.message);
+      _showError(friendlyError(e));
     } catch (e) {
-      _showError('Registration failed: $e');
+      _showError('Registration failed: ${friendlyError(e)}');
     } finally {
       if (mounted) setState(() => _loading = false);
     }
