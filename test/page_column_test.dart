@@ -88,6 +88,28 @@ void main() {
         AdminSettingsScreen(profileLoader: () async => person('admin')),
   };
 
+  testWidgets('the page gradient carries on past the column edges',
+      (tester) async {
+    const g = LinearGradient(colors: [Colors.white, Colors.purple]);
+    Gradient? outside() => (tester
+            .widget<DecoratedBox>(find
+                .descendant(
+                    of: find.byType(PageColumn),
+                    matching: find.byType(DecoratedBox))
+                .first)
+            .decoration as BoxDecoration)
+        .gradient;
+    await _show(tester, 1440,
+        const Scaffold(body: PageBackdrop(gradient: g, child: SizedBox.expand())));
+    await tester.pump();
+    await tester.pump();
+    expect(outside(), g);
+    await _show(tester, 1440, const Scaffold(body: SizedBox.expand()));
+    await tester.pump();
+    await tester.pump();
+    expect(outside(), isNull);
+  });
+
   for (final entry in screens.entries) {
     for (final width in _widths) {
       testWidgets('${entry.key} stays in the column at ${width.toInt()} wide',

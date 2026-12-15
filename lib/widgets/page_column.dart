@@ -5,6 +5,54 @@ import 'package:flutter/material.dart';
 /// rest, so every page looks the same. Narrower windows are left untouched.
 const double kPageColumnWidth = 480;
 
+/// What the page behind the column shows beside it: the gradient of the page on
+/// top (see [PageBackdrop]), or the plain background when it has none.
+final ValueNotifier<Gradient?> pageBackdrop = ValueNotifier(null);
+
+/// A page background gradient that carries on past the column edges.
+class PageBackdrop extends StatefulWidget {
+  final Gradient gradient;
+  final Widget child;
+  const PageBackdrop({super.key, required this.gradient, required this.child});
+
+  @override
+  State<PageBackdrop> createState() => _PageBackdropState();
+}
+
+class _PageBackdropState extends State<PageBackdrop> {
+  // Pages stack (sign in, then register on top); the top one shows.
+  static final _shown = <_PageBackdropState>[];
+
+  static void _sync() => WidgetsBinding.instance.addPostFrameCallback((_) =>
+      pageBackdrop.value = _shown.isEmpty ? null : _shown.last.widget.gradient);
+
+  @override
+  void initState() {
+    super.initState();
+    _shown.add(this);
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(PageBackdrop old) {
+    super.didUpdateWidget(old);
+    _sync();
+  }
+
+  @override
+  void dispose() {
+    _shown.remove(this);
+    _sync();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      DecoratedBox(
+          decoration: BoxDecoration(gradient: widget.gradient),
+          child: widget.child);
+}
+
 /// Put around the app's navigator (`MaterialApp.builder`). Everything inside
 /// also sees the column as the screen, so layouts pick their phone variant.
 class PageColumn extends StatelessWidget {
@@ -15,8 +63,14 @@ class PageColumn extends StatelessWidget {
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
     if (media.size.width <= kPageColumnWidth) return child;
-    return ColoredBox(
-      color: Theme.of(context).scaffoldBackgroundColor,
+    return ValueListenableBuilder<Gradient?>(
+      valueListenable: pageBackdrop,
+      builder: (context, gradient, child) => DecoratedBox(
+        decoration: BoxDecoration(
+            color: Theme.of(context).scaffoldBackgroundColor,
+            gradient: gradient),
+        child: child,
+      ),
       child: Center(
         child: SizedBox(
           width: kPageColumnWidth,
