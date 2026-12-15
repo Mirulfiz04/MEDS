@@ -5,6 +5,7 @@ import 'package:meds_flutter_no_python/models/emotion_reading.dart';
 import 'package:meds_flutter_no_python/models/insights_data.dart';
 import 'package:meds_flutter_no_python/models/session_summary.dart';
 import 'package:meds_flutter_no_python/services/insights_calculator.dart';
+import 'package:meds_flutter_no_python/theme/app_theme.dart';
 import 'package:meds_flutter_no_python/viewmodels/history_view_model.dart';
 import 'package:meds_flutter_no_python/widgets/history_summary_card.dart';
 import 'package:meds_flutter_no_python/widgets/insights_summary_cards.dart';
@@ -87,7 +88,9 @@ void main() {
       expect(find.text(n), findsOneWidget);
     }
     expect(find.textContaining('vs last'), findsNothing);
-    expect(find.text('↓ 12%'), findsOneWidget);
+    expect(tester.widget<Text>(find.text('↓ 12%')).style?.color,
+        MedsColors.greenDark);
+    expect(find.text('62% of valid'), findsOneWidget);
     expect(find.text('↑ 0%'), findsNothing); // no change: nothing to show
   });
 

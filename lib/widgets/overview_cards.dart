@@ -14,6 +14,8 @@ class OverviewCards extends StatelessWidget {
   final String? heartNote;
   final String? emotionNote;
   final String? stressNote;
+  final Color? heartNoteColor;
+  final Color? stressNoteColor;
 
   const OverviewCards({
     super.key,
@@ -25,6 +27,8 @@ class OverviewCards extends StatelessWidget {
     this.heartNote,
     this.emotionNote,
     this.stressNote,
+    this.heartNoteColor,
+    this.stressNoteColor,
   });
 
   @override
@@ -44,6 +48,7 @@ class OverviewCards extends StatelessWidget {
         value: avgHr != null ? '$avgHr' : '--',
         unit: 'BPM',
         note: heartNote,
+        noteColor: heartNoteColor,
       ),
       OverviewCard(
         icon: Icons.mood,
@@ -60,6 +65,7 @@ class OverviewCards extends StatelessWidget {
         value: stress != null ? stressLevelOfIndex(stress!) : '--',
         small: true,
         note: stressNote,
+        noteColor: stressNoteColor,
       ),
     ];
     return Row(
@@ -82,6 +88,7 @@ class OverviewCard extends StatelessWidget {
   final String value;
   final String? unit;
   final String? note;
+  final Color? noteColor;
   final bool small;
 
   const OverviewCard({
@@ -92,6 +99,7 @@ class OverviewCard extends StatelessWidget {
     required this.value,
     this.unit,
     this.note,
+    this.noteColor,
     this.small = false,
   });
 
@@ -148,7 +156,8 @@ class OverviewCard extends StatelessWidget {
           ),
           line(
               18,
-              Text(note ?? '', style: TextStyle(fontSize: 12, color: muted))),
+              Text(note ?? '',
+                  style: TextStyle(fontSize: 12, color: noteColor ?? muted))),
         ],
       ),
     );
