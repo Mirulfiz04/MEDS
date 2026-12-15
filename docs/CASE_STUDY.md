@@ -58,6 +58,14 @@ versions or stubs, so one codebase serves both.
 - Releases are built by CI. The website and Edge Functions redeploy on every
   push to `main`.
 
+## Working in sprints
+
+Work is planned in two-week sprints on GitHub milestones. Sprint 1 closed
+with 14 issues done. Sprint 2 started on 2026-12-15 with 21 carried-over
+issues, mostly heart-rate accuracy, AI summaries and website polish. Risky
+changes wait: a heart-rate filter change is held as a draft until it has been
+checked on a real sensor, because a unit test cannot prove it is right.
+
 ## The team of agents
 
 The work was split between Claude Code sessions, each with one job: release,
@@ -92,4 +100,5 @@ Rust", which was a useful result.
 - Not a medical device; results are for awareness, not diagnosis.
 - Android and the website only; there is no iPhone app.
 - Smartwatch support has not been tested on a real watch.
+- On wide screens the website shows the phone layout in a centred column, not a full desktop design.
 - Emotion detection is imperfect, especially for rarer emotions.
