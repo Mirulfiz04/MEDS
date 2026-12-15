@@ -171,7 +171,10 @@ jobs:
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" "$apk" --clobber
           else
-            gh release create "$GITHUB_REF_NAME" "$apk" --title "MEDS $GITHUB_REF_NAME" --generate-notes
+            # Hand-written notes in docs/release-notes/<tag>.md when present, else generated ones.
+            notes=--generate-notes
+            [ -f "docs/release-notes/$GITHUB_REF_NAME.md" ] && notes="--notes-file docs/release-notes/$GITHUB_REF_NAME.md"
+            gh release create "$GITHUB_REF_NAME" "$apk" --title "MEDS $GITHUB_REF_NAME" $notes
           fi
 
   deploy-functions:
@@ -179,6 +182,9 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' # not on v* tags
     needs: [flutter, python, edge-functions, database]
     runs-on: ubuntu-latest
+    # No approval yet. The owner can add "Required reviewers" to the production environment
+    # (Settings -> Environments) to hold each live deploy until approved; no code change needed.
+    environment: production
     env:
       # Repo Settings -> Secrets and variables -> Actions. Never put the token in this file.
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}

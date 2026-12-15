@@ -79,6 +79,11 @@ for Google Play is in the run's **meds-android** artifact.
 
 Every push to `main` also builds both files as a run artifact, with no Release.
 
+**Release notes:** before tagging, write `docs/release-notes/v1.0.1.md` (copy
+[v1.0.0.md](release-notes/v1.0.0.md)) and merge it. CI uses that file as the
+Release text; with no file for the tag it falls back to generated notes. Check the
+"Known issues" and "Not in this release" lists first.
+
 ## 5. Before testers arrive: backend checklist
 
 - [ ] **Claude spend limit:** platform.claude.com → Billing → Limits. Any
