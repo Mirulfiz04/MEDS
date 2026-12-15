@@ -129,8 +129,9 @@ A large batch of fixes and features:
 
 ## Open pull requests (not merged)
 
-Draft 168 (heart-rate filter, waits for a real ESP32 check), 110 and 78
-(heart-rate filtering and tests), 87 (in-app assistant study), 33 (promo
+Draft 168 (heart-rate filter, waits for a real ESP32 check; it replaces the
+closed PR 110), 78 (replaying scripted heart-rate readings through the
+filter), 87 (in-app assistant study), 33 (promo
 media), 32, 31, 30, 28 (research, hardware, design and AI review notes), 29
 (backend migrations and account deletion), 27 (smartwatch heart-rate service).
 
