@@ -8,6 +8,7 @@ import 'package:tflite_flutter/tflite_flutter.dart'
     if (dart.library.js_interop) 'tflite_web.dart';
 
 import '../models/emotion_result.dart';
+import 'test_inputs.dart';
 
 /// Voice-emotion model for the "Are you OK?" check-in.
 ///
@@ -67,6 +68,8 @@ class VoiceClassifier {
   /// the microphone permission is denied.
   /// [onLevel] gets the loudness (0..1) of each chunk, for a level meter.
   Future<Float32List?> record({void Function(double level)? onLevel}) async {
+    final injected = await testVoiceClip(pcm16ToFloat); // test builds only (#12)
+    if (injected != null) return injected;
     final recorder = _recorder ??= AudioRecorder();
     if (!await recorder.hasPermission()) return null;
     final bytes = BytesBuilder(copy: false);

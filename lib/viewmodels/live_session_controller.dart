@@ -20,6 +20,7 @@ import '../services/sensor_service.dart';
 import '../services/live_session_store.dart';
 import '../services/sensor_filter.dart';
 import '../services/session_alert_controller.dart';
+import '../services/test_inputs.dart';
 import '../services/voice_classifier.dart';
 
 enum LiveStatus { active, paused, sensorWarning, ending }
@@ -333,29 +334,35 @@ class LiveSessionController extends ChangeNotifier {
 
   Future<void> _classifyFrame() async {
     final controller = cameraController;
+    final testFace = nextTestFace(); // saved image instead of the camera, test builds only (#10)
     // While paused (or ending) we keep the camera connected but stop the heavy
     // capture + inference work — that frees the UI thread so Pause/Resume stay
     // responsive and recording is truly paused.
     if (_disposed ||
         _paused ||
         _ending ||
-        controller == null ||
-        !controller.value.isInitialized ||
+        (testFace == null &&
+            (controller == null || !controller.value.isInitialized)) ||
         _classifying) {
       return;
     }
     _classifying = true;
     try {
-      final shot = controller.takePicture();
-      final file =
-          await shot.timeout(const Duration(seconds: 5), onTimeout: () {
-        // A capture that finishes late still writes a file.
-        shot.then((f) => useThenDelete(f.path, () async {})).ignore();
-        throw TimeoutException('capture');
-      });
-      final result = await useThenDelete(file.path, () async {
-        return _disposed ? null : _classifier.classifyImageFile(file.path);
-      });
+      final EmotionResult? result;
+      if (testFace != null) {
+        result = await _classifier.classifyImageFile(testFace); // never deleted
+      } else {
+        final shot = controller!.takePicture();
+        final file =
+            await shot.timeout(const Duration(seconds: 5), onTimeout: () {
+          // A capture that finishes late still writes a file.
+          shot.then((f) => useThenDelete(f.path, () async {})).ignore();
+          throw TimeoutException('capture');
+        });
+        result = await useThenDelete(file.path, () async {
+          return _disposed ? null : _classifier.classifyImageFile(file.path);
+        });
+      }
       if (_disposed || result == null) return;
       final face = _classifier.lastFace;
       if (face != null) _body.add(face);
