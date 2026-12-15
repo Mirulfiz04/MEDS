@@ -100,6 +100,8 @@ class EmotionClassifier {
           minFaceSize: 0.15,
           // Eyes-open + smiling probabilities for the body cues (BodyCues).
           enableClassification: true,
+          // Eye positions, to level the crop (eyeRoll).
+          enableLandmarks: true,
         ),
       );
     }
@@ -309,7 +311,9 @@ class EmotionClassifier {
     // Square crop centred on the face, padded, clamped to the image, with the
     // eyes levelled like the training images.
     final cropped = cropFace(small, box,
-        margin: _faceMargin, rollDeg: face.headEulerAngleZ);
+        margin: _faceMargin,
+        rollDeg: eyeRoll(face.landmarks[FaceLandmarkType.leftEye]?.position,
+            face.landmarks[FaceLandmarkType.rightEye]?.position));
     if (cropped == null) return null;
 
     _lastFace = FaceFrame(

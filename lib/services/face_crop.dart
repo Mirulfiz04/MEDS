@@ -14,15 +14,20 @@ const double _rotationPad = 1.4;
 imglib.Image resizeFace(imglib.Image face, int size) => imglib.copyResize(face,
     width: size, height: size, interpolation: imglib.Interpolation.linear);
 
+/// Head roll in degrees, positive = turned counter-clockwise as displayed, from
+/// the two eye positions in image coordinates (y down). The eyes may come in
+/// either order. Null if one is missing. Same method as the web app and the
+/// training script, so it needs no detector angle convention.
+double? eyeRoll(math.Point<num>? a, math.Point<num>? b) {
+  if (a == null || b == null) return null;
+  final (l, r) = a.x <= b.x ? (a, b) : (b, a);
+  return -math.atan2(r.y - l.y, r.x - l.x) * 180 / math.pi;
+}
+
 /// Crops a square, padded by [margin], around the face [box] of [small].
-/// With [rollDeg] (ML Kit `headEulerAngleZ`, positive = face turned
-/// counter-clockwise as displayed) the crop is rotated so the eyes are level,
+/// With [rollDeg] (see [eyeRoll]) the crop is rotated so the eyes are level,
 /// like the training images. The size and position relative to the face are the
 /// same as for the plain crop. Returns null if the crop is under 8 px.
-///
-/// shortcut: the rotation sign follows ML Kit's documented convention and is
-/// not yet checked on a device; flip the sign of [rollDeg] below if saved
-/// crops come out tilted twice as much.
 imglib.Image? cropFace(
   imglib.Image small,
   Rect box, {
