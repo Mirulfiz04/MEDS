@@ -126,6 +126,16 @@ void main() {
     expect(lastWeek.validSessions, 0);
   });
 
+  test('weekly chart uses only this week\'s sessions with results', () {
+    final now = _start.add(const Duration(hours: 1));
+    final done = [_session('completed')];
+    expect(weekReadings(done, _faces(3), now), hasLength(3));
+    expect(weekReadings(done, _faces(2), now), isEmpty);
+    expect(weekReadings([_session('active')], _faces(3), now), isEmpty);
+    expect(
+        weekReadings(done, _faces(3), now.add(const Duration(days: 7))), isEmpty);
+  });
+
   testWidgets('History says how many have results', (tester) async {
     Future<void> show(int total, int withResults) => _pump(
         tester,

@@ -59,6 +59,22 @@ InsightsData weekOverview(List<DetectionSession> sessions,
   );
 }
 
+/// The weekly chart's readings: only those of the sessions [weekOverview] counts.
+@visibleForTesting
+List<EmotionReading> weekReadings(List<DetectionSession> sessions,
+    List<EmotionReading> readings, DateTime now) {
+  final monday = DateTime(now.year, now.month, now.day - (now.weekday - 1));
+  final next = DateTime(monday.year, monday.month, monday.day + 7);
+  final out = <EmotionReading>[];
+  for (final s in sessions) {
+    final start = s.startTime.toLocal();
+    if (start.isBefore(monday) || !start.isBefore(next)) continue;
+    final own = readings.where((r) => r.sessionId == s.sessionId).toList();
+    if (InsightsCalculator.hasResults(s, own)) out.addAll(own);
+  }
+  return out;
+}
+
 class HomeScreen extends StatefulWidget {
   final List<CameraDescription> cameras;
   final ValueChanged<int> onOpenTab;
@@ -122,12 +138,6 @@ class _HomeScreenState extends State<HomeScreen> {
       if (!mounted) return;
 
       final now = DateTime.now();
-      final weekStart = _mondayOf(now);
-
-      // This-week readings (current calendar week).
-      final thisWeek = readings
-          .where((r) => !r.createdAt.toLocal().isBefore(weekStart))
-          .toList();
 
       // Group readings by session for the recent-session summary.
       final bySession = <String, List<EmotionReading>>{};
@@ -138,7 +148,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
       // Per-weekday buckets (Mon..Sun) for the trend chart.
       final byDay = List.generate(7, (_) => <EmotionReading>[]);
-      for (final r in thisWeek) {
+      for (final r in weekReadings(sessions, readings, now)) {
         final wd = r.createdAt.toLocal().weekday; // 1=Mon..7=Sun
         byDay[wd - 1].add(r);
       }
@@ -234,11 +244,6 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // ---- Aggregation helpers ------------------------------------------------
-
-  DateTime _mondayOf(DateTime d) {
-    final day = DateTime(d.year, d.month, d.day);
-    return day.subtract(Duration(days: day.weekday - 1));
-  }
 
   int? _avgHrOf(List<EmotionReading> rs) {
     final hr = rs.where((r) => r.hasUsableHr).map((r) => r.hr).toList();
