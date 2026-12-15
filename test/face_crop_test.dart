@@ -50,6 +50,22 @@ void main() {
     expect((l - r).abs(), lessThan(2));
   });
 
+  test('the roll read from the eye positions levels the face', () {
+    for (final ccw in [20.0, -20.0]) {
+      final rad = ccw * math.pi / 180;
+      math.Point<int> eye(int s) => math.Point(
+          (100 + s * 30 * math.cos(rad)).round(),
+          (100 - s * 30 * math.sin(rad)).round());
+      for (final roll in [eyeRoll(eye(-1), eye(1)), eyeRoll(eye(1), eye(-1))]) {
+        expect(roll, closeTo(ccw, 2));
+        final (l, r) =
+            _eyeY(cropFace(_eyes(ccw), box, margin: 1.4, rollDeg: roll)!);
+        expect((l - r).abs(), lessThan(3));
+      }
+    }
+    expect(eyeRoll(null, const math.Point(1, 1)), isNull);
+  });
+
   test('a small or missing roll gives the plain crop', () {
     final img = _eyes(0);
     final plain = cropFace(img, box, margin: 1.4)!;
