@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'data_export_service.dart';
+import 'friendly_error.dart';
 
 /// Thrown when the email could not be sent. [message] is safe to show to the
 /// user.
@@ -59,7 +60,7 @@ class EmailExportService {
     } on EmailExportException {
       rethrow;
     } catch (e) {
-      throw EmailExportException('Could not send the email: $e');
+      throw EmailExportException('Could not send the email: ${friendlyError(e)}');
     }
   }
 

@@ -7,6 +7,7 @@ import '../services/export_history_service.dart';
 import '../services/file_share_service.dart';
 import '../theme/app_theme.dart';
 import 'meds_loader.dart';
+import '../services/friendly_error.dart';
 
 /// Builds the files to attach, honouring the user's format choice.
 typedef ExportBuilder = Future<List<ExportFile>> Function({
@@ -125,7 +126,7 @@ class _EmailExportSheetState extends State<_EmailExportSheet> {
       setState(() {
         _sending = false;
         _statusText = null;
-        _error = 'Something went wrong: $e';
+        _error = 'Something went wrong: ${friendlyError(e)}';
       });
     }
   }
@@ -172,7 +173,7 @@ class _EmailExportSheetState extends State<_EmailExportSheet> {
       setState(() {
         _sending = false;
         _statusText = null;
-        _error = 'Could not share the files: $e';
+        _error = 'Could not share the files: ${friendlyError(e)}';
       });
     }
   }

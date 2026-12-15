@@ -13,6 +13,7 @@ import '../emotion_analytics_screen.dart';
 import 'admin_add_user_screen.dart';
 import 'admin_user_detail_screen.dart';
 import '../../widgets/meds_loader.dart';
+import '../../services/friendly_error.dart';
 
 enum _UserTab { all, active, inactive, blocked }
 
@@ -175,7 +176,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
       if (mounted) _snack(okMessage, MedsColors.greenDark);
       await _load();
     } catch (e) {
-      if (mounted) _snack('Action failed: $e', MedsColors.red);
+      if (mounted) _snack('Action failed: ${friendlyError(e)}', MedsColors.red);
     } finally {
       if (mounted) setState(() => _busy = false);
     }

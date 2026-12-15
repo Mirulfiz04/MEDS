@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/ui_kit.dart';
 import '../../widgets/meds_loader.dart';
+import '../../services/friendly_error.dart';
 
 /// A lightweight, reusable detail screen for admin-settings destinations that
 /// are informational or not yet backed by their own full screen. Supports an
@@ -91,7 +92,7 @@ class _AdminInfoScreenState extends State<AdminInfoScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            backgroundColor: MedsColors.red, content: Text('Failed: $e')));
+            backgroundColor: MedsColors.red, content: Text('Failed: ${friendlyError(e)}')));
       }
     } finally {
       if (mounted) setState(() => _busy = false);

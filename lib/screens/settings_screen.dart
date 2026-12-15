@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../models/user_profile.dart';
@@ -12,6 +12,7 @@ import '../theme/app_theme.dart';
 import '../widgets/ui_kit.dart';
 import 'notification_settings_screen.dart';
 import '../widgets/meds_loader.dart';
+import '../services/friendly_error.dart';
 
 class SettingsScreen extends StatefulWidget {
   /// Only the sensor card, for users coming from Connected Devices.
@@ -118,7 +119,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       return 'No route to the sensor. Join the MEDS_ESP32 Wi-Fi (keep mobile '
           'data on for internet).';
     }
-    return s;
+    debugPrint(s);
+    return 'Could not reach the sensor.';
   }
 
   void _setTransport(SensorTransport t) {
@@ -182,7 +184,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       return 'Could not find MEDS_ESP32. Make sure the ESP32 is powered, '
           'running the BLE firmware, and Bluetooth is on.';
     }
-    return s;
+    debugPrint(s);
+    return 'Could not reach the sensor over Bluetooth.';
   }
 
   Future<void> _load() async {
@@ -201,7 +204,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _loading = false);
-      _snack('Could not load profile: $e', error: true);
+      _snack('Could not load profile: ${friendlyError(e)}', error: true);
     }
   }
 
@@ -222,7 +225,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       setState(() => _profile = updated);
       _snack('Profile saved');
     } catch (e) {
-      _snack('Save failed: $e', error: true);
+      _snack('Save failed: ${friendlyError(e)}', error: true);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -243,7 +246,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       setState(() => _profile = _profile?.copyWith(avatarUrl: url));
       _snack('Profile picture updated');
     } catch (e) {
-      _snack('Upload failed: $e', error: true);
+      _snack('Upload failed: ${friendlyError(e)}', error: true);
     } finally {
       if (mounted) setState(() => _avatarBusy = false);
     }
@@ -267,7 +270,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ));
       _snack('Profile picture removed');
     } catch (e) {
-      _snack('Delete failed: $e', error: true);
+      _snack('Delete failed: ${friendlyError(e)}', error: true);
     } finally {
       if (mounted) setState(() => _avatarBusy = false);
     }
