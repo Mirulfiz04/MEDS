@@ -5,6 +5,20 @@ are still changing (`lib/services/supabase_service.dart`, `ci.yml`, `web.yml`), 
 they start after those merge (see §8). The release mechanics that already exist
 (signing, tag → GitHub Release) are in [RELEASE.md](RELEASE.md).
 
+**Deploy gating (#71), where it stands:** `main` is protected and pull requests
+build the web app, but every merge to `main` still publishes the website
+(`web.yml`, environment `github-pages`) and deploys the Edge Functions
+(`ci.yml`, environment `production`) with no approval. The owner chooses one:
+
+| Choice | What the owner does | Code change |
+|---|---|---|
+| **0. Keep as is** | Nothing | None |
+| **1. Approval before each live deploy (recommended)** | Settings → Environments → `production` and `github-pages` → tick **Required reviewers** → add yourself | None. The deploy jobs wait for a click |
+| **2. Deploy only from a `v*` tag, with approval** (§5) | Same as 1, plus tell the team | Move both deploys to tag pushes (a small PR) |
+| **3. A staging copy first** | Create the `meds-staging` Supabase project and a staging web host (§2, §4) | Larger (§8 rows 5–8) |
+
+Choice 1 costs one click per merge. Turn it on right after a merge, not in the middle of a release.
+
 Sized for a student/FYP team with a free budget. Each item is marked:
 
 - **[E] Essential now:** cheap, and protects what already exists today.
