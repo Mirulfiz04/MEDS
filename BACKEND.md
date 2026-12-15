@@ -101,7 +101,8 @@ owner's rights instead of the caller's, so they can do things a user cannot
 
 SQL run order: `supabase_setup.sql`, `_sessions`, `_admin`, `_user_analytics`,
 `_notifications`, `_session_summary`, `_session_review`, `_profile_extras`,
-`_registration_fields`, `_admin_user_mgmt`, `_hardening`, then `_session_times`.
+`_registration_fields`, `_admin_user_mgmt`, `_hardening`, `_session_times`,
+then `_reading_ids`.
 
 ## 6. What the hardening changed, and why
 
