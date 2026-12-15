@@ -7,6 +7,7 @@ import '../../theme/app_theme.dart';
 import 'register_screen.dart';
 import '../../widgets/meds_loader.dart';
 import '../../widgets/meds_logo.dart';
+import '../../widgets/page_column.dart';
 import '../../services/friendly_error.dart';
 
 /// Accent colour for this screen — shared with the register screen.
@@ -115,16 +116,14 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       // Soft top-to-bottom tint that echoes the mockup's gentle background.
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Theme.of(context).scaffoldBackgroundColor,
-              _accent.withValues(alpha: 0.10),
-            ],
-          ),
+      body: PageBackdrop(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Theme.of(context).scaffoldBackgroundColor,
+            _accent.withValues(alpha: 0.10),
+          ],
         ),
         child: SafeArea(
           child: Center(

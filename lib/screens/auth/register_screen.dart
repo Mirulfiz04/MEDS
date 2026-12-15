@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../services/auth_service.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/page_column.dart';
 import '../../widgets/ui_kit.dart';
 import '../../widgets/meds_loader.dart';
 import '../../services/friendly_error.dart';
@@ -132,16 +133,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       // Same gentle background tint as the login screen.
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Theme.of(context).scaffoldBackgroundColor,
-              _accent.withValues(alpha: 0.10),
-            ],
-          ),
+      body: PageBackdrop(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Theme.of(context).scaffoldBackgroundColor,
+            _accent.withValues(alpha: 0.10),
+          ],
         ),
         child: SafeArea(
           child: SingleChildScrollView(
