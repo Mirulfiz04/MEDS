@@ -7,6 +7,7 @@ import '../../theme/app_theme.dart';
 import 'register_screen.dart';
 import '../../widgets/meds_loader.dart';
 import '../../widgets/meds_logo.dart';
+import '../../widgets/opening_logo_target.dart';
 import '../../widgets/page_column.dart';
 import '../../services/friendly_error.dart';
 
@@ -448,8 +449,10 @@ class _HeroPlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Center(
-      child: CustomPaint(
-          size: Size.square(132), painter: MedsLogoPainter()),
+      child: OpeningLogoTarget(
+        child: CustomPaint(
+            size: Size.square(132), painter: MedsLogoPainter()),
+      ),
     );
   }
 }
