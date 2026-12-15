@@ -71,30 +71,33 @@ class EmotionResultCards extends StatelessWidget {
     required Widget leading,
   }) {
     return AppCard(
-      padding: const EdgeInsets.all(12),
+      // Narrow card beside the camera: every spare pixel goes to the words.
+      padding: const EdgeInsets.all(10),
       child: Row(
         children: [
-          leading,
-          const SizedBox(width: 10),
+          SizedBox(width: 30, height: 30, child: FittedBox(child: leading)),
+          const SizedBox(width: 8),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(label,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                         color: MedsColors.mutedOf(context), fontSize: 12)),
                 const SizedBox(height: 2),
-                Text(value,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: color == MedsColors.purple
-                            ? MedsColors.purple
-                            : null)),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(value,
+                      style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: color == MedsColors.purple
+                              ? MedsColors.purple
+                              : null)),
+                ),
               ],
             ),
           ),

@@ -225,8 +225,7 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
           content: Text(
             'You can still start the session — these are warnings only:\n\n'
             '${warnings.map((w) => '•  $w').join('\n\n')}\n\n'
-            'This is normal on the emulator. Fix what you can and check again, '
-            'or start anyway.',
+            'Fix what you can, or start anyway.',
           ),
           actions: [
             TextButton(
