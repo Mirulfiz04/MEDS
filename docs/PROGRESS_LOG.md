@@ -4,10 +4,43 @@ A dated record of what changed, what is open and what is waiting on the
 owner. Newest first. Numbers link to pull requests (PR) and issues on
 <https://github.com/Mirulfiz04/MEDS>.
 
+## Sprints
+
+**Sprint 1** (closed 2026-12-15): 14 issues done. Highlights: sessions on
+face, heart rate or voice alone or together; ESP32 "no finger" handling,
+overlapping polls and stale heart rate; the Bluetooth device pick; contrast
+and accessibility; the real face check on the readiness screen; the
+release workflow re-run fix; iPhone permission text.
+
+**Sprint 2** (started 2026-12-15, 14 days, to about 2027-01-04): 21 open
+issues carried over, in four groups:
+
+- Heart rate and sensor: filter range and sticky values (40, 95, 104), a
+  resent reading saved twice (158), test-only input injection (10, 11, 12).
+- AI: the insight is too long (139), a generic failure message (89), the
+  face model's weak classes and input format (56, 60), a real spoken-answer
+  test (17).
+- App and website: a friendlier look (140), notification badge (134),
+  placeholder support email (55), empty releases page link (49), admin
+  "Delete session" (36), session end before start (14), blank emulator
+  camera preview (19).
+- Delivery: every push to `main` deploys straight to live (71), and the
+  tracker for clearing open issues (102).
+
+Sprint week notes are added below as the sprint goes on.
+
 ## 2026-12-15
 
 **Merged**
 
+- PR 167: the opening logo glides to the logo on the first page instead of
+  jumping; reduced motion and tap-to-skip stay instant.
+- PR 166: on wide screens (the website) every page sits in one centred
+  480-pixel column, using the phone layout; the web side rail is gone.
+- PR 165: this progress log and the case study.
+- PR 163: each reading gets an id on the device, so a resend after a timeout
+  is not saved twice. It needs one database script run on the live database;
+  until then readings save as before.
 - PR 164: Home and Insights show the same four cards (Sessions, Heart rate,
   Emotion, Stress). Cards and the weekly chart count only sessions that have
   results. History shows "N sessions · M with results" instead of a total
@@ -31,8 +64,9 @@ owner. Newest first. Numbers link to pull requests (PR) and issues on
 
 **In progress**
 
-- Wide-screen layout fix: a centred column on the website, being built by the
-  app developer.
+- Draft PR 168: heart-rate filter range (40 to 180) and accepting a lasting
+  change after 5 agreeing readings. Held until it is checked on a real ESP32,
+  because it changes which heart rate is shown.
 
 ## 2026-12-14
 
@@ -95,14 +129,17 @@ A large batch of fixes and features:
 
 ## Open pull requests (not merged)
 
-PR 163 (stop a resent reading being saved twice), 110 and 78 (heart-rate
-filtering and tests), 87 (in-app assistant study), 33 (promo media),
-32, 31, 30, 28 (research, hardware, design and AI review notes), 29
+Draft 168 (heart-rate filter, waits for a real ESP32 check; it replaces the
+closed PR 110), 78 (replaying scripted heart-rate readings through the
+filter), 87 (in-app assistant study), 33 (promo
+media), 32, 31, 30, 28 (research, hardware, design and AI review notes), 29
 (backend migrations and account deletion), 27 (smartwatch heart-rate service).
 
 ## Waiting on the owner
 
 - Decisions on the open pull requests above.
+- A real ESP32 check of PR 168 before it can merge.
+- Running the database script for reading ids (PR 163) on the live database.
 - The Amazfit watch test, which gates smartwatch support.
 - A Play Store developer account, if the app goes to the Play Store.
 
