@@ -4,6 +4,7 @@ import '../models/emotion_reading.dart';
 import '../models/user_profile.dart';
 import 'paged_fetch.dart';
 import 'supabase_service.dart';
+import 'time_limit_client.dart';
 
 /// Per-user emotion contribution, used by the "by user" breakdown so an admin
 /// can see who contributed each emotion.
@@ -102,8 +103,10 @@ class AdminService implements AdminUsersSource {
     String role = 'user',
     String status = 'active',
   }) async {
+    final http = TimeLimitClient();
     final temp = SupabaseClient(
-        SupabaseService.url, SupabaseService.publishableKey);
+        SupabaseService.url, SupabaseService.publishableKey,
+        httpClient: http);
     try {
       final res = await temp.auth.signUp(
         email: email,
@@ -125,6 +128,7 @@ class AdminService implements AdminUsersSource {
       });
     } finally {
       await temp.dispose();
+      http.close(); // dispose leaves a supplied client open
     }
   }
 
