@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:meds_flutter_no_python/widgets/tab_fade.dart';
 import 'package:meds_flutter_no_python/models/app_notification.dart';
 import 'package:meds_flutter_no_python/screens/notifications_screen.dart';
 import 'package:meds_flutter_no_python/services/notification_service.dart';
@@ -102,6 +103,48 @@ void main() {
       await tester.pumpWidget(app(const PulsingHeart(bpm: 72)));
       await tester.pump();
       expect(tester.hasRunningAnimations, isTrue);
+    });
+
+    // Tab changes fade and slide gently; #138 did not mean instant.
+    Widget tabs(int index, {bool reduceMotion = false}) => app(
+        TabFade(
+            index: index,
+            child: IndexedStack(index: index, children: const [
+              TextField(),
+              Text('second'),
+            ])),
+        reduceMotion: reduceMotion);
+
+    double opacity(WidgetTester tester) => tester
+        .widget<FadeTransition>(find.descendant(
+            of: find.byType(TabFade), matching: find.byType(FadeTransition)))
+        .opacity
+        .value;
+
+    testWidgets('a tab change fades in over about 250 ms and keeps state',
+        (tester) async {
+      await tester.pumpWidget(tabs(0));
+      expect(opacity(tester), 1); // nothing moves on first show
+      await tester.enterText(find.byType(TextField), 'kept');
+      await tester.pumpWidget(tabs(1));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(opacity(tester), inExclusiveRange(0, 1));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(opacity(tester), 1);
+      await tester.pumpWidget(tabs(0));
+      await tester.pumpAndSettle();
+      expect(find.text('kept'), findsOneWidget);
+    });
+
+    testWidgets('no tab animation under reduce motion', (tester) async {
+      await tester.pumpWidget(tabs(0, reduceMotion: true));
+      await tester.pumpWidget(tabs(1, reduceMotion: true));
+      expect(opacity(tester), 1);
+      expect(tester.hasRunningAnimations, isFalse);
+    });
+
+    test('the app shell uses it', () {
+      expect(File('lib/main.dart').readAsStringSync(), contains('TabFade('));
     });
 
     testWidgets('tab taps have no splash', (tester) async {

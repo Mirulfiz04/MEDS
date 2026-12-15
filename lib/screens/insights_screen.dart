@@ -307,7 +307,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
     return _scroll([
       InsightsSummaryCards(data: data),
       const SizedBox(height: 8),
-      Text('Based on ${data.validSessions} valid sessions',
+      Text('Counts sessions with results',
           style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
       const SizedBox(height: 16),
       WeeklyTrendChart(

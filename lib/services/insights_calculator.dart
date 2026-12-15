@@ -30,6 +30,12 @@ class InsightsCalculator {
   static const Set<String> _stressful = {'Angry', 'Fear', 'Sad', 'Disgust'};
   static const Set<String> _positive = {'Happy', 'Surprise'};
 
+  /// Whether a session counts as one with results, everywhere it is counted.
+  static bool hasResults(
+          DetectionSession session, Iterable<EmotionReading> readings) =>
+      session.status == 'completed' &&
+      readings.where((r) => r.confidence >= minConfidence).length >= 3;
+
   static InsightsData compute({
     required List<DetectionSession> sessions,
     required List<EmotionReading> readings,
@@ -48,17 +54,16 @@ class InsightsCalculator {
     List<_ValidSession> validIn(DateTime s, DateTime e, {required bool inclusiveEnd}) {
       final out = <_ValidSession>[];
       for (final sess in sessions) {
-        if (sess.status != 'completed') continue;
         final t = sess.startTime.toLocal();
         final inWindow = !t.isBefore(s) && (inclusiveEnd ? !t.isAfter(e) : t.isBefore(e));
         if (!inWindow) continue;
         final rs = bySession[sess.sessionId] ?? const <EmotionReading>[];
+        if (!hasResults(sess, rs)) continue;
         final facial = rs.where((r) => r.confidence >= minConfidence).toList();
         final hr = rs
             .where((r) => r.hr > 0 && acceptableQuality.contains(r.sensorQuality))
             .map((r) => r.hr)
             .toList();
-        if (facial.length < 3) continue;
         final stressFrac =
             facial.where((r) => _stressful.contains(r.emotion)).length /
                 facial.length;

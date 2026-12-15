@@ -7,7 +7,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/stress_level.dart';
 import '../models/detection_session.dart';
 import '../models/emotion_reading.dart';
+import '../models/insights_data.dart';
 import '../services/auth_service.dart';
+import '../services/insights_calculator.dart';
 import '../services/notification_prefs.dart';
 import '../services/notification_service.dart';
 import '../services/supabase_service.dart';
@@ -16,6 +18,7 @@ import '../theme/app_theme.dart';
 import '../widgets/ai_insight_card.dart';
 import '../widgets/animated_fun.dart';
 import '../widgets/notification_bell.dart';
+import '../widgets/overview_cards.dart';
 import '../widgets/ui_kit.dart';
 import 'emotion_analytics_screen.dart';
 import 'session_details_page.dart';
@@ -39,6 +42,38 @@ String greetingFor(int hour) => switch (hour) {
       >= 12 && < 18 => 'Good afternoon',
       _ => 'Good evening',
     };
+
+/// This week's overview cards, by the same rule as Insights: only sessions with
+/// results count, for the number of sessions and every value beside it.
+@visibleForTesting
+InsightsData weekOverview(List<DetectionSession> sessions,
+    List<EmotionReading> readings, DateTime now) {
+  final monday = DateTime(now.year, now.month, now.day - (now.weekday - 1));
+  return InsightsCalculator.compute(
+    sessions: sessions,
+    readings: readings,
+    start: monday,
+    end: DateTime(monday.year, monday.month, monday.day + 7),
+    prevStart: DateTime(monday.year, monday.month, monday.day - 7),
+    prevEnd: monday,
+  );
+}
+
+/// The weekly chart's readings: only those of the sessions [weekOverview] counts.
+@visibleForTesting
+List<EmotionReading> weekReadings(List<DetectionSession> sessions,
+    List<EmotionReading> readings, DateTime now) {
+  final monday = DateTime(now.year, now.month, now.day - (now.weekday - 1));
+  final next = DateTime(monday.year, monday.month, monday.day + 7);
+  final out = <EmotionReading>[];
+  for (final s in sessions) {
+    final start = s.startTime.toLocal();
+    if (start.isBefore(monday) || !start.isBefore(next)) continue;
+    final own = readings.where((r) => r.sessionId == s.sessionId).toList();
+    if (InsightsCalculator.hasResults(s, own)) out.addAll(own);
+  }
+  return out;
+}
 
 class HomeScreen extends StatefulWidget {
   final List<CameraDescription> cameras;
@@ -67,10 +102,7 @@ class _HomeScreenState extends State<HomeScreen> {
   // Dashboard data.
   bool _loading = true;
   EmotionReading? _latest;
-  int _sessionsThisWeek = 0;
-  int? _avgHr;
-  String? _topEmotion;
-  double? _avgStress;
+  InsightsData _overview = InsightsData.empty;
   DetectionSession? _recentSession;
   String? _recentEmotion;
   int? _recentHr;
@@ -101,17 +133,11 @@ class _HomeScreenState extends State<HomeScreen> {
     final uid = _auth.currentUser?.id;
     if (uid == null) return;
     try {
-      final readings = await _svc.fetchReadingsForUser(uid, limit: 500);
-      final sessions = await _svc.fetchSessions(limit: 50);
+      final readings = await _svc.fetchReadingsForUser(uid);
+      final sessions = await _svc.fetchSessions();
       if (!mounted) return;
 
       final now = DateTime.now();
-      final weekStart = _mondayOf(now);
-
-      // This-week readings (current calendar week).
-      final thisWeek = readings
-          .where((r) => !r.createdAt.toLocal().isBefore(weekStart))
-          .toList();
 
       // Group readings by session for the recent-session summary.
       final bySession = <String, List<EmotionReading>>{};
@@ -122,7 +148,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
       // Per-weekday buckets (Mon..Sun) for the trend chart.
       final byDay = List.generate(7, (_) => <EmotionReading>[]);
-      for (final r in thisWeek) {
+      for (final r in weekReadings(sessions, readings, now)) {
         final wd = r.createdAt.toLocal().weekday; // 1=Mon..7=Sun
         byDay[wd - 1].add(r);
       }
@@ -134,12 +160,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
       setState(() {
         _latest = readings.isNotEmpty ? readings.first : null;
-        _sessionsThisWeek = sessions
-            .where((s) => !s.startTime.toLocal().isBefore(weekStart))
-            .length;
-        _avgHr = _avgHrOf(thisWeek);
-        _topEmotion = _modeEmotion(thisWeek);
-        _avgStress = _stressIndex(thisWeek);
+        _overview = weekOverview(sessions, readings, now);
         _recentSession = recent;
         _recentEmotion = _modeEmotion(recentReadings);
         _recentHr = _avgHrOf(recentReadings);
@@ -224,11 +245,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // ---- Aggregation helpers ------------------------------------------------
 
-  DateTime _mondayOf(DateTime d) {
-    final day = DateTime(d.year, d.month, d.day);
-    return day.subtract(Duration(days: day.weekday - 1));
-  }
-
   int? _avgHrOf(List<EmotionReading> rs) {
     final hr = rs.where((r) => r.hasUsableHr).map((r) => r.hr).toList();
     if (hr.isEmpty) return null;
@@ -277,11 +293,15 @@ class _HomeScreenState extends State<HomeScreen> {
         const SizedBox(height: 12),
         FadeSlideIn(
           delay: const Duration(milliseconds: 120),
-          child: OverviewGrid(
-            sessions: _sessionsThisWeek,
-            avgHr: _avgHr,
-            topEmotion: _topEmotion,
-            avgStress: _avgStress,
+          child: OverviewCards(
+            sessions: _overview.validSessions,
+            avgHr: _overview.avgBpm > 0 ? _overview.avgBpm : null,
+            emotion: _overview.hasData ? _overview.dominantEmotion : null,
+            stress: _overview.hasData ? _overview.stressIndicator : null,
+            sessionsNote: 'This Week',
+            heartNote: 'This Week',
+            emotionNote: 'This Week',
+            stressNote: 'This Week',
           ),
         ),
       ],
@@ -851,157 +871,6 @@ class _StatusCard extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-// ---- Quick overview -------------------------------------------------------
-
-@visibleForTesting
-class OverviewGrid extends StatelessWidget {
-  final int sessions;
-  final int? avgHr;
-  final String? topEmotion;
-  final double? avgStress;
-
-  const OverviewGrid({
-    super.key,
-    required this.sessions,
-    required this.avgHr,
-    required this.topEmotion,
-    required this.avgStress,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: _StatCard(
-            icon: Icons.event_note,
-            color: MedsColors.purple,
-            label: 'Sessions',
-            value: '$sessions',
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _StatCard(
-            icon: Icons.favorite,
-            color: MedsColors.pink,
-            label: 'Avg. Heart Rate',
-            value: avgHr != null ? '$avgHr' : '--',
-            unit: 'BPM',
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _StatCard(
-            icon: Icons.mood,
-            color: MedsColors.greenDark,
-            label: 'Top Emotion',
-            value: topEmotion ?? '--',
-            small: true,
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _StatCard(
-            icon: Icons.speed,
-            color: MedsColors.amber,
-            label: 'Avg. Stress',
-            value: avgStress != null ? stressLevelOfIndex(avgStress!) : '--',
-            small: true,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _StatCard extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-  final String label;
-  final String value;
-  final String? unit;
-  final bool small;
-
-  const _StatCard({
-    required this.icon,
-    required this.color,
-    required this.label,
-    required this.value,
-    this.unit,
-    this.small = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: softShadow(context),
-      ),
-      child: Column(
-        children: [
-          Container(
-            width: 30,
-            height: 30,
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(9),
-            ),
-            child: Icon(icon, color: color, size: 16),
-          ),
-          const SizedBox(height: 7),
-          SizedBox(
-            // Two label lines; grows with the text size so 130% is not clipped.
-            height: MediaQuery.textScalerOf(context).scale(28),
-            child: Center(
-              child: Text(
-                label,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                    fontSize: 12, height: 1.1, color: MedsColors.mutedOf(context)),
-              ),
-            ),
-          ),
-          const SizedBox(height: 4),
-          // Shrinks a long value ("Moderate" at 125% text) instead of cutting it.
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text.rich(
-            TextSpan(
-              text: value,
-              style: TextStyle(
-                fontSize: small ? 14 : 18,
-                fontWeight: FontWeight.bold,
-                color: Theme.of(context).colorScheme.onSurface,
-              ),
-              children: [
-                if (unit != null)
-                  TextSpan(
-                    text: ' $unit',
-                    style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.normal,
-                        color: MedsColors.mutedOf(context)),
-                  ),
-              ],
-            ),
-              maxLines: 1,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text('This Week',
-              style: TextStyle(fontSize: 12, color: MedsColors.mutedOf(context))),
-        ],
-      ),
     );
   }
 }

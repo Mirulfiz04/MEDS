@@ -65,12 +65,14 @@ const Object _unset = Object();
 /// filtered set.
 class HistorySummary {
   final int totalSessions;
+  final int sessionsWithResults;
   final int averageBpm;
   final String topEmotion;
   final int topEmotionPercent;
 
   const HistorySummary({
     required this.totalSessions,
+    this.sessionsWithResults = 0,
     required this.averageBpm,
     required this.topEmotion,
     required this.topEmotionPercent,
@@ -164,6 +166,7 @@ class HistoryViewModel extends ChangeNotifier {
         : counts.entries.reduce((a, b) => a.value >= b.value ? a : b);
     return HistorySummary(
       totalSessions: list.length,
+      sessionsWithResults: list.where((s) => s.hasResults).length,
       averageBpm: avg,
       topEmotion: top?.key ?? '—',
       topEmotionPercent:

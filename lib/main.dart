@@ -17,6 +17,7 @@ import 'services/sensor_config.dart';
 import 'services/supabase_service.dart';
 import 'services/web_push.dart';
 import 'theme/app_theme.dart';
+import 'widgets/tab_fade.dart';
 import 'widgets/meds_bottom_bar.dart';
 
 void main() {
@@ -205,28 +206,31 @@ class _MainShellState extends State<MainShell> {
 
   @override
   Widget build(BuildContext context) {
-    final pages = IndexedStack(
+    final pages = TabFade(
       index: _index,
-      children: [
-        HomeScreen(
-          cameras: widget.cameras,
-          onOpenTab: (i) => setState(() => _index = i),
-          onSessionEnded: () => setState(() {
-            _sessionsReloadToken++;
-            _index = 1;
-          }),
-        ),
-        HistoryScreen(
-          key: ValueKey(_sessionsReloadToken),
-          cameras: widget.cameras,
-          onOpenTab: (i) => setState(() => _index = i),
-        ),
-        InsightsScreen(
-          cameras: widget.cameras,
-          onOpenTab: (i) => setState(() => _index = i),
-        ),
-        const ProfileScreen(),
-      ],
+      child: IndexedStack(
+        index: _index,
+        children: [
+          HomeScreen(
+            cameras: widget.cameras,
+            onOpenTab: (i) => setState(() => _index = i),
+            onSessionEnded: () => setState(() {
+              _sessionsReloadToken++;
+              _index = 1;
+            }),
+          ),
+          HistoryScreen(
+            key: ValueKey(_sessionsReloadToken),
+            cameras: widget.cameras,
+            onOpenTab: (i) => setState(() => _index = i),
+          ),
+          InsightsScreen(
+            cameras: widget.cameras,
+            onOpenTab: (i) => setState(() => _index = i),
+          ),
+          const ProfileScreen(),
+        ],
+      ),
     );
     final width = MediaQuery.sizeOf(context).width;
     // Wide browser window: side rail + centred, width-limited content.
