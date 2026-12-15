@@ -101,7 +101,8 @@ class HistorySummaryCard extends StatelessWidget {
         const SizedBox(height: 1),
         Text(sub,
             textAlign: TextAlign.center,
-            maxLines: 1,
+            // Two lines: "100% of sessions" is cut off at 125% text on a phone.
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(fontSize: 12, color: MedsColors.mutedOf(context))),
       ],

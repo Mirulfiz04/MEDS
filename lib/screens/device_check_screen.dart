@@ -8,6 +8,7 @@ import '../widgets/animated_fun.dart';
 import '../widgets/ui_kit.dart';
 import 'dashboard_screen.dart';
 import '../widgets/meds_loader.dart';
+import '../services/friendly_error.dart';
 
 enum _CheckStatus { checking, ok, warn, fail }
 
@@ -149,7 +150,7 @@ class _DeviceCheckScreenState extends State<DeviceCheckScreen> {
           content: Text(offline
               ? 'No internet connection. Join a Wi-Fi with internet access '
                   '(not MEDS_ESP32) and try again.'
-              : 'Could not start session: $e'),
+              : 'Could not start session: ${friendlyError(e)}'),
           backgroundColor: Colors.red.shade700,
         ),
       );

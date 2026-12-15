@@ -88,7 +88,8 @@ jobs:
   # X here does NOT fail the run; delete `continue-on-error` once it is green.
   ios-build:
     name: Build iOS (compile check, no signing)
-    runs-on: macos-latest
+    # Intel runner: the free arm64 Macs often never pick the job up, which blocks merges.
+    runs-on: macos-15-intel
     continue-on-error: true
     steps:
       - uses: actions/checkout@v7

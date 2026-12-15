@@ -17,6 +17,7 @@ class NotificationBell extends StatelessWidget {
       builder: (context, _) {
         final count = notifications.unreadCount;
         return Stack(
+          clipBehavior: Clip.none,
           alignment: Alignment.center,
           children: [
             IconButton(
@@ -28,9 +29,11 @@ class NotificationBell extends StatelessWidget {
               ),
             ),
             if (count > 0)
+              // Anchored by its left edge so a wider count grows outwards,
+                // not across the bell.
               Positioned(
-                right: 6,
-                top: 8,
+                left: 26,
+                top: -4,
                 // Let taps on the badge fall through to the bell underneath.
                 child: IgnorePointer(
                     child: Container(

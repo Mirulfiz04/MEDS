@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Notification small icon: the MEDS heart and pulse (MedsLogoPainter), white on transparent. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="640" android:viewportHeight="640">
+    <group android:translateX="-192" android:translateY="-205">
+        <path android:strokeColor="#FFFFFF" android:strokeWidth="64" android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M512,780 C330,650 230,560 230,430 C230,340 300,270 390,270 C445,270 490,300 512,345 C534,300 579,270 634,270 C724,270 794,340 794,430 C794,560 694,650 512,780 Z"/>
+        <path android:strokeColor="#FFFFFF" android:strokeWidth="56" android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M300,470 L410,470 L450,400 L500,540 L540,450 L580,450 Q640,520 700,450"/>
+    </group>
+</vector>

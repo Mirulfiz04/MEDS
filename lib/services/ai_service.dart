@@ -43,17 +43,24 @@ class AiService {
           'You are a supportive emotional-wellness assistant inside MEDS, an '
           'app that detects emotions from a phone camera and combines them with '
           'heart-rate (and SpO2) data from an ESP32 sensor. You receive '
-          'aggregated statistics for ONE user. Write warm, encouraging, '
-          'plain-language insights. You are NOT a doctor: never diagnose. If the '
-          'data suggests ongoing distress, gently suggest talking to someone '
-          'they trust or a professional. Base every statement only on the data '
-          'provided.',
+          'aggregated statistics for ONE user. Write so a 12-year-old can '
+          'follow it: short sentences and everyday words, no medical or '
+          'technical terms (say "heart rate", never "physiological"), and '
+          'speak to "you". Be warm and direct. You are NOT a doctor: never '
+          'diagnose. If the data suggests ongoing distress, gently suggest '
+          'talking to someone they trust or a professional. Base every '
+          'statement only on the data provided.',
       userPrompt: "Here is the user's emotion + heart-rate data:\n\n"
           '${_buildDataSummary(readings)}\n\n'
-          'Produce: (1) a short emotional summary (2-3 sentences), (2) an '
-          'overall stress level, (3) a trend analysis describing how their '
-          'emotional and physiological state appears to be changing over time, '
-          'and (4) 3-5 short, practical, personalized recommendations.',
+          'Keep it brief. Produce:\n'
+          '- emotionalSummary: 2 or 3 short sentences on how they seem to have '
+          'felt.\n'
+          '- stressLevel: the overall level.\n'
+          '- suggestion: one clear thing to try, in one short sentence.\n'
+          '- trendAnalysis: at most 3 short sentences on what changed over '
+          'time.\n'
+          '- recommendations: up to 2 other short tips that do not repeat the '
+          'suggestion.',
       schema: _insightSchema,
     );
     return AiInsight.fromJson(map);
@@ -192,12 +199,14 @@ class AiService {
         'type': 'string',
         'enum': ['Low', 'Moderate', 'Elevated', 'High'],
       },
+      'suggestion': {'type': 'string'},
       'trendAnalysis': {'type': 'string'},
       'recommendations': _strings,
     },
     'required': [
       'emotionalSummary',
       'stressLevel',
+      'suggestion',
       'trendAnalysis',
       'recommendations',
     ],
@@ -246,8 +255,10 @@ class AiService {
 
   /// Builds a compact, token-efficient text summary of the readings. We send
   /// aggregates (not every row) to keep requests small and cheap.
-  String _buildDataSummary(List<EmotionReading> readings) {
-    // Readings arrive newest-first.
+  String _buildDataSummary(List<EmotionReading> input) {
+    // Newest-first: callers pass either order (a session's are oldest-first).
+    final readings = [...input]
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     // Heart-rate-only rows carry no emotion and must not count as one.
     final emotional = readings.where((r) => r.hasEmotion).toList();
     final counts = <String, int>{};

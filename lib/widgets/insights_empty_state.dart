@@ -44,8 +44,8 @@ class InsightsEmptyState extends StatelessWidget {
       InsightsEmptyState(
         icon: Icons.hourglass_empty,
         title: 'Not enough valid data for this period.',
-        message: 'Complete more sessions with a clear face and a connected '
-            'heart-rate sensor to see insights here.',
+        message: 'Complete more sessions with your face clearly in view to '
+            'see insights here.',
         color: MedsColors.blue,
         onStart: onStart,
       );

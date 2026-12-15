@@ -7,6 +7,7 @@ import '../models/session_aggregates.dart';
 import '../models/session_liveness.dart';
 import 'notification_service.dart';
 import 'paged_fetch.dart';
+import 'reading_queue.dart';
 import 'trend_service.dart';
 
 /// An update that named a column this database doesn't have (Postgres, or
@@ -30,6 +31,13 @@ class SupabaseService implements NotificationRepo {
 
   SupabaseClient get _db => Supabase.instance.client;
 
+  /// Shared by every instance, so a failed reading outlives the screen.
+  static final _readings = ReadingQueue((rows) async {
+    await Supabase.instance.client
+        .from('emotion_readings')
+        .insert(rows, defaultToNull: false);
+  });
+
   /// The signed-in user's id, or null when signed out.
   String? get currentUserId => _db.auth.currentUser?.id;
 
@@ -48,7 +56,7 @@ class SupabaseService implements NotificationRepo {
     String? sessionId,
   }) async {
     final stored = EmotionReading.storable(hr, spo2, sensorQuality);
-    await _db.from('emotion_readings').insert({
+    await _readings.add({
       'emotion': emotion,
       'confidence': confidence,
       'hr': stored.hr,
@@ -103,6 +111,7 @@ class SupabaseService implements NotificationRepo {
     String status = 'completed',
     String? notes,
   }) async {
+    await _readings.flush();
     await _db.from('detection_sessions').update({
       'end_time': DateTime.now().toUtc().toIso8601String(),
       'status': status,
@@ -143,6 +152,7 @@ class SupabaseService implements NotificationRepo {
     String sessionId,
     SessionAggregates aggregates,
   ) async {
+    await _readings.flush();
     final base = {
       'end_time': DateTime.now().toUtc().toIso8601String(),
       'status': 'completed',

@@ -277,7 +277,7 @@ class _HomeScreenState extends State<HomeScreen> {
         const SizedBox(height: 12),
         FadeSlideIn(
           delay: const Duration(milliseconds: 120),
-          child: _OverviewGrid(
+          child: OverviewGrid(
             sessions: _sessionsThisWeek,
             avgHr: _avgHr,
             topEmotion: _topEmotion,
@@ -857,13 +857,15 @@ class _StatusCard extends StatelessWidget {
 
 // ---- Quick overview -------------------------------------------------------
 
-class _OverviewGrid extends StatelessWidget {
+@visibleForTesting
+class OverviewGrid extends StatelessWidget {
   final int sessions;
   final int? avgHr;
   final String? topEmotion;
   final double? avgStress;
 
-  const _OverviewGrid({
+  const OverviewGrid({
+    super.key,
     required this.sessions,
     required this.avgHr,
     required this.topEmotion,
@@ -970,7 +972,10 @@ class _StatCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text.rich(
+          // Shrinks a long value ("Moderate" at 125% text) instead of cutting it.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text.rich(
             TextSpan(
               text: value,
               style: TextStyle(
@@ -989,8 +994,8 @@ class _StatCard extends StatelessWidget {
                   ),
               ],
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+              maxLines: 1,
+            ),
           ),
           const SizedBox(height: 2),
           Text('This Week',

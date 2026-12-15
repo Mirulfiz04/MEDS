@@ -114,18 +114,22 @@ class _Card extends StatelessWidget {
           ),
           const SizedBox(height: 7),
           SizedBox(
-            height: 26,
+            // Two label lines; grows with the text size like Home's overview.
+            height: MediaQuery.textScalerOf(context).scale(28),
             child: Center(
               child: Text(label,
                   textAlign: TextAlign.center,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                      fontSize: 12, height: 1.05, color: MedsColors.mutedOf(context))),
+                      fontSize: 12, height: 1.1, color: MedsColors.mutedOf(context))),
             ),
           ),
           const SizedBox(height: 4),
-          Text.rich(
+          // Shrinks a long value instead of cutting it.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text.rich(
             TextSpan(
               text: value,
               style: TextStyle(
@@ -142,8 +146,8 @@ class _Card extends StatelessWidget {
                           color: MedsColors.mutedOf(context))),
               ],
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+              maxLines: 1,
+            ),
           ),
           const SizedBox(height: 3),
           if (delta != null)
@@ -151,7 +155,7 @@ class _Card extends StatelessWidget {
           else if (sub != null)
             Text(sub!,
                 textAlign: TextAlign.center,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 12, color: MedsColors.mutedOf(context))),
         ],
@@ -175,7 +179,8 @@ class _Card extends StatelessWidget {
         const SizedBox(width: 2),
         Flexible(
           child: Text('${d.pct.abs().round()}% vs last',
-              maxLines: 1,
+              textAlign: TextAlign.center,
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: 12, color: color)),
         ),

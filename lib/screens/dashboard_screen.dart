@@ -23,6 +23,7 @@ import '../widgets/animated_fun.dart';
 import '../widgets/session_alert_banner.dart';
 import '../widgets/ui_kit.dart';
 import 'sessions_screen.dart';
+import '../services/friendly_error.dart';
 
 class DashboardScreen extends StatefulWidget {
   final List<CameraDescription> cameras;
@@ -162,7 +163,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           _loading = false;
           _message = permissionDenied
               ? 'Camera permission is required for facial-emotion detection.'
-              : 'Startup error: $e';
+              : 'Startup error: ${friendlyError(e)}';
         });
       }
     }
@@ -342,7 +343,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       // session ends; only surface a real error while still on screen.
       if (!_disposed && mounted) {
         _alerts.onFrame(faceVisible: false);
-        setState(() => _message = 'Classify error: $e');
+        setState(() => _message = 'Classify error: ${friendlyError(e)}');
       }
     } finally {
       _classifying = false;

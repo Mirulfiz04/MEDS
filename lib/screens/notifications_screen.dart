@@ -9,8 +9,19 @@ import '../widgets/ui_kit.dart';
 
 /// The Notification Centre: lists notifications newest→oldest, shows unread
 /// state, supports mark-one / mark-all read, and routes on tap.
-class NotificationsScreen extends StatelessWidget {
+class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
+
+  @override
+  State<NotificationsScreen> createState() => _NotificationsScreenState();
+}
+
+class _NotificationsScreenState extends State<NotificationsScreen> {
+  @override
+  void initState() {
+    super.initState();
+    notifications.loadFromRepo();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -29,21 +40,37 @@ class NotificationsScreen extends StatelessWidget {
                 ),
             ],
           ),
-          body: items.isEmpty
-              ? const EmptyState(
-                  icon: Icons.notifications_none,
-                  title: 'No notifications yet',
-                  message:
-                      'Session summaries, AI insights and weekly trends will '
-                      'appear here.',
-                  color: MedsColors.purple,
-                )
-              : ListView.builder(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: items.length,
-                  itemBuilder: (context, i) =>
-                      _NotificationTile(item: items[i]),
+          body: Column(
+            children: [
+              if (notifications.loadFailed)
+                ListTile(
+                  leading: const Icon(Icons.cloud_off),
+                  title: const Text('Could not refresh notifications'),
+                  trailing: TextButton(
+                    onPressed: notifications.loadFromRepo,
+                    child: const Text('Retry'),
+                  ),
                 ),
+              Expanded(
+                // "None yet" would be a guess when the load failed.
+                child: items.isEmpty && !notifications.loadFailed
+                    ? const EmptyState(
+                        icon: Icons.notifications_none,
+                        title: 'No notifications yet',
+                        message:
+                            'Session summaries, AI insights and weekly trends '
+                            'will appear here.',
+                        color: MedsColors.purple,
+                      )
+                    : ListView.builder(
+                        padding: const EdgeInsets.all(16),
+                        itemCount: items.length,
+                        itemBuilder: (context, i) =>
+                            _NotificationTile(item: items[i]),
+                      ),
+              ),
+            ],
+          ),
         );
       },
     );

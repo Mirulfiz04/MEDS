@@ -105,6 +105,39 @@ void main() {
       expect(await _errorOf(ai), contains('unexpected response'));
     });
 
+    test('the prompt reads time in order whatever order readings come in',
+        () async {
+      // A session: Fear first, then Neutral; heart rate 70, 71, 72.
+      final oldestFirst = [
+        for (var i = 0; i < 3; i++)
+          EmotionReading(
+            id: i,
+            createdAt: DateTime(2026, 1, 1, 9, i),
+            emotion: i == 0 ? 'Fear' : 'Neutral',
+            confidence: 0.9,
+            hr: 70 + i,
+            spo2: 98,
+            sensorQuality: 'GOOD',
+          ),
+      ];
+      Future<String> promptFor(List<EmotionReading> rs) async {
+        final bodies = <Object?>[];
+        await _service(
+          () async => FunctionResponse(
+              status: 200, data: {'text': jsonEncode(_insightJson)}),
+          bodies: bodies,
+        ).generateInsight(rs);
+        return (bodies.single as Map)['prompt'] as String;
+      }
+
+      final prompt = await promptFor(oldestFirst);
+      expect(prompt, contains('Time span: 2026-01-01 09:00 to 2026-01-01 09:02'));
+      expect(prompt, contains('latest 72'));
+      expect(prompt,
+          contains('Recent emotions (oldest to newest): Fear, Neutral, Neutral'));
+      expect(await promptFor(oldestFirst.reversed.toList()), prompt);
+    });
+
     test('empty readings fail before any network call', () async {
       final names = <String>[];
       final ai = _service(

@@ -45,9 +45,16 @@ class ReadinessStatusRow extends StatelessWidget {
               child: Text(label,
                   style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500)),
             ),
-            Text(view.text,
-                style: TextStyle(
-                    color: color, fontWeight: FontWeight.w600, fontSize: 13)),
+            const SizedBox(width: 8),
+            // Capped so a long status ("No Finger Detected") wraps instead of
+            // squeezing the label against it.
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 140),
+              child: Text(view.text,
+                  textAlign: TextAlign.end,
+                  style: TextStyle(
+                      color: color, fontWeight: FontWeight.w600, fontSize: 13)),
+            ),
             const SizedBox(width: 8),
             _indicator(context, color),
           ],

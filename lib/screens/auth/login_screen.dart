@@ -7,6 +7,7 @@ import '../../theme/app_theme.dart';
 import 'register_screen.dart';
 import '../../widgets/meds_loader.dart';
 import '../../widgets/meds_logo.dart';
+import '../../services/friendly_error.dart';
 
 /// Accent colour for this screen — shared with the register screen.
 /// Defined once in app_theme.dart (`authAccent`) so both stay in sync.
@@ -45,9 +46,9 @@ class _LoginScreenState extends State<LoginScreen> {
       );
       // AuthGate reacts to the auth state change and swaps in the app shell.
     } on AuthException catch (e) {
-      _showError(e.message);
+      _showError(friendlyError(e));
     } catch (e) {
-      _showError('Sign in failed: $e');
+      _showError('Sign in failed: ${friendlyError(e)}');
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -99,7 +100,7 @@ class _LoginScreenState extends State<LoginScreen> {
         SnackBar(content: Text('Reset link sent to $email')),
       );
     } catch (e) {
-      _showError('Could not send reset email: $e');
+      _showError('Could not send reset email: ${friendlyError(e)}');
     }
   }
 
