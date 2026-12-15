@@ -5,6 +5,7 @@ import 'ble_sensor_service.dart';
 import 'esp32_sensor_service.dart';
 import 'sensor_config.dart';
 import 'simulated_sensor_service.dart';
+import 'test_inputs.dart';
 
 /// Transport-agnostic source of heart-rate readings. Both the Wi-Fi
 /// ([Esp32SensorService]) and Bluetooth ([BleSensorService]) backends implement
@@ -25,6 +26,8 @@ abstract class SensorService {
 /// long-lived connection, so the shared singleton is returned — never a new
 /// scan/connect per reading.
 SensorService createSensorService({Duration? timeout, String? baseUrl}) {
+  final scripted = ScriptedSensorService.fromDefine; // test builds only (#11)
+  if (scripted != null) return scripted;
   // An https page can't reach the ESP32's http hotspot: the website uses
   // Web Bluetooth, whatever this browser's saved transport says.
   if (kIsWeb) return BleSensorService.instance;
