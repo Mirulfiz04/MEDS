@@ -1,6 +1,5 @@
 import 'package:camera/camera.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../services/sensor_config.dart';
@@ -21,6 +20,7 @@ import '../widgets/ai_insight_card.dart';
 import '../widgets/animated_fun.dart';
 import '../widgets/notification_bell.dart';
 import '../widgets/overview_cards.dart';
+import '../widgets/page_column.dart';
 import '../widgets/ui_kit.dart';
 import 'emotion_analytics_screen.dart';
 import 'session_details_page.dart';
@@ -379,6 +379,8 @@ class _HomeScreenState extends State<HomeScreen> {
       ],
     );
 
+    // Only the website ever gets this wide (see PageColumn).
+    final desktop = MediaQuery.sizeOf(context).width > kDesktopMinWidth;
     return Scaffold(
       key: _scaffoldKey,
       drawer: _buildDrawer(),
@@ -387,16 +389,18 @@ class _HomeScreenState extends State<HomeScreen> {
           onRefresh: _loadDashboard,
           color: _accent,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            padding: desktop
+                ? const EdgeInsets.all(24)
+                : const EdgeInsets.fromLTRB(16, 8, 16, 24),
             children: [
-              _header(),
+              _header(menu: !desktop),
               const SizedBox(height: 18),
-              // Wide browser window: the sections side by side in pairs, then
-              // the weekly chart full width (docs/design/WEB_LAYOUT.md §3).
-              if (kIsWeb && MediaQuery.sizeOf(context).width >= 840) ...[
-                _pair(status, overview),
+              if (desktop) ...[
+                _pair(status, insight),
                 const SizedBox(height: 22),
-                _pair(recent, insight),
+                overview,
+                const SizedBox(height: 22),
+                _pair(trends, recent),
               ] else ...[
                 status,
                 const SizedBox(height: 22),
@@ -405,9 +409,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 recent,
                 const SizedBox(height: 22),
                 insight,
+                const SizedBox(height: 22),
+                trends,
               ],
-              const SizedBox(height: 22),
-              trends,
               const SizedBox(height: 18),
               Text(
                 'MEDS is for educational and wellbeing awareness only and is not '
@@ -425,21 +429,23 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _pair(Widget left, Widget right) => Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(child: left),
+          Expanded(flex: 3, child: left),
           const SizedBox(width: 16),
-          Expanded(child: right),
+          Expanded(flex: 2, child: right),
         ],
       );
 
-  Widget _header() {
+  Widget _header({required bool menu}) {
     return Row(
       children: [
-        _RoundIconButton(
-          icon: Icons.menu,
-          tooltip: 'Menu',
-          onTap: () => _scaffoldKey.currentState?.openDrawer(),
-        ),
-        const SizedBox(width: 12),
+        if (menu) ...[
+          _RoundIconButton(
+            icon: Icons.menu,
+            tooltip: 'Menu',
+            onTap: () => _scaffoldKey.currentState?.openDrawer(),
+          ),
+          const SizedBox(width: 12),
+        ],
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

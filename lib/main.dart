@@ -16,6 +16,8 @@ import 'services/notification_service.dart';
 import 'services/sensor_config.dart';
 import 'services/supabase_service.dart';
 import 'services/web_push.dart';
+import 'services/auth_service.dart';
+import 'widgets/desktop_sidebar.dart';
 import 'theme/app_theme.dart';
 import 'widgets/page_column.dart';
 import 'widgets/tab_fade.dart';
@@ -130,6 +132,23 @@ class _MainShellState extends State<MainShell> {
   // Page index: 0 Home · 1 History · 2 Insights · 3 Profile.
   int _index = 0;
   int _sessionsReloadToken = 0;
+  // Keeps the tabs alive when a resize moves them beside or away from the sidebar.
+  final _pagesKey = GlobalKey();
+
+  void _count(int change) => WidgetsBinding.instance
+      .addPostFrameCallback((_) => desktopShells.value += change);
+
+  @override
+  void initState() {
+    super.initState();
+    _count(1);
+  }
+
+  @override
+  void dispose() {
+    _count(-1);
+    super.dispose();
+  }
 
   Future<void> _startLive() async {
     final ran = await Navigator.of(context).push<bool>(
@@ -150,7 +169,10 @@ class _MainShellState extends State<MainShell> {
 
   @override
   Widget build(BuildContext context) {
+    // Only the website ever gets this wide: PageColumn holds the rest at 480.
+    final desktop = MediaQuery.sizeOf(context).width > kDesktopMinWidth;
     final pages = TabFade(
+      key: _pagesKey,
       index: _index,
       child: IndexedStack(
         index: _index,
@@ -163,19 +185,38 @@ class _MainShellState extends State<MainShell> {
               _index = 1;
             }),
           ),
-          HistoryScreen(
-            key: ValueKey(_sessionsReloadToken),
-            cameras: widget.cameras,
-            onOpenTab: (i) => setState(() => _index = i),
+          ColumnBox(
+            child: HistoryScreen(
+              key: ValueKey(_sessionsReloadToken),
+              cameras: widget.cameras,
+              onOpenTab: (i) => setState(() => _index = i),
+            ),
           ),
-          InsightsScreen(
-            cameras: widget.cameras,
-            onOpenTab: (i) => setState(() => _index = i),
+          ColumnBox(
+            child: InsightsScreen(
+              cameras: widget.cameras,
+              onOpenTab: (i) => setState(() => _index = i),
+            ),
           ),
-          const ProfileScreen(),
+          const ColumnBox(child: ProfileScreen()),
         ],
       ),
     );
+    if (desktop) {
+      return Scaffold(
+        body: Row(
+          children: [
+            DesktopSidebar(
+              index: _index,
+              onSelect: (i) => setState(() => _index = i),
+              onLive: _startLive,
+              onSignOut: () => AuthService().signOut(),
+            ),
+            Expanded(child: pages),
+          ],
+        ),
+      );
+    }
     return Scaffold(
       body: pages,
       floatingActionButton: SizedBox(
