@@ -1,0 +1,33 @@
+# Compiles the ESP32 sketches. Compile check only: no board, nothing is flashed.
+name: Firmware
+
+on:
+  pull_request:
+    paths: ['hardware/**', '.github/workflows/firmware.yml']
+  push:
+    branches: [main]
+    paths: ['hardware/**', '.github/workflows/firmware.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    name: ESP32 sketches (compile)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # secrets.h is gitignored; a throwaway value is enough to compile.
+      - run: echo '#define AP_PASS "ci-build-only"' > hardware/esp32/emotion_detection_system/secrets.h
+      - uses: arduino/compile-sketches@v1
+        with:
+          fqbn: esp32:esp32:esp32
+          platforms: |
+            - name: esp32:esp32
+              source-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          libraries: |
+            - name: SparkFun MAX3010x Pulse and Proximity Sensor Library
+            - name: NimBLE-Arduino
+          sketch-paths: |
+            - hardware/esp32/emotion_detection_system
+            - hardware/esp32/emotion_detection_system_ble
