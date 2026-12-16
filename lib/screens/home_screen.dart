@@ -875,13 +875,17 @@ class _StatusCard extends StatelessWidget {
         Text(caption,
             style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 12)),
         const SizedBox(height: 4),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(6),
-          child: LinearProgressIndicator(
-            value: barValue.toDouble(),
-            minHeight: 6,
-            backgroundColor: Colors.white.withValues(alpha: 0.28),
-            valueColor: const AlwaysStoppedAnimation(Colors.white),
+        // The caption says it. A lone bar's percentage would merge into the
+        // front of the card's label ("62%, Current Status...").
+        ExcludeSemantics(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: LinearProgressIndicator(
+              value: barValue.toDouble(),
+              minHeight: 6,
+              backgroundColor: Colors.white.withValues(alpha: 0.28),
+              valueColor: const AlwaysStoppedAnimation(Colors.white),
+            ),
           ),
         ),
       ],

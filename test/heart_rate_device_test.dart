@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:meds_flutter_no_python/screens/home_screen.dart';
 import 'package:meds_flutter_no_python/screens/session_readiness_screen.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:meds_flutter_no_python/services/baseline_measurement_service.dart';
 import 'package:meds_flutter_no_python/services/device_check_service.dart';
 import 'package:meds_flutter_no_python/services/sensor_config.dart';
@@ -23,6 +25,41 @@ Widget _liveStatus() {
 
 void main() {
   tearDown(() => heartRateOn.value = false);
+
+  // Screen readers and the device flows read the card as one label. A lone
+  // progress bar merged its percentage in front of it: "62%, Current Status".
+  for (final esp32 in [false, true]) {
+    testWidgets('Home status card label has no percentage (esp32: $esp32)',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      await tester.runAsync(() async {
+        try {
+          await Supabase.initialize(
+              url: 'http://localhost',
+              publishableKey: 'test',
+              authOptions: const FlutterAuthClientOptions(
+                  localStorage: EmptyLocalStorage(),
+                  detectSessionInUri: false,
+                  autoRefreshToken: false));
+        } on AssertionError {/* the other run did it */}
+      });
+      heartRateOn.value = esp32;
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(MaterialApp(
+          home: HomeScreen(
+              cameras: const [], onOpenTab: (_) {}, onSessionEnded: () {})));
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+      final data =
+          tester.getSemantics(find.text('Current Status')).getSemanticsData();
+      expect(data.label, startsWith('Current Status'));
+      expect(data.value, isEmpty);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 12));
+      semantics.dispose();
+    });
+  }
 
   testWidgets('Go Live under None has no sensor; under ESP32 it is as before',
       (tester) async {
