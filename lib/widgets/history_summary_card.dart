@@ -12,7 +12,7 @@ class HistorySummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: MedsColors.purple.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(18),
