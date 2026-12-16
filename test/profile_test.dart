@@ -149,6 +149,25 @@ void main() {
     expect(find.byType(ProfileScreen), findsOneWidget);
   });
 
+  testWidgets('the shared top bar has the bell and a menu that switches tabs',
+      (tester) async {
+    int? opened;
+    await tester.pumpWidget(MaterialApp(
+      home: ProfileScreen(
+        repository: SampleProfileRepository(),
+        onSignOut: () async {},
+        onOpenTab: (i) => opened = i,
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Notifications'), findsOneWidget);
+    await tester.tap(find.byTooltip('Menu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('History'));
+    await tester.pumpAndSettle();
+    expect(opened, 1);
+  });
+
   testWidgets('12. Profile tab is highlighted in bottom navigation',
       (tester) async {
     await tester.pumpWidget(MaterialApp(

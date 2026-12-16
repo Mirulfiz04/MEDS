@@ -7,13 +7,13 @@ import '../models/emotion_reading.dart';
 import '../services/auth_service.dart';
 import '../services/insights_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/tab_top_bar.dart';
 import '../viewmodels/insights_view_model.dart';
 import '../widgets/app_nav_drawer.dart';
 import '../widgets/emotion_distribution_chart.dart';
 import '../widgets/insights_ai_card.dart';
 import '../widgets/insights_empty_state.dart';
 import '../widgets/insights_summary_cards.dart';
-import '../widgets/notification_bell.dart';
 import '../widgets/weekly_overview_card.dart';
 import '../widgets/weekly_trend_chart.dart';
 import 'emotion_analytics_screen.dart';
@@ -126,12 +126,12 @@ class _InsightsScreenState extends State<InsightsScreen> {
           builder: (context, _) {
             return Column(
               children: [
+                const TabTopBar(title: 'Insights', subtitle: 'Your trends'),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Column(
                     children: [
-                      _header(),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 8),
                       _periodRow(),
                       const SizedBox(height: 12),
                     ],
@@ -149,48 +149,6 @@ class _InsightsScreenState extends State<InsightsScreen> {
           },
         ),
       ),
-    );
-  }
-
-  Widget _header() {
-    return Row(
-      children: [
-        Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            borderRadius: BorderRadius.circular(14),
-            boxShadow: softShadow(context),
-          ),
-          child: IconButton(
-            icon: const Icon(Icons.menu, color: _accent),
-            tooltip: 'Menu',
-            onPressed: () => _scaffoldKey.currentState?.openDrawer(),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Insights',
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-              SizedBox(height: 2),
-              Text('Understand your emotions & wellness better.',
-                  style: TextStyle(
-                      color: MedsColors.mutedOf(context), fontSize: 12.5)),
-            ],
-          ),
-        ),
-        const SizedBox(width: 8),
-        Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            borderRadius: BorderRadius.circular(14),
-            boxShadow: softShadow(context),
-          ),
-          child: const NotificationBell(),
-        ),
-      ],
     );
   }
 
