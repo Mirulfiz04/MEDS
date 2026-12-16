@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'package:meds_flutter_no_python/services/sensor_config.dart';
 import 'package:meds_flutter_no_python/screens/connected_devices_screen.dart';
 import 'package:meds_flutter_no_python/screens/home_screen.dart';
 import 'package:meds_flutter_no_python/services/supabase_service.dart';
@@ -33,6 +34,10 @@ class _FailingStore extends FakeStore {
 }
 
 void main() {
+  // These are about the screens with a heart-rate device chosen.
+  setUp(() => heartRateOn.value = true);
+  tearDown(() => heartRateOn.value = false);
+
   test('#35 a camera frame is deleted, also when reading it fails', () async {
     final dir = await Directory.systemTemp.createTemp('meds');
     addTearDown(() => dir.delete(recursive: true));

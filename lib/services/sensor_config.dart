@@ -1,4 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+/// The "Heart-rate device" setting: false is None (the default), true is ESP32.
+final heartRateOn = ValueNotifier<bool>(false);
 
 /// How the app talks to the ESP32 sensor.
 /// - [wifi]: the legacy SoftAP/HTTP transport.
@@ -16,6 +20,7 @@ class SensorConfig {
   static const _transportKey = 'sensor_transport';
   static const _bleIdKey = 'sensor_ble_device_id';
   static const _bleNameKey = 'sensor_ble_device_name';
+  static const _heartRateKey = 'heart_rate_device';
   static const defaultBaseUrl = 'http://192.168.4.1'; // legacy SoftAP fallback
 
   String baseUrl = defaultBaseUrl;
@@ -33,6 +38,13 @@ class SensorConfig {
     );
     bleDeviceId = prefs.getString(_bleIdKey);
     bleDeviceName = prefs.getString(_bleNameKey);
+    heartRateOn.value = prefs.getString(_heartRateKey) == 'esp32';
+  }
+
+  Future<void> setHeartRate(bool esp32) async {
+    heartRateOn.value = esp32;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_heartRateKey, esp32 ? 'esp32' : 'none');
   }
 
   Future<void> setTransport(SensorTransport t) async {

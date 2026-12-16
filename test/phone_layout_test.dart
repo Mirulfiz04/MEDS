@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:meds_flutter_no_python/services/sensor_config.dart';
 import 'package:meds_flutter_no_python/widgets/overview_cards.dart';
 import 'package:meds_flutter_no_python/models/detection_session.dart';
 import 'package:meds_flutter_no_python/theme/app_theme.dart';
@@ -37,6 +38,10 @@ List<String> _cutText(WidgetTester tester) => tester.allRenderObjects
     .toList();
 
 void main() {
+  // These are about the screens with a heart-rate device chosen.
+  setUp(() => heartRateOn.value = true);
+  tearDown(() => heartRateOn.value = false);
+
   for (final scale in [1.0, 1.25, 1.3]) {
     testWidgets('Insights empty state fits a phone at ${scale}x text (#82)',
         (tester) async {

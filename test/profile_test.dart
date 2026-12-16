@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:meds_flutter_no_python/services/sensor_config.dart';
 import 'package:meds_flutter_no_python/theme/app_theme.dart';
 import 'package:meds_flutter_no_python/models/user_profile.dart';
 import 'package:meds_flutter_no_python/screens/connected_devices_screen.dart';
@@ -71,6 +72,8 @@ void main() {
 
   testWidgets('7. Connected Devices opens correctly', (tester) async {
     _tall(tester);
+    heartRateOn.value = true; // the ESP32 options only show with ESP32 chosen
+    addTearDown(() => heartRateOn.value = false);
     await tester.pumpWidget(const MaterialApp(home: ConnectedDevicesScreen()));
     await tester.pump();
     expect(find.text('Connect Device'), findsOneWidget);

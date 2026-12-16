@@ -2,6 +2,8 @@ import 'package:camera/camera.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+
+import '../services/sensor_config.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/stress_level.dart';
@@ -226,6 +228,7 @@ class _HomeScreenState extends State<HomeScreen> {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => EmotionAnalyticsScreen(
+          showHeartRate: heartRateOn.value,
           userId: userId,
           title: _name ?? 'My analytics',
           subtitle: 'Your emotion & heart-rate analytics',
@@ -279,9 +282,16 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
+      valueListenable: heartRateOn, builder: (context, _, __) => _page(context));
+
+  Widget _page(BuildContext context) {
     final status =
-        FadeSlideIn(child: _StatusCard(latest: _latest, onStart: _startSession));
+        FadeSlideIn(
+            child: _StatusCard(
+                latest: _latest,
+                heartRate: heartRateOn.value,
+                onStart: _startSession));
     final overview = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -613,8 +623,10 @@ class _SectionRow extends StatelessWidget {
 
 class _StatusCard extends StatelessWidget {
   final EmotionReading? latest;
+  final bool heartRate;
   final VoidCallback onStart;
-  const _StatusCard({required this.latest, required this.onStart});
+  const _StatusCard(
+      {required this.latest, required this.heartRate, required this.onStart});
 
   @override
   Widget build(BuildContext context) {
@@ -714,6 +726,7 @@ class _StatusCard extends StatelessWidget {
                         barValue: r != null ? (r.confidence / 100).clamp(0, 1) : 0,
                       ),
                     ),
+                    if (heartRate) ...[
                     Container(
                       width: 1,
                       height: 64,
@@ -745,6 +758,7 @@ class _StatusCard extends StatelessWidget {
                         barValue: hr > 0 ? ((hr - 40) / 80).clamp(0, 1) : 0,
                       ),
                     ),
+                    ],
                   ],
                 ),
               ),
@@ -1000,6 +1014,8 @@ class _RecentSessionCard extends StatelessWidget {
                   ),
                 ),
               ),
+              // An old session that has a pulse keeps it, whatever the setting.
+              if (heartRateOn.value || avgHr != null)
               Expanded(
                 child: _miniStat(context, 
                   'Avg. Heart Rate',
@@ -1066,7 +1082,7 @@ class _WeeklyTrendsCard extends StatelessWidget {
     final top = weeklyChartTop(week.map((d) => d.hr).whereType<int>());
     for (var i = 0; i < week.length; i++) {
       final d = week[i];
-      if (d.hr != null) {
+      if (heartRateOn.value && d.hr != null) {
         hrSpots.add(FlSpot(i.toDouble(), d.hr!.toDouble().clamp(40, top)));
       }
       if (d.stress != null) {
@@ -1084,8 +1100,10 @@ class _WeeklyTrendsCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              _legend(context, const Color(0xFF7C6BF0), 'Avg. Heart Rate (BPM)'),
-              const SizedBox(width: 16),
+              if (heartRateOn.value) ...[
+                _legend(context, const Color(0xFF7C6BF0), 'Avg. Heart Rate (BPM)'),
+                const SizedBox(width: 16),
+              ],
               _legend(context, const Color(0xFF1FB57F), 'Stress level'),
             ],
           ),
@@ -1143,7 +1161,7 @@ class _WeeklyTrendsCard extends StatelessWidget {
         topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
         leftTitles: AxisTitles(
           sideTitles: SideTitles(
-            showTitles: true,
+            showTitles: heartRateOn.value,
             interval: 20,
             reservedSize: 28,
             getTitlesWidget: (v, _) =>

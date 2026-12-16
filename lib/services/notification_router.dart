@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import 'sensor_config.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../screens/emotion_analytics_screen.dart';
@@ -35,6 +37,7 @@ Future<void> handleDeepLink(String? deepLink) async {
       if (userId == null) return;
       navigator.push(MaterialPageRoute(
         builder: (_) => EmotionAnalyticsScreen(
+          showHeartRate: heartRateOn.value,
           userId: userId,
           title: 'My analytics',
           subtitle: 'Your emotion & heart-rate trends',

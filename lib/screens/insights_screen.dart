@@ -1,6 +1,8 @@
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 
+import '../services/sensor_config.dart';
+
 import '../models/emotion_reading.dart';
 import '../services/auth_service.dart';
 import '../services/insights_service.dart';
@@ -98,6 +100,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
     if (uid == null) return;
     Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => EmotionAnalyticsScreen(
+        showHeartRate: heartRateOn.value,
         userId: uid,
         title: 'Trends',
         subtitle: 'Your emotion & heart-rate analytics',

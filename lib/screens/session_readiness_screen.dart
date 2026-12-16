@@ -11,6 +11,7 @@ import '../services/baseline_measurement_service.dart';
 import '../services/device_check_service.dart';
 import '../services/supabase_service.dart';
 import '../theme/app_theme.dart';
+import '../services/sensor_config.dart';
 import '../viewmodels/session_readiness_controller.dart';
 import '../widgets/meds_bottom_bar.dart';
 import '../widgets/mobile_only_screen.dart';
@@ -509,6 +510,7 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
                   'Camera reads your facial emotion', s.useCamera,
                   _c.setUseCamera),
             ),
+            if (heartRateOn.value)
             Semantics(
               container: true,
               identifier: 'heart_sensor_switch',

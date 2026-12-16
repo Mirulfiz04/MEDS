@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:meds_flutter_no_python/services/sensor_config.dart';
 import 'package:meds_flutter_no_python/models/detection_session.dart';
 import 'package:meds_flutter_no_python/models/emotion_reading.dart';
 import 'package:meds_flutter_no_python/models/insights_data.dart';
@@ -42,6 +43,10 @@ Future<void> _pump(WidgetTester tester, Widget child) async {
 }
 
 void main() {
+  // These are about the screens with a heart-rate device chosen.
+  setUp(() => heartRateOn.value = true);
+  tearDown(() => heartRateOn.value = false);
+
   const names = ['Sessions', 'Heart rate', 'Emotion', 'Stress'];
 
   testWidgets('four cards, in order, all the same height', (tester) async {
