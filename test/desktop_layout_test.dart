@@ -20,17 +20,50 @@ Future<void> _show(WidgetTester tester, double width) async {
   tester.view.physicalSize = Size(width, 1600);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(MaterialApp(
-    theme: buildLightTheme(),
-    builder: (context, child) => PageColumn(child: child!),
-    home: const MainShell(cameras: []),
-  ));
-  await _settle(tester);
+  await _settle(
+      tester,
+      MaterialApp(
+        theme: buildLightTheme(),
+        builder: (context, child) => PageColumn(child: child!),
+        home: const MainShell(cameras: []),
+      ));
 }
 
-Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 4; i++) {
-    await tester.pump(const Duration(milliseconds: 400));
+// Roboto from the SDK cache, when this machine has it (CI does not).
+bool _realFont = false;
+
+Future<void> _loadFont() async {
+  final dir = Directory('${Platform.environment['FLUTTER_ROOT']}'
+      '/bin/cache/artifacts/material_fonts');
+  if (!dir.existsSync()) return;
+  final found = dir.listSync().whereType<File>().where(
+      (f) => f.path.toLowerCase().endsWith('roboto-regular.ttf'));
+  if (found.isEmpty) return;
+  final data = ByteData.sublistView(found.first.readAsBytesSync());
+  for (final family in ['Roboto', 'FlutterTest', 'Ahem']) {
+    await (FontLoader(family)..addFont(Future.value(data))).load();
+  }
+  _realFont = true;
+}
+
+Future<void> _settle(WidgetTester tester, [Widget? app]) async {
+  // The test font's letters are far wider than real ones, so without Roboto
+  // an overflow says nothing about the layout.
+  final report = FlutterError.onError;
+  if (!_realFont) {
+    FlutterError.onError = (details) {
+      if (!details.exceptionAsString().contains('overflowed')) {
+        report?.call(details);
+      }
+    };
+  }
+  try {
+    if (app != null) await tester.pumpWidget(app);
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+  } finally {
+    FlutterError.onError = report;
   }
 }
 
@@ -38,15 +71,7 @@ void main() {
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
     SharedPreferences.setMockInitialValues({});
-    // Overflows only mean something with real letter widths.
-    final font = File('${Platform.environment['FLUTTER_ROOT']}'
-            '/bin/cache/artifacts/material_fonts/roboto-regular.ttf')
-        .readAsBytesSync();
-    for (final family in ['Roboto', 'FlutterTest', 'Ahem']) {
-      await (FontLoader(family)
-            ..addFont(Future.value(ByteData.sublistView(font))))
-          .load();
-    }
+    await _loadFont();
     await Supabase.initialize(
       url: 'http://localhost',
       publishableKey: 'test',
