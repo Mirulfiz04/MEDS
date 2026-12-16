@@ -28,14 +28,14 @@ class WeeklyTrendChart extends StatelessWidget {
 
   Widget _card() {
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 16, 14, 14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [Color(0xFF7A6CF0), Color(0xFF5E4FD0)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
             color: const Color(0xFF6A5AE0).withValues(alpha: 0.32),

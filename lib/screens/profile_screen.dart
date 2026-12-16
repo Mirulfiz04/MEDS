@@ -155,7 +155,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         profile: profile,
         onEdit: () => _push(EditProfileScreen(vm: _vm)),
       ),
-      const SizedBox(height: 20),
+      const SizedBox(height: 16),
       ProfileMenuItem(
         icon: Icons.person_outline,
         title: 'Personal Information',

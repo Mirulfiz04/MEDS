@@ -105,7 +105,7 @@ class WeeklyOverviewCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                      fontWeight: FontWeight.bold, fontSize: 15.5)),
+                      fontWeight: FontWeight.bold, fontSize: 16)),
               if (sub.isNotEmpty) ...[
                 const SizedBox(height: 2),
                 Text(sub,
@@ -159,7 +159,7 @@ class EmotionalPatternCard extends StatelessWidget {
                 const SizedBox(height: 3),
                 Text(pattern,
                     style: TextStyle(
-                        color: MedsColors.mutedOf(context), fontSize: 12.5, height: 1.35)),
+                        color: MedsColors.mutedOf(context), fontSize: 12, height: 1.35)),
               ],
             ),
           ),
