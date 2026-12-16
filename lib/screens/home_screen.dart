@@ -16,9 +16,9 @@ import '../services/notification_service.dart';
 import '../services/supabase_service.dart';
 import '../services/trend_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/tab_top_bar.dart';
 import '../widgets/ai_insight_card.dart';
 import '../widgets/animated_fun.dart';
-import '../widgets/notification_bell.dart';
 import '../widgets/overview_cards.dart';
 import '../widgets/page_column.dart';
 import '../widgets/ui_kit.dart';
@@ -385,16 +385,19 @@ class _HomeScreenState extends State<HomeScreen> {
       key: _scaffoldKey,
       drawer: _buildDrawer(),
       body: SafeArea(
-        child: RefreshIndicator(
+        child: Column(children: [
+          TabTopBar(
+            menu: !desktop,
+            title: _name != null ? 'Hello, $_name' : 'Welcome',
+            titleTrailing: const WavingHand(size: 18),
+            subtitle: '${greetingFor(DateTime.now().hour)}!',
+          ),
+          Expanded(child: RefreshIndicator(
           onRefresh: _loadDashboard,
           color: _accent,
           child: ListView(
-            padding: desktop
-                ? const EdgeInsets.all(24)
-                : const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
             children: [
-              _header(menu: !desktop),
-              const SizedBox(height: 18),
               if (desktop) ...[
                 _pair(status, insight),
                 const SizedBox(height: 22),
@@ -421,7 +424,8 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ],
           ),
-        ),
+          )),
+        ]),
       ),
     );
   }
@@ -434,58 +438,6 @@ class _HomeScreenState extends State<HomeScreen> {
           Expanded(flex: 2, child: right),
         ],
       );
-
-  Widget _header({required bool menu}) {
-    return Row(
-      children: [
-        if (menu) ...[
-          _RoundIconButton(
-            icon: Icons.menu,
-            tooltip: 'Menu',
-            onTap: () => _scaffoldKey.currentState?.openDrawer(),
-          ),
-          const SizedBox(width: 12),
-        ],
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Flexible(
-                    child: Text(
-                      _name != null ? 'Hello, $_name' : 'Welcome',
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontSize: 19, fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  const WavingHand(size: 18),
-                ],
-              ),
-              const SizedBox(height: 2),
-              Text(
-                "${greetingFor(DateTime.now().hour)}! Let's check your wellbeing.",
-                style:
-                    TextStyle(color: MedsColors.mutedOf(context), fontSize: 12.5),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 8),
-        // Notification bell with unread badge, in a white rounded button.
-        Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            borderRadius: BorderRadius.circular(14),
-            boxShadow: softShadow(context),
-          ),
-          child: const NotificationBell(),
-        ),
-      ],
-    );
-  }
 
   Widget _buildDrawer() {
     return Drawer(
@@ -570,30 +522,6 @@ class _DayPoint {
 }
 
 // ---- Header bits ----------------------------------------------------------
-
-class _RoundIconButton extends StatelessWidget {
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback onTap;
-  const _RoundIconButton(
-      {required this.icon, required this.tooltip, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: softShadow(context),
-      ),
-      child: IconButton(
-        icon: Icon(icon, color: _accent),
-        tooltip: tooltip,
-        onPressed: onTap,
-      ),
-    );
-  }
-}
 
 class _SectionRow extends StatelessWidget {
   final String title;

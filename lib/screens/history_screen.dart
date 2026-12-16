@@ -5,12 +5,12 @@ import '../services/auth_service.dart';
 import '../services/data_export_service.dart';
 import '../services/session_repository.dart';
 import '../theme/app_theme.dart';
+import '../widgets/tab_top_bar.dart';
 import '../viewmodels/history_view_model.dart';
 import '../widgets/app_nav_drawer.dart';
 import '../widgets/email_export_sheet.dart';
 import '../widgets/history_filter_sheet.dart';
 import '../widgets/history_summary_card.dart';
-import '../widgets/notification_bell.dart';
 import '../widgets/session_history_card.dart';
 import '../widgets/ui_kit.dart';
 import 'notifications_screen.dart';
@@ -240,12 +240,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
           builder: (context, _) {
             return Column(
               children: [
+                _selecting ? _selectionHeader() : _header(),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Column(
                     children: [
-                      _selecting ? _selectionHeader() : _header(),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 8),
                       if (!_selecting) ...[
                         _filterChips(),
                         const SizedBox(height: 12),
@@ -270,92 +270,39 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 
   Widget _header() {
-    return Row(
-      children: [
-        Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            borderRadius: BorderRadius.circular(14),
-            boxShadow: softShadow(context),
-          ),
-          child: IconButton(
-            icon: const Icon(Icons.menu, color: _accent),
-            tooltip: 'Menu',
-            onPressed: () => _scaffoldKey.currentState?.openDrawer(),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('History',
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-              SizedBox(height: 2),
-              Text('Review your past emotional monitoring sessions.',
-                  style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12.5)),
-            ],
-          ),
-        ),
-        const SizedBox(width: 8),
-        Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            borderRadius: BorderRadius.circular(14),
-            boxShadow: softShadow(context),
-          ),
-          child: IconButton(
-            icon: const Icon(Icons.checklist_rounded, color: _accent),
-            tooltip: 'Select & export',
-            onPressed: _vm.hasAnySessions
-                ? () => setState(() {
-                      _selecting = true;
-                      _selected.clear();
-                    })
-                : null,
-          ),
-        ),
-        const SizedBox(width: 8),
-        Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            borderRadius: BorderRadius.circular(14),
-            boxShadow: softShadow(context),
-          ),
-          child: const NotificationBell(),
+    return TabTopBar(
+      title: 'History',
+      subtitle: 'Your past sessions',
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.checklist_rounded, color: _accent),
+          tooltip: 'Select & export',
+          onPressed: _vm.hasAnySessions
+              ? () => setState(() {
+                    _selecting = true;
+                    _selected.clear();
+                  })
+              : null,
         ),
       ],
     );
   }
 
   Widget _selectionHeader() {
-    return Row(
-      children: [
-        Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            borderRadius: BorderRadius.circular(14),
-            boxShadow: softShadow(context),
-          ),
-          child: IconButton(
-            icon: const Icon(Icons.close, color: _accent),
-            tooltip: 'Cancel',
-            onPressed: _exitSelection,
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Text('${_selected.length} selected',
-              style:
-                  const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-        ),
-        TextButton.icon(
-          onPressed: _selectAllVisible,
-          icon: const Icon(Icons.done_all, size: 18),
-          label: const Text('Select all'),
-          style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.primary),
-        ),
-      ],
+    return TabTopBar(
+      title: '${_selected.length} selected',
+      leading: IconButton(
+        icon: const Icon(Icons.close, color: _accent),
+        tooltip: 'Cancel',
+        onPressed: _exitSelection,
+      ),
+      trailing: TextButton.icon(
+        onPressed: _selectAllVisible,
+        icon: const Icon(Icons.done_all, size: 18),
+        label: const Text('Select all'),
+        style: TextButton.styleFrom(
+            foregroundColor: Theme.of(context).colorScheme.primary),
+      ),
     );
   }
 

@@ -198,7 +198,9 @@ class _MainShellState extends State<MainShell> {
               onOpenTab: (i) => setState(() => _index = i),
             ),
           ),
-          const ColumnBox(child: ProfileScreen()),
+          ColumnBox(
+            child: ProfileScreen(onOpenTab: (i) => setState(() => _index = i)),
+          ),
         ],
       ),
     );
