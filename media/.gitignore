@@ -1,0 +1,10 @@
+# rendered outputs stay local
+*.mp4
+*.webm
+*.mov
+*.wav
+*.mp3
+*.png
+node_modules/
+promo/renders/
+promo/.thumbnails/
