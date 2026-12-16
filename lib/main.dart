@@ -172,7 +172,7 @@ class _MainShellState extends State<MainShell> {
             cameras: widget.cameras,
             onOpenTab: (i) => setState(() => _index = i),
           ),
-          const ProfileScreen(),
+          ProfileScreen(onOpenTab: (i) => setState(() => _index = i)),
         ],
       ),
     );

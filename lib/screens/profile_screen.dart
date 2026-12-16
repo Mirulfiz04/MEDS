@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import '../services/profile_repository.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_nav_drawer.dart';
+import 'notifications_screen.dart';
+import '../widgets/tab_top_bar.dart';
 import '../viewmodels/profile_view_model.dart';
 import '../widgets/profile_header_card.dart';
 import '../widgets/profile_menu_item.dart';
@@ -26,8 +29,10 @@ const Color _accent = MedsColors.accent;
 class ProfileScreen extends StatefulWidget {
   final ProfileRepository? repository;
   final Future<void> Function()? onSignOut;
+  final ValueChanged<int>? onOpenTab;
 
-  const ProfileScreen({super.key, this.repository, this.onSignOut});
+  const ProfileScreen(
+      {super.key, this.repository, this.onSignOut, this.onOpenTab});
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -83,36 +88,34 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: ListenableBuilder(
-          listenable: _vm,
-          builder: (context, _) {
-            return RefreshIndicator(
-              onRefresh: _vm.refresh,
-              color: _accent,
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                // Bottom space so Log Out scrolls clear of the docked Live button.
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 56),
-                children: [
-                  _topBar(),
-                  const SizedBox(height: 12),
-                  ..._body(),
-                ],
+    return ListenableBuilder(
+      listenable: _vm,
+      builder: (context, _) => Scaffold(
+        drawer: AppNavDrawer(
+          name: _vm.profile?.name,
+          avatarUrl: _vm.profile?.avatarUrl,
+          onOpenTab: (i) => widget.onOpenTab?.call(i),
+          onNotifications: () => _push(const NotificationsScreen()),
+          onSignOut: _logout,
+        ),
+        body: SafeArea(
+          child: Column(children: [
+            const TabTopBar(title: 'Profile', subtitle: 'Your account'),
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: _vm.refresh,
+                color: _accent,
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  // Bottom space so Log Out scrolls clear of the docked Live button.
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 56),
+                  children: _body(),
+                ),
               ),
-            );
-          },
+            ),
+          ]),
         ),
       ),
-    );
-  }
-
-  Widget _topBar() {
-    return const Align(
-      alignment: Alignment.centerLeft,
-      child: Text('Profile',
-          style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
     );
   }
 
