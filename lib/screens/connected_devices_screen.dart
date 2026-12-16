@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../services/device_connection_controller.dart';
+import '../services/sensor_config.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ui_kit.dart';
 import '../widgets/meds_loader.dart';
@@ -58,9 +59,40 @@ class _ConnectedDevicesScreenState extends State<ConnectedDevicesScreen> {
           final st = _status(_ctrl.state);
           final connecting = _ctrl.state == DeviceConnState.connecting;
           final connected = _ctrl.state == DeviceConnState.connected;
-          return ListView(
+          return ValueListenableBuilder<bool>(
+            valueListenable: heartRateOn,
+            builder: (context, esp32, _) => ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              const SectionHeader(
+                title: 'Heart-rate device',
+                icon: Icons.favorite_outline,
+                color: MedsColors.pink,
+              ),
+              AppCard(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: RadioGroup<bool>(
+                  groupValue: esp32,
+                  onChanged: (v) => sensorConfig.setHeartRate(v ?? false),
+                  child: const Column(
+                    children: [
+                      RadioListTile(value: false, title: Text('None')),
+                      RadioListTile(value: true, title: Text('ESP32 sensor')),
+                      ListTile(
+                        enabled: false,
+                        leading: Padding(
+                          padding: EdgeInsets.only(left: 12),
+                          child: Icon(Icons.radio_button_unchecked),
+                        ),
+                        title: Text('Smartwatch'),
+                        subtitle: Text('Coming soon'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              if (esp32) ...[
+              const SizedBox(height: 16),
               AppCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -184,7 +216,9 @@ class _ConnectedDevicesScreenState extends State<ConnectedDevicesScreen> {
                 icon: const Icon(Icons.bluetooth),
                 label: const Text('Bluetooth or simulated sensor'),
               ),
+              ],
             ],
+          ),
           );
         },
       ),

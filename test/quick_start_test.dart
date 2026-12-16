@@ -4,6 +4,7 @@ import 'package:meds_flutter_no_python/models/session_readiness.dart';
 import 'package:meds_flutter_no_python/screens/session_readiness_screen.dart';
 import 'package:meds_flutter_no_python/services/baseline_measurement_service.dart';
 import 'package:meds_flutter_no_python/services/device_check_service.dart';
+import 'package:meds_flutter_no_python/services/sensor_config.dart';
 import 'package:meds_flutter_no_python/viewmodels/session_readiness_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -43,7 +44,11 @@ const _noSensor = (
 );
 
 void main() {
-  setUp(() => SharedPreferences.setMockInitialValues({}));
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    heartRateOn.value = true; // these are about a session with the sensor
+  });
+  tearDown(() => heartRateOn.value = false);
 
   var starts = 0;
   Future<SessionReadinessController> open(WidgetTester tester,

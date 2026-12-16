@@ -10,6 +10,7 @@ import '../services/notification_router.dart';
 import '../services/notification_service.dart';
 import '../services/session_alert_controller.dart';
 import '../theme/app_theme.dart';
+import '../services/sensor_config.dart';
 import '../viewmodels/live_session_controller.dart';
 import '../widgets/connection_status_cards.dart';
 import '../widgets/emotion_result_cards.dart';
@@ -431,8 +432,8 @@ class _LiveSessionScreenState extends State<LiveSessionScreen>
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
-                  if (widget.useSensor || widget.useCamera)
+                  if (heartRateOn.value) const SizedBox(height: 16),
+                  if (heartRateOn.value && (widget.useSensor || widget.useCamera))
                     widget.useSensor
                       ? HeartRateCard(
                           bpm: _c.displayBpm,

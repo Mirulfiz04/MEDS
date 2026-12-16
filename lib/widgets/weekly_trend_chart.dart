@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../models/stress_level.dart';
 import '../models/insights_data.dart';
+import '../services/sensor_config.dart';
 
 const Color _hrColor = Color(0xFFFF6B8A);
 const Color _stressColor = Color(0xFF7CE0A0);
@@ -22,7 +23,10 @@ class WeeklyTrendChart extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
+      valueListenable: heartRateOn, builder: (_, __, ___) => _card());
+
+  Widget _card() {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 16, 14, 14),
       decoration: BoxDecoration(
@@ -57,8 +61,10 @@ class WeeklyTrendChart extends StatelessWidget {
           const SizedBox(height: 12),
           Row(
             children: [
-              _legend(_hrColor, 'Heart Rate (BPM)'),
-              const SizedBox(width: 18),
+              if (heartRateOn.value) ...[
+                _legend(_hrColor, 'Heart Rate (BPM)'),
+                const SizedBox(width: 18),
+              ],
               _legend(_stressColor, 'Stress level'),
             ],
           ),
@@ -126,7 +132,7 @@ class WeeklyTrendChart extends StatelessWidget {
     final stress = <FlSpot>[];
     for (var i = 0; i < points.length; i++) {
       final p = points[i];
-      if (p.bpm != null) {
+      if (heartRateOn.value && p.bpm != null) {
         hr.add(FlSpot(i.toDouble(), p.bpm!.clamp(40, 100)));
       }
       if (p.stress != null) {
@@ -152,7 +158,7 @@ class WeeklyTrendChart extends StatelessWidget {
         topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
         leftTitles: AxisTitles(
           sideTitles: SideTitles(
-            showTitles: true,
+            showTitles: heartRateOn.value,
             interval: 20,
             reservedSize: 28,
             getTitlesWidget: (v, _) => Text('${v.toInt()}', style: white),

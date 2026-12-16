@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:meds_flutter_no_python/services/sensor_config.dart';
 import 'package:meds_flutter_no_python/screens/auth/login_screen.dart';
 import 'package:meds_flutter_no_python/screens/session_readiness_screen.dart';
 import 'package:meds_flutter_no_python/widgets/meds_bottom_bar.dart';
@@ -11,6 +12,10 @@ Finder _id(String id) => find.byWidgetPredicate(
     (w) => w is Semantics && w.properties.identifier == id);
 
 void main() {
+  // The heart-rate switch only exists with a heart-rate device chosen.
+  setUp(() => heartRateOn.value = true);
+  tearDown(() => heartRateOn.value = false);
+
   // LoginScreen needs a Supabase client; this one never touches the network.
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();

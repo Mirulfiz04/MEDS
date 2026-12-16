@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/stress_level.dart';
+import '../services/sensor_config.dart';
 import '../theme/app_theme.dart';
 
 /// The four overview cards, shared by Home and Insights so both read the same.
@@ -32,7 +33,10 @@ class OverviewCards extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
+      valueListenable: heartRateOn, builder: (_, on, __) => _row(on));
+
+  Widget _row(bool heartRate) {
     final cards = [
       OverviewCard(
         icon: Icons.event_note,
@@ -41,6 +45,7 @@ class OverviewCards extends StatelessWidget {
         value: '$sessions',
         note: sessionsNote,
       ),
+      if (heartRate)
       OverviewCard(
         icon: Icons.favorite,
         color: MedsColors.pink,

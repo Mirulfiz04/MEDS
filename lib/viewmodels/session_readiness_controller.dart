@@ -9,6 +9,7 @@ import '../services/baseline_history_service.dart';
 import '../services/baseline_measurement_service.dart';
 import '../services/ble_sensor_service.dart';
 import '../services/device_check_service.dart';
+import '../services/sensor_config.dart';
 import 'live_session_controller.dart' show LiveSessionController;
 
 /// Orchestrates the pre-flight checks + baseline measurement. A [ChangeNotifier]
@@ -336,20 +337,27 @@ class SessionReadinessController extends ChangeNotifier {
       final camera = prefs.getBool(_cameraKey) ?? state.useCamera;
       final sensor = prefs.getBool(_sensorKey) ?? state.useSensor;
       final voice = prefs.getBool(_voiceKey) ?? state.useVoice;
-      if (!camera && !sensor && !voice) return;
-      state
-        ..useCamera = camera
-        ..useSensor = sensor
-        ..useVoice = voice;
-      _notify();
+      if (camera || sensor || voice) {
+        state
+          ..useCamera = camera
+          ..useSensor = sensor
+          ..useVoice = voice;
+      }
     } catch (_) {/* no storage: keep the defaults */}
+    if (!heartRateOn.value) {
+      state.useSensor = false;
+      // A choice saved as sensor-only must not leave nothing to record with.
+      if (!state.useVoice) state.useCamera = true;
+    }
+    _notify();
   }
 
   Future<void> saveChoice() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(_cameraKey, state.useCamera);
-      await prefs.setBool(_sensorKey, state.useSensor);
+      // Under None the sensor is forced off; keep the choice made with ESP32.
+      if (heartRateOn.value) await prefs.setBool(_sensorKey, state.useSensor);
       await prefs.setBool(_voiceKey, state.useVoice);
     } catch (_) {/* not remembered; the session still starts */}
   }

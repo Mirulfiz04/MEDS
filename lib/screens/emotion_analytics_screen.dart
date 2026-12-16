@@ -24,12 +24,16 @@ class EmotionAnalyticsScreen extends StatefulWidget {
   final String? subtitle;
   final String? avatarUrl;
 
+  /// Admin pages always show heart rate; the user's own follow their setting.
+  final bool showHeartRate;
+
   const EmotionAnalyticsScreen({
     super.key,
     required this.userId,
     required this.title,
     this.subtitle,
     this.avatarUrl,
+    this.showHeartRate = true,
   });
 
   @override
@@ -173,8 +177,10 @@ class _EmotionAnalyticsScreenState extends State<EmotionAnalyticsScreen> {
                       totalReadings: _analytics.totalReadings,
                     ),
                     const SizedBox(height: 14),
-                    _heartRateOverview(),
-                    const SizedBox(height: 14),
+                    if (widget.showHeartRate) ...[
+                      _heartRateOverview(),
+                      const SizedBox(height: 14),
+                    ],
                     _moodTimeline(),
                     const SizedBox(height: 14),
                     _wellnessTip(),
@@ -275,11 +281,13 @@ class _EmotionAnalyticsScreenState extends State<EmotionAnalyticsScreen> {
               a.dominantEmotion, MedsColors.purple),
         ),
         const SizedBox(width: 8),
-        Expanded(
-          child: _stat(Icons.favorite, MedsColors.red, 'Avg Heart Rate',
-              a.avgBpm != null ? '${a.avgBpm} BPM' : '--', MedsColors.red),
-        ),
-        const SizedBox(width: 8),
+        if (widget.showHeartRate) ...[
+          Expanded(
+            child: _stat(Icons.favorite, MedsColors.red, 'Avg Heart Rate',
+                a.avgBpm != null ? '${a.avgBpm} BPM' : '--', MedsColors.red),
+          ),
+          const SizedBox(width: 8),
+        ],
         Expanded(
           child: _stat(Icons.trending_up, MedsColors.amber, 'Stress Level',
               a.stressIndicator, MedsColors.stress(a.stressIndicator)),

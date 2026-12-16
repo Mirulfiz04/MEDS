@@ -11,6 +11,7 @@ import '../services/baseline_measurement_service.dart';
 import '../services/device_check_service.dart';
 import '../services/supabase_service.dart';
 import '../theme/app_theme.dart';
+import '../services/sensor_config.dart';
 import '../viewmodels/session_readiness_controller.dart';
 import '../widgets/meds_bottom_bar.dart';
 import '../widgets/mobile_only_screen.dart';
@@ -290,8 +291,17 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Session readiness'),
-        content: const Text(
-            'We check your camera, heart-rate sensor, a short baseline reading '
+        content: Text(!heartRateOn.value
+            ? 'We check your camera and storage before starting. When everything '
+                'is ready the session starts by itself; touch the screen to stay '
+                'here. Fix any red items first.\n\nAmber items (no face seen, AI '
+                'or internet offline) are warnings only — they won\'t stop you, '
+                'and your AI summary is generated later.\n\nUnder Session options, '
+                'choose what this session uses: face, voice or both (at least '
+                'one). Only what you choose is checked. If you turn on voice '
+                'recognition we also check the microphone and the voice model, '
+                'and you can test the microphone by saying a few words.'
+            : 'We check your camera, heart-rate sensor, a short baseline reading '
             'and storage before starting. The baseline measures automatically '
             'once your finger is on the sensor, and the camera checks you look '
             'calm so your resting heart rate is accurate. When everything is '
@@ -509,6 +519,7 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
                   'Camera reads your facial emotion', s.useCamera,
                   _c.setUseCamera),
             ),
+            if (heartRateOn.value)
             Semantics(
               container: true,
               identifier: 'heart_sensor_switch',
@@ -703,7 +714,8 @@ class _SessionReadinessScreenState extends State<SessionReadinessScreen> {
           );
     return ReadinessCheckCard(
       icon: Icons.settings_outlined,
-      title: '4. System',
+      // With no heart-rate device there are no cards 2 and 3.
+      title: '${heartRateOn.value ? 4 : (s.useCamera ? 2 : 1)}. System',
       rows: [
         ReadinessStatusRow(
           icon: Icons.inventory_2_outlined,
