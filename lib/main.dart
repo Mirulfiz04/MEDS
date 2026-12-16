@@ -122,7 +122,9 @@ class MEDSApp extends StatelessWidget {
 class MainShell extends StatefulWidget {
   final List<CameraDescription> cameras;
 
-  const MainShell({super.key, required this.cameras});
+  final Future<void> Function()? onSignOut;
+
+  const MainShell({super.key, required this.cameras, this.onSignOut});
 
   @override
   State<MainShell> createState() => _MainShellState();
@@ -212,7 +214,10 @@ class _MainShellState extends State<MainShell> {
               index: _index,
               onSelect: (i) => setState(() => _index = i),
               onLive: _startLive,
-              onSignOut: () => AuthService().signOut(),
+              onSignOut: () async {
+                if (!await confirmLogout(context)) return;
+                await (widget.onSignOut ?? () => AuthService().signOut())();
+              },
             ),
             Expanded(child: pages),
           ],

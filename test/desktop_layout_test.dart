@@ -16,7 +16,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 // The signed-in website above 1024 px: a sidebar and Home in two columns.
-Future<void> _show(WidgetTester tester, double width) async {
+Future<void> _show(WidgetTester tester, double width,
+    {Future<void> Function()? onSignOut}) async {
   tester.view.physicalSize = Size(width, 1600);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -25,7 +26,7 @@ Future<void> _show(WidgetTester tester, double width) async {
       MaterialApp(
         theme: buildLightTheme(),
         builder: (context, child) => PageColumn(child: child!),
-        home: const MainShell(cameras: []),
+        home: MainShell(cameras: const [], onSignOut: onSignOut),
       ));
 }
 
@@ -146,6 +147,27 @@ void main() {
         of: find.byType(ProfileScreen), matching: find.byType(Scaffold)));
     expect(MediaQuery.sizeOf(context).width, 480);
     expect(find.byType(DesktopSidebar), findsOneWidget);
+  });
+
+  testWidgets('Sign out asks first, and Cancel stays signed in', (tester) async {
+    var signedOut = 0;
+    await _show(tester, 1440, onSignOut: () async => signedOut++);
+    final signOut = find.descendant(
+        of: find.byType(DesktopSidebar), matching: find.text('Sign out'));
+    await tester.tap(signOut);
+    await _settle(tester);
+    expect(find.text('Log out?'), findsOneWidget);
+    expect(signedOut, 0);
+    await tester.tap(find.text('Cancel'));
+    await _settle(tester);
+    expect(find.text('Log out?'), findsNothing);
+    expect(signedOut, 0);
+
+    await tester.tap(signOut);
+    await _settle(tester);
+    await tester.tap(find.text('Log Out'));
+    await _settle(tester);
+    expect(signedOut, 1);
   });
 
   testWidgets('a page opened from the shell is the phone column',
