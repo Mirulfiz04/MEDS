@@ -28,10 +28,10 @@ class ProfileHeaderCard extends StatelessWidget {
     final hasAvatar = url != null && url.isNotEmpty;
 
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         gradient: _gradient,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
             color: _accent.withValues(alpha: 0.30),

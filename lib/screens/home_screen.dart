@@ -395,20 +395,20 @@ class _HomeScreenState extends State<HomeScreen> {
               // the weekly chart full width (docs/design/WEB_LAYOUT.md §3).
               if (kIsWeb && MediaQuery.sizeOf(context).width >= 840) ...[
                 _pair(status, overview),
-                const SizedBox(height: 22),
+                const SizedBox(height: 16),
                 _pair(recent, insight),
               ] else ...[
                 status,
-                const SizedBox(height: 22),
+                const SizedBox(height: 16),
                 overview,
-                const SizedBox(height: 22),
+                const SizedBox(height: 16),
                 recent,
-                const SizedBox(height: 22),
+                const SizedBox(height: 16),
                 insight,
               ],
-              const SizedBox(height: 22),
+              const SizedBox(height: 16),
               trends,
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
               Text(
                 'MEDS is for educational and wellbeing awareness only and is not '
                 'a medical diagnosis.',
@@ -551,7 +551,7 @@ class _HomeScreenState extends State<HomeScreen> {
       leading: Icon(icon, color: color ?? _accent),
       title: Text(label,
           style: TextStyle(
-              color: color, fontWeight: FontWeight.w500, fontSize: 14.5)),
+              color: color, fontWeight: FontWeight.w500, fontSize: 14)),
       onTap: onTap,
     );
   }
@@ -612,7 +612,7 @@ class _SectionRow extends StatelessWidget {
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
           child: Text(linkLabel,
-              style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
         ),
       ],
     );
@@ -647,10 +647,10 @@ class _StatusCard extends StatelessWidget {
                     : 'Down'));
 
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         gradient: _statusGradient,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
             color: _accent.withValues(alpha: 0.32),
@@ -1012,7 +1012,7 @@ class _RecentSessionCard extends StatelessWidget {
                         child: Text(emotion ?? '—',
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                                fontWeight: FontWeight.w600, fontSize: 13.5)),
+                                fontWeight: FontWeight.w600, fontSize: 14)),
                       ),
                     ],
                   ),
@@ -1029,7 +1029,7 @@ class _RecentSessionCard extends StatelessWidget {
                       const SizedBox(width: 5),
                       Text(avgHr != null ? '$avgHr BPM' : '—',
                           style: const TextStyle(
-                              fontWeight: FontWeight.w600, fontSize: 13.5)),
+                              fontWeight: FontWeight.w600, fontSize: 14)),
                     ],
                   ),
                 ),
@@ -1118,7 +1118,7 @@ class _WeeklyTrendsCard extends StatelessWidget {
                 ? LineChart(_chartData(context, hrSpots, stressSpots, top))
                 : Center(
                     child: Text('Run sessions this week to see your trends.',
-                        style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12.5)),
+                        style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
                   ),
           ),
         ],

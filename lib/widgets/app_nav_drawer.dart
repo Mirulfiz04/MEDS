@@ -79,7 +79,7 @@ class AppNavDrawer extends StatelessWidget {
       leading: Icon(icon, color: color ?? _accent),
       title: Text(label,
           style: TextStyle(
-              color: color, fontWeight: FontWeight.w500, fontSize: 14.5)),
+              color: color, fontWeight: FontWeight.w500, fontSize: 14)),
       onTap: () {
         Navigator.pop(context); // close the drawer first
         onTap();

@@ -42,7 +42,7 @@ class RecentReadingsCard extends StatelessWidget {
                     minimumSize: const Size(0, 0),
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap),
                 child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                  Text('View full logs', style: TextStyle(fontSize: 12.5)),
+                  Text('View full logs', style: TextStyle(fontSize: 12)),
                   Icon(Icons.chevron_right, size: 16),
                 ]),
               ),
@@ -82,7 +82,7 @@ class RecentReadingsCard extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style:
-                    const TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5)),
+                    const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
           ),
           Expanded(
             child: Column(

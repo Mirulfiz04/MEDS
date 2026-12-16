@@ -34,7 +34,7 @@ class ProfileMenuItem extends StatelessWidget {
         button: true, // the label is the title Text below
         child: AppCard(
           onTap: onTap,
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          padding: const EdgeInsets.all(16),
           child: Row(
             children: [
               Container(

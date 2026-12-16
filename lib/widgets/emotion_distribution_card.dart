@@ -45,7 +45,7 @@ class EmotionDistributionCard extends StatelessWidget {
                       minimumSize: const Size(0, 0),
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap),
                   child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                    Text('View details', style: TextStyle(fontSize: 12.5)),
+                    Text('View details', style: TextStyle(fontSize: 12)),
                     Icon(Icons.chevron_right, size: 16),
                   ]),
                 ),
@@ -123,11 +123,11 @@ class EmotionDistributionCard extends StatelessWidget {
             child: Text(s.emotion,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12.5)),
+                style: const TextStyle(fontSize: 12)),
           ),
           Text('${s.percent.round()}%',
               style: const TextStyle(
-                  fontWeight: FontWeight.bold, fontSize: 12.5)),
+                  fontWeight: FontWeight.bold, fontSize: 12)),
           const SizedBox(width: 6),
           Text('(${s.count})',
               style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),

@@ -92,7 +92,7 @@ class SessionHistoryCard extends StatelessWidget {
                   height: 40,
                   decoration: BoxDecoration(
                     color: MedsColors.purple.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(11),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                   child:
                       const Icon(Icons.calendar_month, color: MedsColors.purple),
