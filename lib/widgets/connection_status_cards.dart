@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../services/sensor_config.dart';
 import '../theme/app_theme.dart';
 import 'ui_kit.dart';
 
@@ -35,10 +36,12 @@ class ConnectionStatusCards extends StatelessWidget {
     return Row(
       children: [
         Expanded(child: _card(context, camera)),
-        const SizedBox(width: 10),
-        Expanded(child: _card(context, sensor)),
-        const SizedBox(width: 10),
-        Expanded(child: _card(context, signal)),
+        if (heartRateOn.value) ...[
+          const SizedBox(width: 10),
+          Expanded(child: _card(context, sensor)),
+          const SizedBox(width: 10),
+          Expanded(child: _card(context, signal)),
+        ],
       ],
     );
   }

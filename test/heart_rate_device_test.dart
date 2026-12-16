@@ -5,7 +5,21 @@ import 'package:meds_flutter_no_python/services/baseline_measurement_service.dar
 import 'package:meds_flutter_no_python/services/device_check_service.dart';
 import 'package:meds_flutter_no_python/services/sensor_config.dart';
 import 'package:meds_flutter_no_python/viewmodels/session_readiness_controller.dart';
+import 'package:meds_flutter_no_python/widgets/connection_status_cards.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+Widget _liveStatus() {
+  const s = ConnStatus(
+      label: 'Camera', status: 'Connected', color: Colors.green, icon: Icons.abc);
+  ConnStatus named(String label) =>
+      ConnStatus(label: label, status: 'Off', color: s.color, icon: s.icon);
+  return MaterialApp(
+    home: Scaffold(
+      body: ConnectionStatusCards(
+          camera: s, sensor: named('Sensor'), signal: named('Signal Quality')),
+    ),
+  );
+}
 
 void main() {
   tearDown(() => heartRateOn.value = false);
@@ -50,9 +64,22 @@ void main() {
     expect(c.state.useCamera, isTrue, reason: 'never left with no input');
     expect(find.text('Heart-rate sensor'), findsNothing);
     expect(find.text('2. Heart-Rate Sensor'), findsNothing);
+    expect(find.text('2. System'), findsOneWidget);
+    await tester.tap(find.byTooltip('Help'));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.textContaining('We check your camera'), findsOneWidget);
+    for (final word in ['sensor', 'heart', 'baseline', 'finger']) {
+      expect(find.textContaining(word), findsNothing, reason: word);
+    }
+    await tester.tap(find.text('Got it'));
+    await tester.pump(const Duration(seconds: 1));
     await c.saveChoice();
     expect(prefs.getBool('session_use_sensor'), isTrue,
         reason: 'kept for when ESP32 is chosen again');
+    await tester.pumpWidget(_liveStatus());
+    expect(find.text('Camera'), findsOneWidget);
+    expect(find.text('Sensor'), findsNothing);
+    expect(find.text('Signal Quality'), findsNothing);
     await tester.pumpWidget(const SizedBox());
 
     await prefs.setBool('session_use_camera', true);
@@ -64,6 +91,10 @@ void main() {
     expect(c.state.useSensor, isTrue);
     expect(find.text('Heart-rate sensor'), findsOneWidget);
     expect(find.text('2. Heart-Rate Sensor'), findsOneWidget);
+    expect(find.text('4. System'), findsOneWidget);
+    await tester.pumpWidget(_liveStatus());
+    expect(find.text('Sensor'), findsOneWidget);
+    expect(find.text('Signal Quality'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 10));
   });
