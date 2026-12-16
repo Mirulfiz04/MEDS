@@ -95,6 +95,13 @@ class _ColumnTransitions extends PageTransitionsBuilder {
   const _ColumnTransitions(this.inner);
 
   @override
+  Duration get transitionDuration => inner.transitionDuration;
+
+  @override
+  DelegatedTransitionBuilder? get delegatedTransition =>
+      inner.delegatedTransition;
+
+  @override
   Widget buildTransitions<T>(
       PageRoute<T> route,
       BuildContext context,
