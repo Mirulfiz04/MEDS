@@ -1,8 +1,8 @@
 import 'package:camera/camera.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import '../services/data_export_service.dart';
+import '../models/session_summary.dart';
 import '../services/session_repository.dart';
 import '../theme/app_theme.dart';
 import '../widgets/tab_top_bar.dart';
@@ -12,6 +12,7 @@ import '../widgets/email_export_sheet.dart';
 import '../widgets/history_filter_sheet.dart';
 import '../widgets/history_summary_card.dart';
 import '../widgets/session_history_card.dart';
+import '../widgets/page_column.dart';
 import '../widgets/ui_kit.dart';
 import 'notifications_screen.dart';
 import 'session_details_page.dart';
@@ -25,11 +26,13 @@ const Color _accent = MedsColors.accent;
 class HistoryScreen extends StatefulWidget {
   final List<CameraDescription> cameras;
   final ValueChanged<int> onOpenTab;
+  final SessionRepository? repository;
 
   const HistoryScreen({
     super.key,
     required this.cameras,
     required this.onOpenTab,
+    this.repository,
   });
 
   @override
@@ -37,7 +40,8 @@ class HistoryScreen extends StatefulWidget {
 }
 
 class _HistoryScreenState extends State<HistoryScreen> {
-  final _vm = HistoryViewModel(repository: SupabaseSessionRepository());
+  late final _vm = HistoryViewModel(
+      repository: widget.repository ?? SupabaseSessionRepository());
   final _auth = AuthService();
   final _scaffoldKey = GlobalKey<ScaffoldState>();
   final _searchCtrl = TextEditingController();
@@ -152,18 +156,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     if (result != null) _vm.setFilters(result);
   }
 
-  /// Session shown beside the list in the wide web layout ([_split]).
-  String? _selectedId;
-
-  /// Wide browser window: list on the left, details on the right
-  /// (docs/design/WEB_LAYOUT.md §3). Narrower windows push a page as before.
-  bool get _split => kIsWeb && MediaQuery.sizeOf(context).width >= 1200;
-
   void _openSummary(String sessionId) {
-    if (_split) {
-      setState(() => _selectedId = sessionId);
-      return;
-    }
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => SessionDetailsPage(sessionId: sessionId),
@@ -201,36 +194,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
         onSignOut: _auth.signOut,
       ),
       body: SafeArea(
-        child: _split ? _splitView() : _list(),
+        child: _list(),
       ),
       ),
-    );
-  }
-
-  Widget _splitView() {
-    final id = _selectedId;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SizedBox(width: 480, child: _list()),
-        const VerticalDivider(width: 1),
-        Expanded(
-          child: id == null
-              ? const EmptyState(
-                  icon: Icons.touch_app_outlined,
-                  title: 'Pick a session',
-                  message: 'Its details, charts and AI summary show here.',
-                )
-              : SessionDetailsPage(
-                  key: ValueKey(id),
-                  sessionId: id,
-                  onDeleted: () {
-                    setState(() => _selectedId = null);
-                    _vm.refresh();
-                  },
-                ),
-        ),
-      ],
     );
   }
 
@@ -517,11 +483,37 @@ class _HistoryScreenState extends State<HistoryScreen> {
       );
     }
 
+    var perRow = 1;
+    if (DesktopShell.of(context)) {
+      perRow = 2;
+      // More rows fit on screen, so the first page may not fill it, and a list
+      // that can't scroll would never ask for the next one.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _scrollCtrl.hasClients) _onScroll();
+      });
+    }
+    return LayoutBuilder(builder: (context, constraints) {
+      if (perRow > 1 && constraints.maxWidth >= 1100) perRow = 3;
+      final rows = (items.length / perRow).ceil();
+      return _rows(items, perRow, rows);
+    });
+  }
+
+  Widget _card(SessionSummary s) => SessionHistoryCard(
+        session: s,
+        onViewSummary: () => _openSummary(s.sessionId),
+        selectionMode: _selecting,
+        selected: _selected.contains(s.sessionId),
+        onSelectToggle: () => _toggleSelection(s.sessionId),
+        onLongPress: () => _enterSelection(s.sessionId),
+      );
+
+  Widget _rows(List<SessionSummary> items, int perRow, int rows) {
     return ListView.builder(
       controller: _scrollCtrl,
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-      itemCount: items.length + 2, // summary header + items + footer
+      itemCount: rows + 2, // summary header + rows + footer
       itemBuilder: (context, i) {
         if (i == 0) {
           return Padding(
@@ -529,7 +521,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             child: HistorySummaryCard(summary: _vm.summary),
           );
         }
-        if (i == items.length + 1) {
+        if (i == rows + 1) {
           return _vm.hasMore
               ? const Padding(
                   padding: EdgeInsets.symmetric(vertical: 16),
@@ -542,14 +534,17 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 )
               : const SizedBox(height: 8);
         }
-        final s = items[i - 1];
-        return SessionHistoryCard(
-          session: s,
-          onViewSummary: () => _openSummary(s.sessionId),
-          selectionMode: _selecting,
-          selected: _selected.contains(s.sessionId),
-          onSelectToggle: () => _toggleSelection(s.sessionId),
-          onLongPress: () => _enterSelection(s.sessionId),
+        if (perRow == 1) return _card(items[i - 1]);
+        final first = (i - 1) * perRow;
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (var j = first; j < first + perRow; j++) ...[
+              if (j > first) const SizedBox(width: 12),
+              Expanded(
+                  child: j < items.length ? _card(items[j]) : const SizedBox()),
+            ],
+          ],
         );
       },
     );

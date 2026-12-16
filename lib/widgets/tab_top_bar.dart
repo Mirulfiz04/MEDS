@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import 'page_column.dart';
 import 'notification_bell.dart';
 
 /// The top bar shared by Home, History, Insights and Profile, so the title and
@@ -8,8 +9,6 @@ import 'notification_bell.dart';
 class TabTopBar extends StatelessWidget {
   final String title;
 
-  /// False where a sidebar does the menu's job.
-  final bool menu;
   final String? subtitle;
   final Widget? titleTrailing;
 
@@ -25,7 +24,6 @@ class TabTopBar extends StatelessWidget {
   const TabTopBar({
     super.key,
     required this.title,
-    this.menu = true,
     this.subtitle,
     this.titleTrailing,
     this.actions = const [],
@@ -51,7 +49,8 @@ class TabTopBar extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 52),
         child: Row(
           children: [
-            if (menu) ...[
+            // The desktop sidebar does the menu's job.
+            if (leading != null || !DesktopShell.of(context)) ...[
               _boxed(
                 context,
                 leading ??

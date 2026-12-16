@@ -16,6 +16,7 @@ import '../widgets/insights_empty_state.dart';
 import '../widgets/insights_summary_cards.dart';
 import '../widgets/weekly_overview_card.dart';
 import '../widgets/weekly_trend_chart.dart';
+import '../widgets/page_column.dart';
 import 'emotion_analytics_screen.dart';
 import 'notifications_screen.dart';
 import 'session_readiness_screen.dart';
@@ -28,11 +29,13 @@ const Color _accent = MedsColors.accent;
 class InsightsScreen extends StatefulWidget {
   final List<CameraDescription> cameras;
   final ValueChanged<int> onOpenTab;
+  final InsightsSource? source;
 
   const InsightsScreen({
     super.key,
     required this.cameras,
     required this.onOpenTab,
+    this.source,
   });
 
   @override
@@ -40,7 +43,8 @@ class InsightsScreen extends StatefulWidget {
 }
 
 class _InsightsScreenState extends State<InsightsScreen> {
-  final _vm = InsightsViewModel(source: SupabaseInsightsSource());
+  late final _vm =
+      InsightsViewModel(source: widget.source ?? SupabaseInsightsSource());
   final _auth = AuthService();
   final _scaffoldKey = GlobalKey<ScaffoldState>();
   String? _name;
@@ -265,22 +269,35 @@ class _InsightsScreenState extends State<InsightsScreen> {
     }
 
     final data = _vm.data;
+    final trend = WeeklyTrendChart(
+      points: data.trend,
+      granularity: _vm.granularity,
+      onGranularityChanged: _vm.setGranularity,
+    );
+    final distribution = EmotionDistributionChart(
+      slices: data.distribution,
+      totalDetections: data.totalValidDetections,
+    );
     return _scroll([
       InsightsSummaryCards(data: data),
       const SizedBox(height: 8),
       Text('Counts sessions with results',
           style: TextStyle(color: MedsColors.mutedOf(context), fontSize: 12)),
       const SizedBox(height: 16),
-      WeeklyTrendChart(
-        points: data.trend,
-        granularity: _vm.granularity,
-        onGranularityChanged: _vm.setGranularity,
-      ),
-      const SizedBox(height: 16),
-      EmotionDistributionChart(
-        slices: data.distribution,
-        totalDetections: data.totalValidDetections,
-      ),
+      if (DesktopShell.of(context))
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: trend),
+            const SizedBox(width: 16),
+            Expanded(child: distribution),
+          ],
+        )
+      else ...[
+        trend,
+        const SizedBox(height: 16),
+        distribution,
+      ],
       const SizedBox(height: 16),
       InsightsAiCard(
         enough: data.enoughForInsight,
