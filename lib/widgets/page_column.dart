@@ -1,9 +1,20 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 /// Widest the app ever gets: the phone layout. On a wider window (a browser)
 /// the app sits in one centred column this wide and the background fills the
 /// rest, so every page looks the same. Narrower windows are left untouched.
 const double kPageColumnWidth = 480;
+
+/// The signed-in website uses the whole window when it is wider than this.
+const double kDesktopMinWidth = 1024;
+
+/// How many signed-in shells are on screen. Only they have a desktop layout;
+/// pages opened on top of one stay in the column.
+final ValueNotifier<int> desktopShells = ValueNotifier(0);
+
+@visibleForTesting
+bool? debugWebsite;
 
 /// What the page behind the column shows beside it: the gradient of the page on
 /// top (see [PageBackdrop]), or the plain background when it has none.
@@ -53,6 +64,81 @@ class _PageBackdropState extends State<PageBackdrop> {
           child: widget.child);
 }
 
+/// [child] laid out as if the screen were the column.
+Widget _inColumn(MediaQueryData media, Widget child) => Center(
+      child: SizedBox(
+        width: kPageColumnWidth,
+        height: media.size.height,
+        child: MediaQuery(
+          data: media.copyWith(size: Size(kPageColumnWidth, media.size.height)),
+          child: child,
+        ),
+      ),
+    );
+
+/// Keeps one part of a desktop-wide page in the phone column.
+class ColumnBox extends StatelessWidget {
+  final Widget child;
+  const ColumnBox({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    return media.size.width <= kPageColumnWidth ? child : _inColumn(media, child);
+  }
+}
+
+/// Every route but the first, while the navigator is desktop-wide: the usual
+/// transition, with the page in the column.
+class _ColumnTransitions extends PageTransitionsBuilder {
+  final PageTransitionsBuilder inner;
+  const _ColumnTransitions(this.inner);
+
+  @override
+  Duration get transitionDuration => inner.transitionDuration;
+
+  @override
+  DelegatedTransitionBuilder? get delegatedTransition =>
+      inner.delegatedTransition;
+
+  @override
+  Widget buildTransitions<T>(
+      PageRoute<T> route,
+      BuildContext context,
+      Animation<double> animation,
+      Animation<double> secondaryAnimation,
+      Widget child) {
+    if (!route.isFirst) {
+      child = ValueListenableBuilder<Gradient?>(
+        valueListenable: pageBackdrop,
+        child: _inColumn(MediaQuery.of(context), child),
+        builder: (context, gradient, child) => DecoratedBox(
+          decoration: BoxDecoration(
+              color: Theme.of(context).scaffoldBackgroundColor,
+              gradient: gradient),
+          child: child,
+        ),
+      );
+    }
+    return inner.buildTransitions(
+        route, context, animation, secondaryAnimation, child);
+  }
+}
+
+ThemeData _desktopTheme(ThemeData theme) => theme.copyWith(
+      pageTransitionsTheme: PageTransitionsTheme(builders: {
+        for (final p in TargetPlatform.values)
+          p: _ColumnTransitions(theme.pageTransitionsTheme.builders[p] ??
+              const ZoomPageTransitionsBuilder()),
+      }),
+      // Dialogs and sheets keep their phone width.
+      dialogTheme: theme.dialogTheme.copyWith(
+          constraints:
+              const BoxConstraints(minWidth: 280, maxWidth: kPageColumnWidth - 80)),
+      bottomSheetTheme: theme.bottomSheetTheme.copyWith(
+          constraints: const BoxConstraints(maxWidth: kPageColumnWidth)),
+    );
+
 /// Put around the app's navigator (`MaterialApp.builder`). Everything inside
 /// also sees the column as the screen, so layouts pick their phone variant.
 class PageColumn extends StatelessWidget {
@@ -63,24 +149,21 @@ class PageColumn extends StatelessWidget {
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
     if (media.size.width <= kPageColumnWidth) return child;
-    return ValueListenableBuilder<Gradient?>(
-      valueListenable: pageBackdrop,
-      builder: (context, gradient, child) => DecoratedBox(
-        decoration: BoxDecoration(
-            color: Theme.of(context).scaffoldBackgroundColor,
-            gradient: gradient),
-        child: child,
-      ),
-      child: Center(
-        child: SizedBox(
-          width: kPageColumnWidth,
-          height: media.size.height,
-          child: MediaQuery(
-            data: media.copyWith(size: Size(kPageColumnWidth, media.size.height)),
-            child: child,
-          ),
-        ),
-      ),
+    return ListenableBuilder(
+      listenable: Listenable.merge([pageBackdrop, desktopShells]),
+      builder: (context, _) {
+        if ((debugWebsite ?? kIsWeb) &&
+            desktopShells.value > 0 &&
+            media.size.width > kDesktopMinWidth) {
+          return Theme(data: _desktopTheme(Theme.of(context)), child: child);
+        }
+        return DecoratedBox(
+          decoration: BoxDecoration(
+              color: Theme.of(context).scaffoldBackgroundColor,
+              gradient: pageBackdrop.value),
+          child: _inColumn(media, child),
+        );
+      },
     );
   }
 }

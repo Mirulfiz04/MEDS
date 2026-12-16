@@ -7,6 +7,9 @@ import 'notification_bell.dart';
 /// buttons stay in the same place when switching tabs.
 class TabTopBar extends StatelessWidget {
   final String title;
+
+  /// False where a sidebar does the menu's job.
+  final bool menu;
   final String? subtitle;
   final Widget? titleTrailing;
 
@@ -22,6 +25,7 @@ class TabTopBar extends StatelessWidget {
   const TabTopBar({
     super.key,
     required this.title,
+    this.menu = true,
     this.subtitle,
     this.titleTrailing,
     this.actions = const [],
@@ -47,16 +51,18 @@ class TabTopBar extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 52),
         child: Row(
           children: [
-            _boxed(
-              context,
-              leading ??
-                  IconButton(
-                    icon: const Icon(Icons.menu, color: MedsColors.accent),
-                    tooltip: 'Menu',
-                    onPressed: () => Scaffold.of(context).openDrawer(),
-                  ),
-            ),
-            const SizedBox(width: 12),
+            if (menu) ...[
+              _boxed(
+                context,
+                leading ??
+                    IconButton(
+                      icon: const Icon(Icons.menu, color: MedsColors.accent),
+                      tooltip: 'Menu',
+                      onPressed: () => Scaffold.of(context).openDrawer(),
+                    ),
+              ),
+              const SizedBox(width: 12),
+            ],
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

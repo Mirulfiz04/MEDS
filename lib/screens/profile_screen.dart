@@ -22,6 +22,30 @@ import '../widgets/meds_loader.dart';
 
 const Color _accent = MedsColors.accent;
 
+/// Asks before logging out; true only when the person confirms.
+Future<bool> confirmLogout(BuildContext context) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Log out?'),
+        content: const Text('Are you sure you want to log out?'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel')),
+          Semantics(
+            identifier: 'logout_confirm',
+            child: FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              style: FilledButton.styleFrom(backgroundColor: MedsColors.red),
+              child: const Text('Log Out'),
+            ),
+          ),
+        ],
+      ),
+    ) ??
+    false;
+
 /// The Profile tab: account header, settings menu and secure logout.
 ///
 /// [repository] and [onSignOut] are injectable for testing; in the app they
@@ -58,29 +82,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       .push(MaterialPageRoute(builder: (_) => screen));
 
   Future<void> _logout() async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Log out?'),
-        content: const Text('Are you sure you want to log out?'),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel')),
-          Semantics(
-            identifier: 'logout_confirm',
-            child: FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              style: FilledButton.styleFrom(backgroundColor: MedsColors.red),
-              child: const Text('Log Out'),
-            ),
-          ),
-        ],
-      ),
-    );
     // Signing out flips the auth state; AuthGate swaps in the Login screen and
     // drops the protected navigation stack, so the back button can't return.
-    if (ok == true) {
+    if (await confirmLogout(context)) {
       final signOut = widget.onSignOut ?? () => AuthService().signOut();
       await signOut();
     }
