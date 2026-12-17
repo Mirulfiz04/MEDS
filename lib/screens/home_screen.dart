@@ -387,7 +387,6 @@ class _HomeScreenState extends State<HomeScreen> {
       body: SafeArea(
         child: Column(children: [
           TabTopBar(
-            menu: !desktop,
             title: _name != null ? 'Hello, $_name' : 'Welcome',
             titleTrailing: const WavingHand(size: 18),
             subtitle: '${greetingFor(DateTime.now().hour)}!',

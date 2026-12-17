@@ -187,20 +187,17 @@ class _MainShellState extends State<MainShell> {
               _index = 1;
             }),
           ),
-          ColumnBox(
-            child: HistoryScreen(
-              key: ValueKey(_sessionsReloadToken),
-              cameras: widget.cameras,
-              onOpenTab: (i) => setState(() => _index = i),
-            ),
+          HistoryScreen(
+            key: ValueKey(_sessionsReloadToken),
+            cameras: widget.cameras,
+            onOpenTab: (i) => setState(() => _index = i),
+          ),
+          InsightsScreen(
+            cameras: widget.cameras,
+            onOpenTab: (i) => setState(() => _index = i),
           ),
           ColumnBox(
-            child: InsightsScreen(
-              cameras: widget.cameras,
-              onOpenTab: (i) => setState(() => _index = i),
-            ),
-          ),
-          ColumnBox(
+            width: kWideColumnWidth,
             child: ProfileScreen(onOpenTab: (i) => setState(() => _index = i)),
           ),
         ],
@@ -219,7 +216,7 @@ class _MainShellState extends State<MainShell> {
                 await (widget.onSignOut ?? () => AuthService().signOut())();
               },
             ),
-            Expanded(child: pages),
+            Expanded(child: DesktopShell(child: pages)),
           ],
         ),
       );

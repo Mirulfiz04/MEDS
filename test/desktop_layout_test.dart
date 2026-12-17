@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:meds_flutter_no_python/main.dart';
 import 'package:meds_flutter_no_python/screens/home_screen.dart';
-import 'package:meds_flutter_no_python/screens/profile_screen.dart';
 import 'package:meds_flutter_no_python/services/sensor_config.dart';
 import 'package:meds_flutter_no_python/theme/app_theme.dart';
 import 'package:meds_flutter_no_python/widgets/desktop_sidebar.dart';
@@ -136,18 +135,6 @@ void main() {
       });
     }
   }
-
-  testWidgets('other tabs stay a phone column beside the sidebar',
-      (tester) async {
-    await _show(tester, 1440);
-    await tester.tap(find.descendant(
-        of: find.byType(DesktopSidebar), matching: find.text('Profile')));
-    await _settle(tester);
-    final context = tester.element(find.descendant(
-        of: find.byType(ProfileScreen), matching: find.byType(Scaffold)));
-    expect(MediaQuery.sizeOf(context).width, 480);
-    expect(find.byType(DesktopSidebar), findsOneWidget);
-  });
 
   testWidgets('Sign out asks first, and Cancel stays signed in', (tester) async {
     var signedOut = 0;

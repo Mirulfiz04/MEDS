@@ -16,6 +16,22 @@ final ValueNotifier<int> desktopShells = ValueNotifier(0);
 @visibleForTesting
 bool? debugWebsite;
 
+/// Above the tab pages while they are laid out for a desktop-wide window.
+class DesktopShell extends InheritedWidget {
+  const DesktopShell({super.key, required super.child});
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<DesktopShell>() != null;
+
+  @override
+  bool updateShouldNotify(DesktopShell old) => false;
+}
+
+/// Route name of the pages that get [kWideColumnWidth] instead of the phone
+/// column.
+const String kSettingsRoute = 'settings';
+const double kWideColumnWidth = 720;
+
 /// What the page behind the column shows beside it: the gradient of the page on
 /// top (see [PageBackdrop]), or the plain background when it has none.
 final ValueNotifier<Gradient?> pageBackdrop = ValueNotifier(null);
@@ -65,12 +81,14 @@ class _PageBackdropState extends State<PageBackdrop> {
 }
 
 /// [child] laid out as if the screen were the column.
-Widget _inColumn(MediaQueryData media, Widget child) => Center(
+Widget _inColumn(MediaQueryData media, Widget child,
+        [double width = kPageColumnWidth]) =>
+    Center(
       child: SizedBox(
-        width: kPageColumnWidth,
+        width: width,
         height: media.size.height,
         child: MediaQuery(
-          data: media.copyWith(size: Size(kPageColumnWidth, media.size.height)),
+          data: media.copyWith(size: Size(width, media.size.height)),
           child: child,
         ),
       ),
@@ -78,13 +96,15 @@ Widget _inColumn(MediaQueryData media, Widget child) => Center(
 
 /// Keeps one part of a desktop-wide page in the phone column.
 class ColumnBox extends StatelessWidget {
+  final double width;
   final Widget child;
-  const ColumnBox({super.key, required this.child});
+  const ColumnBox(
+      {super.key, this.width = kPageColumnWidth, required this.child});
 
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
-    return media.size.width <= kPageColumnWidth ? child : _inColumn(media, child);
+    return media.size.width <= width ? child : _inColumn(media, child, width);
   }
 }
 
@@ -111,7 +131,12 @@ class _ColumnTransitions extends PageTransitionsBuilder {
     if (!route.isFirst) {
       child = ValueListenableBuilder<Gradient?>(
         valueListenable: pageBackdrop,
-        child: _inColumn(MediaQuery.of(context), child),
+        child: _inColumn(
+            MediaQuery.of(context),
+            child,
+            route.settings.name == kSettingsRoute
+                ? kWideColumnWidth
+                : kPageColumnWidth),
         builder: (context, gradient, child) => DecoratedBox(
           decoration: BoxDecoration(
               color: Theme.of(context).scaffoldBackgroundColor,
