@@ -16,6 +16,7 @@ import '../services/notification_service.dart';
 import '../services/supabase_service.dart';
 import '../services/trend_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/this_week_card.dart';
 import '../widgets/tab_top_bar.dart';
 import '../widgets/ai_insight_card.dart';
 import '../widgets/animated_fun.dart';
@@ -397,6 +398,12 @@ class _HomeScreenState extends State<HomeScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
             children: [
+              if (!_loading) ...[
+                ThisWeekCard(
+                    sessions: _overview.validSessions,
+                    slices: _overview.distribution),
+                const SizedBox(height: 16),
+              ],
               if (desktop) ...[
                 _pair(status, insight),
                 const SizedBox(height: 16),
