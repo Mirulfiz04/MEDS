@@ -160,10 +160,17 @@ void main() {
         bottomNavigationBar: MedsBottomBar(index: -1, onSelect: (_) {}),
       ),
     ));
-    for (final label in ['Home', 'History', 'Insights', 'Profile']) {
-      final t = tester.widget<Text>(find.text(label));
-      expect(t.style?.color, MedsColors.mutedOnLight);
+    // No tab is lit: all four are icon-only and muted.
+    for (final icon in [
+      Icons.home_outlined,
+      Icons.history_outlined,
+      Icons.insights_outlined,
+      Icons.person_outline
+    ]) {
+      expect(tester.widget<Icon>(find.byIcon(icon)).color,
+          MedsColors.mutedOnLight);
     }
+    expect(find.text('Home'), findsNothing);
   });
 
   test('11. camera-only session runs + saves without any sensor data', () async {

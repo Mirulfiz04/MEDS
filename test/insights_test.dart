@@ -233,9 +233,10 @@ void main() {
       ),
     ));
     final insights = tester.widget<Text>(find.text('Insights'));
-    final home = tester.widget<Text>(find.text('Home'));
     expect(insights.style?.color, medsNavAccent);
-    expect(home.style?.color, MedsColors.mutedOnLight);
+    expect(find.text('Home'), findsNothing);
+    expect(tester.widget<Icon>(find.byIcon(Icons.home_outlined)).color,
+        MedsColors.mutedOnLight);
   });
 
   test('10. custom date range filters sessions correctly', () async {
