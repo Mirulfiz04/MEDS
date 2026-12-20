@@ -4,6 +4,7 @@ import '../services/auth_service.dart';
 import '../services/data_export_service.dart';
 import '../models/session_summary.dart';
 import '../services/session_repository.dart';
+import '../services/supabase_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/tab_top_bar.dart';
 import '../viewmodels/history_view_model.dart';
@@ -28,20 +29,27 @@ class HistoryScreen extends StatefulWidget {
   final ValueChanged<int> onOpenTab;
   final SessionRepository? repository;
 
+  /// Deletes a session for real (tests pass a fake).
+  final Future<bool> Function(String sessionId)? deleter;
+
   const HistoryScreen({
     super.key,
     required this.cameras,
     required this.onOpenTab,
     this.repository,
+    this.deleter,
   });
 
   @override
   State<HistoryScreen> createState() => _HistoryScreenState();
 }
 
-class _HistoryScreenState extends State<HistoryScreen> {
+class _HistoryScreenState extends State<HistoryScreen>
+    with WidgetsBindingObserver {
   late final _vm = HistoryViewModel(
-      repository: widget.repository ?? SupabaseSessionRepository());
+    repository: widget.repository ?? SupabaseSessionRepository(),
+    deleter: widget.deleter ?? SupabaseService().deleteSessionAndReadings,
+  );
   final _auth = AuthService();
   final _scaffoldKey = GlobalKey<ScaffoldState>();
   final _searchCtrl = TextEditingController();
@@ -56,6 +64,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _vm.onDeleteFailed = _snack;
     _vm.load();
     _loadProfile();
     _scrollCtrl.addListener(_onScroll);
@@ -63,11 +73,58 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    // A delete the user saw confirmed must not be lost: do it now.
+    _vm.flushPending();
     _scrollCtrl.dispose();
     _searchCtrl.dispose();
     _vm.dispose();
     super.dispose();
   }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Going to the background may end in the app being closed.
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached) {
+      _vm.flushPending();
+      ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
+    }
+  }
+
+  void _snack(String msg) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(msg)));
+  }
+
+  void _swipeDelete(SessionSummary s) {
+    _vm.scheduleDelete(s.sessionId);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: const Text('Session deleted'),
+        duration: _vm.undoWindow,
+        action: SnackBarAction(
+            label: 'Undo', onPressed: () => _vm.undoDelete(s.sessionId)),
+      ));
+  }
+
+  Widget _swipeable(SessionSummary s) => Dismissible(
+        key: ValueKey('swipe-${s.sessionId}'),
+        direction: DismissDirection.endToStart,
+        onDismissed: (_) => _swipeDelete(s),
+        background: Container(
+          alignment: Alignment.centerRight,
+          padding: const EdgeInsets.only(right: 24),
+          margin: const EdgeInsets.only(bottom: 14),
+          decoration: BoxDecoration(
+              color: MedsColors.red, borderRadius: BorderRadius.circular(20)),
+          child: const Icon(Icons.delete_outline, color: Colors.white),
+        ),
+        child: _card(s),
+      );
 
   Future<void> _loadProfile() async {
     try {
@@ -534,7 +591,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 )
               : const SizedBox(height: 8);
         }
-        if (perRow == 1) return _card(items[i - 1]);
+        if (perRow == 1) {
+          final s = items[i - 1];
+          return _selecting || DesktopShell.of(context) ? _card(s) : _swipeable(s);
+        }
         final first = (i - 1) * perRow;
         return Row(
           crossAxisAlignment: CrossAxisAlignment.start,
