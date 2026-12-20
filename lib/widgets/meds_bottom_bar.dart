@@ -15,6 +15,11 @@ class MedsBottomBar extends StatelessWidget {
 
   const MedsBottomBar({super.key, required this.index, required this.onSelect});
 
+  // Room kept for the docked Live button and its label, and the widest the
+  // selected tab's pill grows.
+  static const _centreGap = 72.0;
+  static const _maxPill = 112.0;
+
   @override
   Widget build(BuildContext context) {
     return BottomAppBar(
@@ -23,62 +28,92 @@ class MedsBottomBar extends StatelessWidget {
       notchMargin: 7,
       height: MediaQuery.textScalerOf(context).scale(66),
       padding: EdgeInsets.zero,
-      child: Row(
-        children: [
-          // The ids are fixed so that renaming a tab does not break UI tests.
-          _item(context, 0, 'nav_home', Icons.home_outlined, Icons.home, 'Home'),
-          _item(context, 1, 'nav_history', Icons.history_outlined, Icons.history,
-              'History'),
-          const Expanded(
-            child: Align(
-              alignment: Alignment.bottomCenter,
-              child: Padding(
-                padding: EdgeInsets.only(bottom: 8),
-                child: Text('Live',
-                    style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: medsNavAccent)),
+      child: LayoutBuilder(builder: (context, c) {
+        // Icon-only tabs share what the selected pill leaves over.
+        final room = c.maxWidth - _centreGap;
+        final hasPill = index >= 0 && index <= 3;
+        final pill = hasPill ? (room - 3 * 48).clamp(0.0, _maxPill) : 0.0;
+        final plain = (room - pill) / (hasPill ? 3 : 4);
+        double w(int i) => i == index ? pill : plain;
+        return Row(
+          children: [
+            // The ids are fixed so that renaming a tab does not break UI tests.
+            _item(context, 0, w(0), 'nav_home', Icons.home_outlined, Icons.home,
+                'Home'),
+            _item(context, 1, w(1), 'nav_history', Icons.history_outlined,
+                Icons.history, 'History'),
+            const SizedBox(
+              width: _centreGap,
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: Padding(
+                  padding: EdgeInsets.only(bottom: 8),
+                  child: Text('Live',
+                      style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: medsNavAccent)),
+                ),
               ),
             ),
-          ),
-          _item(context, 2, 'nav_insights', Icons.insights_outlined, Icons.insights,
-              'Insights'),
-          _item(context, 3, 'nav_profile', Icons.person_outline, Icons.person,
-              'Profile'),
-        ],
-      ),
+            _item(context, 2, w(2), 'nav_insights', Icons.insights_outlined,
+                Icons.insights, 'Insights'),
+            _item(context, 3, w(3), 'nav_profile', Icons.person_outline,
+                Icons.person, 'Profile'),
+          ],
+        );
+      }),
     );
   }
 
-  Widget _item(BuildContext context, 
-      int i, String id, IconData icon, IconData activeIcon, String label) {
+  Widget _item(BuildContext context, int i, double width, String id,
+      IconData icon, IconData activeIcon, String label) {
     final selected = index == i;
     final color = selected ? medsNavAccent : MedsColors.mutedOf(context);
-    return Expanded(
+    return AnimatedContainer(
+      key: Key('nav_pill_$i'),
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOutCubic,
+      width: width,
+      alignment: Alignment.center,
       child: Semantics(
         identifier: id,
+        label: label,
         button: true,
         selected: selected,
+        onTap: () => onSelect(i),
+        excludeSemantics: true,
         child: InkWell(
           onTap: () => onSelect(i),
           customBorder: const StadiumBorder(),
           splashFactory: NoSplash.splashFactory,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(selected ? activeIcon : icon, color: color, size: 23),
-                const SizedBox(height: 3),
-                Text(label,
-                    style: TextStyle(
-                        fontSize: 12,
-                        color: color,
-                        fontWeight:
-                            selected ? FontWeight.w600 : FontWeight.normal)),
-              ],
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 250),
+            curve: Curves.easeOutCubic,
+            height: 40,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: ShapeDecoration(
+              shape: const StadiumBorder(),
+              color: selected
+                  ? medsNavAccent.withValues(alpha: 0.12)
+                  : Colors.transparent,
+            ),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(selected ? activeIcon : icon, color: color, size: 23),
+                  if (selected) ...[
+                    const SizedBox(width: 6),
+                    Text(label,
+                        style: TextStyle(
+                            fontSize: 12,
+                            color: color,
+                            fontWeight: FontWeight.w600)),
+                  ],
+                ],
+              ),
             ),
           ),
         ),

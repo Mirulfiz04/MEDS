@@ -176,8 +176,9 @@ void main() {
       ),
     ));
     final profile = tester.widget<Text>(find.text('Profile'));
-    final home = tester.widget<Text>(find.text('Home'));
     expect(profile.style?.color, medsNavAccent);
-    expect(home.style?.color, MedsColors.mutedOnLight);
+    expect(find.text('Home'), findsNothing);
+    expect(tester.widget<Icon>(find.byIcon(Icons.home_outlined)).color,
+        MedsColors.mutedOnLight);
   });
 }

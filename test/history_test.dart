@@ -187,9 +187,11 @@ void main() {
         bottomNavigationBar: MedsBottomBar(index: 1, onSelect: (_) {}),
       ),
     ));
+    // The lit tab shows its name; the others are muted icons.
     final history = tester.widget<Text>(find.text('History'));
-    final home = tester.widget<Text>(find.text('Home'));
     expect(history.style?.color, medsNavAccent);
-    expect(home.style?.color, MedsColors.mutedOnLight);
+    expect(find.text('Home'), findsNothing);
+    expect(tester.widget<Icon>(find.byIcon(Icons.home_outlined)).color,
+        MedsColors.mutedOnLight);
   });
 }

@@ -5,6 +5,9 @@ import 'meds_bottom_bar.dart';
 
 /// The website's navigation on a wide window, in place of the bottom bar.
 /// Page indices and test ids are the bottom bar's.
+const double _itemHeight = 46;
+const double _slot = _itemHeight + 4; // item + the gap under it
+
 class DesktopSidebar extends StatelessWidget {
   final int index;
   final ValueChanged<int> onSelect;
@@ -46,13 +49,38 @@ class DesktopSidebar extends StatelessWidget {
                 Expanded(
                   child: ListView(
                     children: [
-                      tab(0, 'nav_home', Icons.home_outlined, Icons.home, 'Home'),
-                      tab(1, 'nav_history', Icons.history_outlined,
-                          Icons.history, 'History'),
-                      tab(2, 'nav_insights', Icons.insights_outlined,
-                          Icons.insights, 'Insights'),
-                      tab(3, 'nav_profile', Icons.person_outline, Icons.person,
-                          'Profile'),
+                      // One highlight that glides to the chosen item.
+                      Stack(children: [
+                        AnimatedPositioned(
+                          key: const Key('nav_highlight'),
+                          duration: const Duration(milliseconds: 250),
+                          curve: Curves.easeOutCubic,
+                          top: index.clamp(0, 3) * _slot,
+                          left: 0,
+                          right: 0,
+                          height: _itemHeight,
+                          child: AnimatedOpacity(
+                            duration: const Duration(milliseconds: 150),
+                            opacity: index >= 0 && index <= 3 ? 1 : 0,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: medsNavAccent.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                          ),
+                        ),
+                        Column(children: [
+                          tab(0, 'nav_home', Icons.home_outlined, Icons.home,
+                              'Home'),
+                          tab(1, 'nav_history', Icons.history_outlined,
+                              Icons.history, 'History'),
+                          tab(2, 'nav_insights', Icons.insights_outlined,
+                              Icons.insights, 'Insights'),
+                          tab(3, 'nav_profile', Icons.person_outline,
+                              Icons.person, 'Profile'),
+                        ]),
+                      ]),
                       const SizedBox(height: 20),
                       _item(context, 'nav_live', Icons.center_focus_strong,
                           'Go Live', onLive,
@@ -83,15 +111,15 @@ class DesktopSidebar extends StatelessWidget {
         button: true,
         selected: selected,
         child: Material(
-          color: selected
-              ? medsNavAccent.withValues(alpha: 0.12)
-              : Colors.transparent,
+          color: Colors.transparent,
           borderRadius: BorderRadius.circular(12),
           child: InkWell(
             onTap: onTap,
             borderRadius: BorderRadius.circular(12),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: SizedBox(
+              height: _itemHeight,
+              child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
               child: Row(
                 children: [
                   Icon(icon, size: 22, color: c),
@@ -107,6 +135,7 @@ class DesktopSidebar extends StatelessWidget {
                   ),
                 ],
               ),
+            ),
             ),
           ),
         ),
