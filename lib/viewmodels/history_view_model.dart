@@ -225,6 +225,7 @@ class HistoryViewModel extends ChangeNotifier {
 
   /// Brings a pending session back; nothing was sent to the server.
   void undoDelete(String id) {
+    if (_inFlight.contains(id)) return; // already sent, too late
     final timer = _pending.remove(id);
     if (timer == null) return;
     timer.cancel();

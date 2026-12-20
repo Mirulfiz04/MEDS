@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -103,6 +105,24 @@ void main() {
     expect(ids(vm), ['a', 'b', 'c']);
     await t.pump(const Duration(seconds: 10));
     expect(d.calls, isEmpty);
+    vm.dispose();
+  });
+
+  testWidgets('Undo while the delete is already out does nothing', (t) async {
+    final gate = Completer<bool>();
+    final vm = HistoryViewModel(
+      repository: _Repo([mk('a', 10), mk('b', 20)]),
+      clock: () => _now,
+      deleter: (_) => gate.future,
+    );
+    await vm.load();
+    vm.scheduleDelete('a');
+    await t.pump(const Duration(seconds: 6)); // request sent, no answer yet
+    vm.undoDelete('a');
+    expect(ids(vm), ['b']); // the row must not flicker back
+    gate.complete(true);
+    await t.pump();
+    expect(ids(vm), ['b']);
     vm.dispose();
   });
 
