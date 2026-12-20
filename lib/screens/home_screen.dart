@@ -1093,6 +1093,9 @@ class _WeeklyTrendsCard extends StatelessWidget {
       maxX: 6,
       minY: 40,
       maxY: top,
+      // Count axis ticks from 40, not 0, so the stress labels land on 40, 55,
+      // 70… once each; from 0 they fell on 45, 60… and "Low" showed twice.
+      baselineY: 40,
       gridData: FlGridData(
         show: true,
         drawVerticalLine: false,
