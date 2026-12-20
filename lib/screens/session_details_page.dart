@@ -16,6 +16,7 @@ import '../widgets/recent_readings_card.dart';
 import '../widgets/session_ai_summary_card.dart';
 import '../widgets/session_data_quality_card.dart';
 import '../widgets/session_metric_cards.dart';
+import '../widgets/session_replay_card.dart';
 import '../widgets/session_summary_card.dart';
 import '../widgets/ui_kit.dart';
 
@@ -283,6 +284,8 @@ class _SessionDetailsPageState extends State<SessionDetailsPage> {
           ),
           const SizedBox(height: 14),
           SessionMetricCards(analytics: a),
+          const SizedBox(height: 14),
+          SessionReplayCard(readings: d.readings, start: d.session.startTime, end: d.session.endTime),
           const SizedBox(height: 14),
           HeartRateChart(analytics: a),
           const SizedBox(height: 14),
