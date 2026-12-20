@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../models/session_summary.dart';
@@ -94,11 +96,26 @@ class HistoryViewModel extends ChangeNotifier {
   final DateTime Function() _clock;
   final int pageSize;
 
+  /// Really deletes a session (and its readings); true only if it went.
+  final Future<bool> Function(String sessionId)? deleter;
+
+  /// How long a swiped-away session can still be brought back.
+  final Duration undoWindow;
+
+  /// Told when a delete failed (the session is already back in the list).
+  void Function(String message)? onDeleteFailed;
+
   HistoryViewModel({
     required this.repository,
     DateTime Function()? clock,
     this.pageSize = 10,
+    this.deleter,
+    this.undoWindow = const Duration(seconds: 5),
   }) : _clock = clock ?? DateTime.now;
+
+  // Swiped away, not yet deleted: hidden from every list, timer running.
+  final Map<String, Timer?> _pending = {};
+  bool _disposed = false;
 
   bool _loading = false;
   String? _error;
@@ -120,13 +137,14 @@ class HistoryViewModel extends ChangeNotifier {
 
   /// Whether [clearFilters] has anything to undo (it keeps the date range).
   bool get canClearFilters => _search.trim().isNotEmpty || !_filters.isEmpty;
-  bool get hasAnySessions => _all.isNotEmpty;
+  bool get hasAnySessions => _all.any((s) => !_pending.containsKey(s.sessionId));
 
   List<SessionSummary> get filtered {
     final range = _range();
     final q = _search.trim();
     final f = _filters;
     final list = _all.where((s) {
+      if (_pending.containsKey(s.sessionId)) return false;
       final t = s.startTime;
       if (range != null && (t.isBefore(range.$1) || t.isAfter(range.$2))) {
         return false;
@@ -195,6 +213,59 @@ class HistoryViewModel extends ChangeNotifier {
   }
 
   Future<void> refresh() => load();
+
+  /// Hides [id] now and deletes it after [undoWindow] unless [undoDelete] comes
+  /// first. One at a time: an earlier pending delete is committed right away,
+  /// as its Undo prompt is replaced by this one.
+  void scheduleDelete(String id) {
+    flushPending();
+    _pending[id] = Timer(undoWindow, () => _commit(id));
+    notifyListeners();
+  }
+
+  /// Brings a pending session back; nothing was sent to the server.
+  void undoDelete(String id) {
+    if (_inFlight.contains(id)) return; // already sent, too late
+    final timer = _pending.remove(id);
+    if (timer == null) return;
+    timer.cancel();
+    notifyListeners();
+  }
+
+  /// Deletes every pending session now (leaving the page, app going away).
+  void flushPending() {
+    for (final id in _pending.keys.toList()) {
+      _commit(id);
+    }
+  }
+
+  Future<void> _commit(String id) async {
+    if (!_pending.containsKey(id) || _inFlight.contains(id)) return;
+    _pending[id]?.cancel();
+    _pending[id] = null; // stays hidden while the request is out
+    _inFlight.add(id);
+    var ok = false;
+    try {
+      ok = await (deleter?.call(id) ?? Future.value(false));
+    } catch (_) {}
+    _inFlight.remove(id);
+    _pending.remove(id);
+    if (ok) _all.removeWhere((s) => s.sessionId == id);
+    if (_disposed) return;
+    notifyListeners();
+    if (!ok) onDeleteFailed?.call('Could not delete the session.');
+  }
+
+  final Set<String> _inFlight = {};
+
+  @override
+  void dispose() {
+    _disposed = true;
+    for (final t in _pending.values) {
+      t?.cancel();
+    }
+    super.dispose();
+  }
 
   void setDateFilter(DateFilter f, {DateTime? start, DateTime? end}) {
     _dateFilter = f;
