@@ -99,15 +99,23 @@ class _SessionReplayCardState extends State<SessionReplayCard> {
                       style: TextStyle(color: muted))),
             )
           else ...[
-            _strip(),
+            // Inset by the slider thumb's radius so the marker lines up with it.
+            Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: _strip()),
             if (_rs.length > 1)
-              Slider(
-                value: _pos(_index),
-                onChanged: _seek,
-                activeColor: MedsColors.accent,
+              SliderTheme(
+                data: SliderTheme.of(context)
+                    .copyWith(overlayShape: SliderComponentShape.noOverlay),
+                child: Slider(
+                  value: _pos(_index),
+                  onChanged: _seek,
+                  activeColor: MedsColors.accent,
+                ),
               )
             else
               const SizedBox(height: 12),
+            const SizedBox(height: 8),
             _details(context, _rs[_index]),
           ],
         ],
