@@ -51,7 +51,6 @@ int8_t validAlgorithmHeartRate = 0;
 
 #define RATE_SIZE 8
 #define HR_MIN 45
-#define HR_INITIAL_MAX 110
 #define HR_MAX 150
 #define HR_JUMP_LIMIT 22
 #define HR_TIMEOUT_MS 6000
@@ -163,7 +162,7 @@ void processHeartRate(uint32_t irValue) {
         bool accept = false;
 
         if (rateCount < 3) {
-          if (bpm >= HR_MIN && bpm <= HR_INITIAL_MAX) accept = true;
+          if (bpm >= HR_MIN && bpm <= HR_MAX) accept = true;
         } else {
           int recent = calculateAverageHR();
           int diff = abs(bpm - recent);

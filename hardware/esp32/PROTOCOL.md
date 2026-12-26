@@ -104,8 +104,9 @@ cache, and then uses the newest notification.
    panel shows the raw frames when this happens. On iPhone the app does not
    request an MTU (iOS negotiates it itself).
 4. **HR range differs.** Firmware accepts `hr` up to 150 bpm; the app accepts
-   the main `hr` only up to 120 (higher values may be halved as a double count).
-   Fine for resting users; exercise-level HR is filtered out.
+   40-180. A steady pulse of about 155 or more is reported as half its rate and
+   marked valid. Raising `HR_MAX` to 180 fixes that but lets a false second beat
+   per pulse through (a simulated 72 read as 171), so check it on a board first.
 
 Checked against the sketches in this folder (copied from the user's local MEDS
 project, file dates 23 Jun). Not yet checked on a real board this round.
