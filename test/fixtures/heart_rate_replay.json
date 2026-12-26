@@ -1,0 +1,15 @@
+{
+  "frames": {
+    "steady": {"hr": 72, "hr_valid": 1, "spo2": 98, "spo2_valid": 1, "ir": 100000, "red": 95000, "algo_hr": 72, "instant_hr": 72, "rate_count": 8, "status": "measuring"},
+    "spike": {"hr": 115, "hr_valid": 1, "spo2": 98, "spo2_valid": 1, "ir": 100000, "red": 95000, "algo_hr": 115, "instant_hr": 115, "rate_count": 8, "status": "measuring"},
+    "doubled": {"hr": 0, "hr_valid": 0, "spo2": 98, "spo2_valid": 1, "ir": 100000, "red": 95000, "algo_hr": 144, "instant_hr": 144, "rate_count": 8, "status": "measuring"},
+    "no_finger": {"hr": 0, "hr_valid": 0, "spo2": 0, "spo2_valid": 0, "ir": 1200, "red": 900, "algo_hr": 0, "instant_hr": 0, "rate_count": 0, "status": "no_finger"}
+  },
+  "scenarios": [
+    {"name": "steady pulse is shown", "play": ["steady", "steady", "steady", "steady", "steady"], "expect": {"hr": 72, "spo2": 98, "quality": "GOOD", "hrQuality": "stable"}},
+    {"name": "sudden spike is ignored", "play": ["steady", "steady", "steady", "steady", "steady", "spike"], "expect": {"hr": 72, "spo2": 98, "quality": "HOLDING HR", "hrQuality": "filtered_jump"}},
+    {"name": "doubled reading is halved", "play": ["steady", "steady", "steady", "steady", "steady", "doubled"], "expect": {"hr": 72, "spo2": 98, "quality": "GOOD", "hrQuality": "stable"}},
+    {"name": "no finger from the start shows nothing", "play": ["no_finger", "no_finger"], "expect": {"hr": 0, "spo2": 0, "quality": "NO FINGER", "hrQuality": "no_hr_source"}},
+    {"name": "finger removed keeps the last value and says so", "play": ["steady", "steady", "steady", "steady", "steady", "no_finger"], "expect": {"hr": 72, "spo2": 98, "quality": "NO FINGER", "hrQuality": "hold_last_hr"}}
+  ]
+}
